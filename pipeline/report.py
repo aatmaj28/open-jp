@@ -20,6 +20,6 @@ if notes.exists(): L += ["", notes.read_text().strip()]
 c = ROOT / "data" / "checks.json"
 if c.exists():
     L += ["", "## Accuracy checks", "", "| Check | Limit | Result | Passed |", "|---|---|---|---|"]
-    for r in json.loads(c.read_text()): L.append(f"| {r['check']} | {r['limit']} | {r['result']} | {'yes' if r['ok'] else '**no**'} |")
+    for r in json.loads(c.read_text()): L.append(f"| {r['check']} | {r['limit']} | {r['result']} | { {True: 'yes', False: '**no**', None: 'so far'}[r['ok']] } |")
 (ROOT / "DATA_REPORT.md").write_text("\n".join(L) + "\n")
 print("DATA_REPORT.md written,", len(m), "manifest rows")

@@ -14,3 +14,9 @@
 - **The ground plan was surveyed in 2011.** Curbs, sidewalks, driveways and road paint are precise but some streets have changed since, most of all around the Casey Arborway at Forest Hills. OpenStreetMap is used to find and fix those.
 - **Owner names and mailing addresses were never saved.** They were left out of the parcel request and dropped in memory while the assessment file streamed in.
 - **Shop names come from OpenStreetMap** and are only as current as its contributors.
+
+## Known limits of the block
+
+- **Terrain:** 5 of the 400 test points miss the 0.5 m limit (3 in the whole area, 2 in the block). All five are on banks or retaining walls where the ground changes by about 2 m or more within 4 m. The 1 m terrain model cannot follow those. The limit was not changed.
+- **Stations and bus stops:** only the 9 stops in the block can be tested so far. The full test needs the whole area.
+- **Speed is over budget in the heaviest views.** At 1440×900 on an Apple M5: Centre Street 12.9 ms a frame, night 11.3 ms, aerial 30.6 ms, a garden view under large trees 29.1 ms. The target is 16.7 ms on an M1, which is slower than the M5. This is phase 4 work.

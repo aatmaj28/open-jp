@@ -76,3 +76,28 @@ Generated December 27, 2026 by `pipeline/report.py`.
 - **The ground plan was surveyed in 2011.** Curbs, sidewalks, driveways and road paint are precise but some streets have changed since, most of all around the Casey Arborway at Forest Hills. OpenStreetMap is used to find and fix those.
 - **Owner names and mailing addresses were never saved.** They were left out of the parcel request and dropped in memory while the assessment file streamed in.
 - **Shop names come from OpenStreetMap** and are only as current as its contributors.
+
+## Known limits of the block
+
+- **Terrain:** 5 of the 400 test points miss the 0.5 m limit (3 in the whole area, 2 in the block). All five are on banks or retaining walls where the ground changes by about 2 m or more within 4 m. The 1 m terrain model cannot follow those. The limit was not changed.
+- **Stations and bus stops:** only the 9 stops in the block can be tested so far. The full test needs the whole area.
+- **Speed is over budget in the heaviest views.** At 1440×900 on an Apple M5: Centre Street 12.9 ms a frame, night 11.3 ms, aerial 30.6 ms, a garden view under large trees 29.1 ms. The target is 16.7 ms on an M1, which is slower than the M5. This is phase 4 work.
+
+## Accuracy checks
+
+| Check | Limit | Result | Passed |
+|---|---|---|---|
+| Rebuilt roofs overlap the City footprint (shared area / joint area) | median at least 85% | median 100.0%, lowest 5% below 100.0%, 10,459 buildings | yes |
+| City 3D models lie on the matched footprint | median at least 85% | median 100.0%, 1,500 models picked at random | yes |
+| Average roof height against the City roof break data (2010) | median difference under 1.5 m | median 0.22 m, 90% within 1.3 m, 9,881 buildings. Comparing our roof peak with the City average instead gives 1.73 m | yes |
+| Terrain against lidar ground points: whole study area | under 0.5 m at 200 random points | 197 of 200 under 0.5 m, median 0.02 m, largest 1.09 m | **no** |
+| Terrain against lidar ground points: the block, as sent to the browser | under 0.5 m at 200 random points | 198 of 200 under 0.5 m, median 0.03 m, largest 0.67 m | **no** |
+| Stations and bus stops against their GTFS position | within 5 m, all stations and at least 30 stops | 9 stops in the block, largest offset 0.01 m. Stations and the rest come with the whole area | so far |
+| Listed trees on the map against valid records in the block | equal | City 157 of 157, Arboretum 0 of 0 | yes |
+| No building floats: lowest wall edge against the ground beside it | at most 0.5 m above ground | 0 of 769 buildings float, highest gap 0.27 m (below zero means set into the ground) | yes |
+| No building sinks: stated ground level against the ground around it | within 0.5 m | 0 of 769 buildings are off, largest 0.16 m | yes |
+| Every wall stands on its own building | none more than 0.4 m outside | 0 of 17,032 walls outside | yes |
+| 20 random addresses, 10 in each neighborhood, land on the right building | 20 of 20 | 20 of 20. All 10,579 addresses: 99.4% | yes |
+| No owner names, mailing addresses, emails or keys in the built site | none | none in 40 files (17 MB) | yes |
+| Trees drawn in the browser against trees in the block's data | equal | 2,214 of 2,214, of which 2,049 found by lidar and 8 from OpenStreetMap | yes |
+| The built site opens without errors | none | none | yes |

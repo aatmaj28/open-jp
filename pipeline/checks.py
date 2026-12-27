@@ -1,0 +1,148 @@
+"""The accuracy tests. Each compares what was built with a source it was not simply copied from, where one exists.
+Runs in parallel, writes data/checks.json, and exits with 1 if any test fails. usage: checks.py"""
+import json, pickle, re, subprocess, sys, time, urllib.request
+from concurrent.futures import ProcessPoolExecutor
+import geopandas as gpd, numpy as np, pandas as pd, shapely
+from shapely.geometry import LineString, Point, Polygon, box
+from geo import *
+from terrain import Dem
+from viz import cloud
+
+HERO = [(i, j) for i in (-2, -1, 0) for j in (-4, -3, -2)]; TILES = ROOT / "public/data/tiles"
+def R(check, limit, result, ok): return dict(check=check, limit=limit, result=result, ok=None if ok is None else bool(ok))
+def study(): return box(*[float(v) for v in (*ll(WEST, SOUTH), *ll(EAST, NORTH))])
+def tiles(k): return [json.loads((TILES / f"{k}_{i}_{j}.json").read_text()) for i, j in HERO]
+def ground(i, j):
+    """The terrain grid exactly as the browser gets it."""
+    b = (TILES / f"g_{i}_{j}.bin").read_bytes(); n = int(np.frombuffer(b, "<u4", 1)[0]); h = json.loads(b[4:4 + n]); t, off, size = h["arrays"]["dem"]
+    z = np.frombuffer(b, "<" + t, size, 4 + n + off).reshape(126, 126) / 256 + h["meta"]["base"]
+    from scipy.ndimage import map_coordinates
+    return lambda x, y: map_coordinates(z, [(np.asarray(y, float) - j * 250) / 2, (np.asarray(x, float) - i * 250) / 2], order=1, mode="nearest")
+
+
+def footprint_overlap():
+    b = gpd.read_parquet(WORK / "buildings.parquet"); b = b[b.src == "city"]; G = pickle.load(open(WORK / "roofs.pkl", "rb")); v = []
+    for f, g in zip(b.fid, b.geometry):
+        s = G.get(f)
+        if not s: continue
+        r = shapely.union_all([shapely.make_valid(Polygon(q[0][:, :2])) for k, q in s["surfaces"] if k == "RoofSurface"]); v.append(r.intersection(g).area / r.union(g).area)
+    v = np.array(v); return [R("Rebuilt roofs overlap the City footprint (shared area / joint area)", "median at least 85%", f"median {np.median(v):.1%}, lowest 5% below {np.percentile(v, 5):.1%}, {len(v):,} buildings", np.median(v) >= .85)]
+
+
+def model_overlap():
+    b = gpd.read_parquet(WORK / "buildings.parquet"); M = [m for m in pickle.load(open(WORK / "models.pkl", "rb")) if m["type"] == "Building"]; rng = np.random.default_rng(4); area = study(); v = []; dz = []
+    for k in rng.permutation(len(M)):
+        m = M[k]; c = (m["v"][:, :2].min(0) + m["v"][:, :2].max(0)) / 2
+        if not area.contains(Point(c)): continue
+        t = shapely.polygons(m["v"][m["f"]][:, :, :2]); t = t[shapely.area(t) > .01]
+        if not len(t): continue
+        u = shapely.union_all(t); hit = b.iloc[b.sindex.query(u, predicate="intersects")]; a = shapely.intersection(hit.geometry.values, u); a = shapely.area(a)
+        if not len(a) or a.max() < .3 * u.area: continue
+        q = hit.iloc[int(a.argmax())]; v.append(a.max() / max(u.area, 1e-6)); dz.append(m["v"][:, 2].max() - q.top)
+        if len(v) == 1500: break
+    v = np.array(v); return [R("City 3D models lie on the matched footprint", "median at least 85%", f"median {np.median(v):.1%}, {len(v):,} models picked at random", np.median(v) >= .85)]
+
+
+def heights():
+    b = gpd.read_parquet(WORK / "buildings.parquet")
+    # The City gives the average height of each roof part, not its peak: over 1,601 sloped parts it matches the lidar average with no
+    # bias and sits 1.7 m below the peak. So averages are compared with averages, and the peak is printed too.
+    e = gpd.read_parquet(WORK / "roof_parts.parquet"); e = pd.DataFrame(dict(id=e.OBJECTID, z=e.ROOF_ELEV_2010 * FT, a=e.area)); e = e[e.z > 0].set_index("id"); G = pickle.load(open(WORK / "roofs.pkl", "rb")); d, pk = [], []
+    f = gpd.read_parquet(WORK / "footprints.parquet"); q = b[b.src == "city"].merge(f[["fid", "parts"]], on="fid")
+    for fid, parts, top in zip(q.fid, q.parts, q.top):
+        p = e.loc[[k for k in parts if k in e.index]]; s = [r[0] for k, r in G.get(fid, dict(surfaces=[]))["surfaces"] if k == "RoofSurface"]
+        if not len(p) or not s: continue
+        w, h = zip(*[(g.area, g.centroid) for g in (Polygon(r[:, :2]) for r in s)]); z = []
+        for r, c in zip(s, h): k = np.linalg.lstsq(np.c_[r[:, :2] - (c.x, c.y), np.ones(len(r))], r[:, 2], rcond=None)[0]; z.append(k[2])
+        city = np.average(p.z, weights=p.a); d.append(np.average(z, weights=w) - city); pk.append(top - city)
+    d, pk = np.abs(d), np.abs(pk); return [R("Average roof height against the City roof break data (2010)", "median difference under 1.5 m", f"median {np.median(d):.2f} m, 90% within {np.percentile(d, 90):.1f} m, {len(d):,} buildings. Comparing our roof peak with the City average instead gives {np.median(pk):.2f} m", np.median(d) < 1.5)]
+
+
+def lidar_at(x, y):
+    P, A = cloud(x - .7, y - .7, x + .7, y + .7); P = P[A[:, 0] == 2]; return float(np.median(P[:, 2])) if len(P) >= 3 else None
+
+
+def terrain():
+    out = []
+    for name, inside, seed in (("whole study area", None, 11), ("the block, as sent to the browser", HERO, 12)):
+        rng = np.random.default_rng(seed); d = []; D = Dem(); G = {t: ground(*t) for t in HERO} if inside else None; a = study().bounds
+        while len(d) < 200:
+            if inside: t = HERO[rng.integers(9)]; x, y = (np.array(t) + rng.random(2)) * 250; g = G[t]
+            else: x, y = rng.uniform(a[0], a[2]), rng.uniform(a[1], a[3]); g = D
+            z = lidar_at(x, y)
+            if z is not None: d.append(abs(float(g([x], [y])[0]) - z))
+        d = np.array(d); out.append(R(f"Terrain against lidar ground points: {name}", "under 0.5 m at 200 random points", f"{(d < .5).sum()} of 200 under 0.5 m, median {np.median(d):.2f} m, largest {d.max():.2f} m", (d < .5).all()))
+    return out
+
+
+def stops():
+    import csv, io, zipfile
+    g = {s["stop_id"]: s for s in csv.DictReader(io.StringIO(zipfile.ZipFile(RAW / "transit/gtfs.zip").read("stops.txt").decode("utf-8-sig")))}; d = []
+    for t in tiles("p"):
+        for x, y, z, n, s in t["stops"]: a, b = ll(float(g[s]["stop_lon"]), float(g[s]["stop_lat"])); d.append(float(np.hypot(a - x, b - y)))
+    d = np.array(d); return [R("Stations and bus stops against their GTFS position", "within 5 m, all stations and at least 30 stops", f"{len(d)} stops in the block, largest offset {d.max():.2f} m. Stations and the rest come with the whole area", None if (d < 5).all() else False)]
+
+
+def trees():
+    a = {k: 0 for k in range(4)}
+    for t in tiles("p"):
+        for r in t["trees"]: a[r[7]] += 1
+    inn = lambda g: np.isin(np.floor(g.x / 250).astype(int), (-2, -1, 0)) & np.isin(np.floor(g.y / 250).astype(int), (-4, -3, -2))
+    c = geojson(RAW / "city/trees.geojson", ["spp_bot", "spp_com"]); w = "Empty|Planting|Scheduled|Stump|Removed|Vacant"; c = c[~(c.spp_bot.fillna("").str.contains(w + "|Proposed", case=False) | c.spp_com.fillna("").str.contains(w, case=False))]; c = c[inn(c.geometry)]
+    p = esri(RAW / "arboretum/plants.json", ["IS_DEAD", "IS_NURSERY"]); p = p[(p.IS_DEAD.fillna(0) == 0) & (p.IS_NURSERY.fillna(0) == 0)]; p = p[inn(p.geometry)]
+    return [R("Listed trees on the map against valid records in the block", "equal", f"City {a[0]:,} of {len(c):,}, Arboretum {a[1]:,} of {len(p):,}", a[0] == len(c) and a[1] == len(p)), dict(total=sum(a.values()), osm=a[2], lidar=a[3])]
+
+
+def standing():
+    up, off, stray, n, walls, raw = [], [], [], 0, 0, Dem("dem_raw")
+    for (i, j), t in zip(HERO, tiles("b")):
+        for b in t["buildings"]:
+            n += 1; F = Polygon(b["foot"]); near = F.buffer(.4); gap = -9.
+            for w in b["walls"]:
+                o, d = np.array(w["o"]), np.array(w["d"]); r = np.array(w["r"][0]); walls += 1; L = LineString([o + d * r[:, 0].min(), o + d * r[:, 0].max()])
+                if L.length > .05 and L.difference(near).length > .3: stray.append(b["a"]["addr"] or b["a"]["id"])
+                if w["f"] & 2:
+                    u = np.linspace(r[:, 0].min(), r[:, 0].max(), 5); q = o + d * u[:, None] + np.array(w["n"]) * .2; gap = max(gap, float(r[:, 1].min() - raw(q[:, 0], q[:, 1]).min()))
+            up.append(gap); q = np.array([F.buffer(.6).exterior.interpolate(s, normalized=True).coords[0] for s in np.linspace(0, 1, 40, endpoint=False)]); z = raw(q[:, 0], q[:, 1]); off.append((max(0., z.min() - b["a"]["g"], b["a"]["g"] - z.max()), b["a"]["addr"]))
+    up = np.array(up); o = np.array([v for v, _ in off])
+    return [R("No building floats: lowest wall edge against the ground beside it", "at most 0.5 m above ground", f"{(up > .5).sum()} of {n} buildings float, highest gap {up.max():.2f} m (below zero means set into the ground)", (up <= .5).all()),
+            R("No building sinks: stated ground level against the ground around it", "within 0.5 m", f"{(o > .5).sum()} of {n} buildings are off, largest {o.max():.2f} m", (o <= .5).all()),
+            R("Every wall stands on its own building", "none more than 0.4 m outside", f"{len(stray)} of {walls:,} walls outside{': ' + ', '.join(map(str, sorted(set(stray)))) if stray else ''}", not stray)]
+
+
+def addresses():
+    A = [f for f in json.loads((RAW / "city/addresses.json").read_text())["features"] if f["attributes"]["map_par_id"] and not f["attributes"]["unit"]]; b = gpd.read_parquet(WORK / "buildings.parquet"); n = neighborhoods(); rng = np.random.default_rng(20); known = set(b.gis_id.dropna()); res = []; every = [0, 0]
+    x = (np.array([[f["geometry"]["x"], f["geometry"]["y"]] for f in A], float) - (OX, OY)) * FT; pts = shapely.points(x)
+    for name in ("Jamaica Plain", "Mission Hill"):
+        k = np.nonzero(shapely.contains(n[n.name == name].geometry.union_all(), pts))[0]; k = [i for i in k if A[i]["attributes"]["map_par_id"] in known]; pick = set(rng.choice(k, 10, replace=False).tolist())
+        for i in k:
+            j = b.sindex.nearest(pts[i], max_distance=30)[1]; ok = len(j) > 0 and A[i]["attributes"]["map_par_id"] in set(b.gis_id.iloc[j]); every[0] += ok; every[1] += 1
+            if i in pick: res.append((A[i]["attributes"]["full_address"], ok))
+    bad = [a for a, ok in res if not ok]; return [R("20 random addresses, 10 in each neighborhood, land on the right building", "20 of 20", f"{20 - len(bad)} of 20{' (missed ' + ', '.join(bad) + ')' if bad else ''}. All {every[1]:,} addresses: {every[0] / every[1]:.1%}", not bad)]
+
+
+def site():
+    """Build the site, open it, and search every file of it for things that must not be there."""
+    q = subprocess.run(["npx", "vite", "build", "--logLevel", "error"], cwd=ROOT, capture_output=True, text=True)
+    if q.returncode: return [R("The site builds", "no errors", (q.stdout + q.stderr)[-300:], False)]
+    pat = {"owner field": rb"(?i)\bowner(_?name)?\b\"?\s*:|OWN_?OCC|CARE_OF", "mailing field": rb"(?i)\bmail_?(addr|city|state|zip|ing)", "email": rb"[\w.+-]+@[\w-]+\.(com|edu|org|net|gov)\b", "key": rb"(?i)(api[_-]?key|secret|token)\"?\s*[:=]\s*\"[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{30}|sk-[A-Za-z0-9]{20}"}
+    files = [f for f in (ROOT / "dist").rglob("*") if f.is_file()]; hits = [f"{k} in {f.name}: {m.group(0)[:40].decode('latin-1')}" for f in files for k, p in pat.items() for m in [re.search(p, f.read_bytes())] if m]; size = sum(f.stat().st_size for f in files) / 1e6
+    out = [R("No owner names, mailing addresses, emails or keys in the built site", "none", "; ".join(hits) or f"none in {len(files)} files ({size:.0f} MB)", not hits)]
+    s = subprocess.Popen(["node", "node_modules/vite/bin/vite.js", "preview", "--port", "5181", "--strictPort"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(40):
+            try: urllib.request.urlopen("http://localhost:5181/", timeout=1); break
+            except OSError: time.sleep(.25)
+        r = subprocess.run(["node", "tools/count.mjs", "http://localhost:5181/"], cwd=ROOT, capture_output=True, text=True, timeout=90); out.append(json.loads(r.stdout) if r.returncode == 0 else dict(trees=-1, errors=[r.stderr[-300:]]))
+    finally: s.terminate(); s.wait()
+    return out
+
+
+if __name__ == "__main__":
+    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, standing, addresses, site]
+    with ProcessPoolExecutor(5) as ex: res = {f.__name__: r for f, r in zip(F, [x.result() for x in [ex.submit(f) for f in F]])}
+    c = res["trees"].pop(); s = res["site"].pop() if len(res["site"]) > 1 else None
+    if s: res["site"].append(R("Trees drawn in the browser against trees in the block's data", "equal", f"{s['trees']:,} of {c['total']:,}, of which {c['lidar']:,} found by lidar and {c['osm']:,} from OpenStreetMap", s["trees"] == c["total"])); res["site"].append(R("The built site opens without errors", "none", "; ".join(s["errors"]) or "none", not s["errors"]))
+    L = [r for v in res.values() for r in v]; (ROOT / "data/checks.json").write_text(json.dumps(L, indent=1))
+    for r in L: print({True: "ok  ", False: "FAIL", None: "part"}[r["ok"]], r["check"], "|", r["result"])
+    print(f"{time.time() - t0:.0f} s"); sys.exit(any(r["ok"] is False for r in L))
