@@ -13,6 +13,7 @@ from ground import HERO, OUT
 from terrain import Dem
 from viz import cloud
 G = {}
+LAND = {int(k): v for k, v in json.load(open(OUT.parents[2] / "src/world/landmarks.json")).items()}
 Z = lambda a: np.round(np.asarray(a, float), 3).tolist()
 
 
@@ -29,27 +30,82 @@ def newell(r):
     return n
 
 
-def walls_of(surf, foot):
-    """Coplanar wall pieces joined into whole facades: [origin, along, outward, polygon in (u, z)]."""
-    # Measured from the building's own centre: far from it, a tiny difference in angle would move a wall by metres.
-    planes = []; c0 = np.array([foot.centroid.x, foot.centroid.y])
-    for k, rings in surf:
-        if k != "WallSurface": continue
-        rings = [np.asarray(h) - (*c0, 0) for h in rings]; r = rings[0]; n = newell(r); a = np.linalg.norm(n) / 2
-        if a < .03: continue
-        n = n[:2] / (np.linalg.norm(n[:2]) + 1e-9); off = float(np.median(r[:, :2] @ n)); d = np.array([-n[1], n[0]])
-        poly = Polygon(np.c_[r[:, :2] @ d, r[:, 2]], [np.c_[h[:, :2] @ d, h[:, 2]] for h in rings[1:]])
-        poly = shapely.make_valid(poly)
-        for p in planes:
-            if p[0] @ n > .9994 and np.abs(r[:, :2] @ p[0] - p[1]).max() < .08: p[3].append(shapely.make_valid(Polygon(np.c_[r[:, :2] @ p[2], r[:, 2]], [np.c_[h[:, :2] @ p[2], h[:, 2]] for h in rings[1:]]))); break
-        else: planes.append([n, off, d, [poly]])
-    out = []
-    for n, off, d, ps in planes:
-        g = polys(unary_union([p.buffer(.02, join_style=2) for p in ps]).buffer(-.02, join_style=2))
-        for p in getattr(g, "geoms", [g]):
-            if p.is_empty or p.area < .08: continue
-            p = p.simplify(.03); u0 = p.bounds[0]; out.append(dict(o=c0 + n * off + d * u0, d=d, n=n, g=shapely.affinity.translate(p, -u0, 0)))
+def tidy(surf, shell, inset):
+    """Hand thin strips of roof to the roof beside them.
+
+    The roof tool leaves strips a hand wide where an upper roof meets the outline above a lower one. No wall can stand under them,
+    so a strip joins the neighbour it shares its longest side with, when the two are at clearly different heights."""
+    R = [[shapely.make_valid(Polygon(r[0][:, :2], [i[:, :2] for i in r[1:]])), r[0]] for k, r in surf if k == "RoofSurface" and abs(newell(r[0])[2]) > 1e-6]; moved = False
+    for turn in range(3):
+        for i, (P, q) in enumerate(R):
+            # Twice for whole strips with their eaves, then once for what is still too thin within the wall line.
+            inn = polys(shapely.intersection(P, shell, grid_size=.001)); core = inn.buffer(-.26 if turn < 2 else -.12, join_style=2).buffer(.27 + inset if turn < 2 else .13, join_style=2); left = polys(shapely.difference(P if turn < 2 else inn, core, grid_size=.001))
+            for r in getattr(left, "geoms", [left]):
+                if r.is_empty or r.area < .015: continue
+                c = r.representative_point(); z = plane_at(q, c.x, c.y); near = r.buffer(.03); own = polys(shapely.difference(R[i][0], r, grid_size=.001)); best = (near.intersection(own).area if not own.is_empty else 0, -1)
+                for j, (Q, o) in enumerate(R):
+                    if j != i and Q.intersects(near): best = max(best, (near.intersection(Q).area, j))
+                j = best[1]
+                if j < 0 or abs(plane_at(R[j][1], c.x, c.y) - z) < .4: continue
+                own = shapely.set_precision(polys(own.buffer(-.015, join_style=2).buffer(.015, join_style=2)), .001); r = polys(shapely.difference(R[i][0], own, grid_size=.001))       # no needles left behind
+                R[j][0] = polys(shapely.set_precision(polys(shapely.union(R[j][0], r, grid_size=.001)).buffer(.004, join_style=2).buffer(-.004, join_style=2), .001)); R[i][0] = polys(own); moved = True
+    if not moved: return surf
+    out = [(k, r) for k, r in surf if k != "RoofSurface"]
+    for P, q in R:
+        for g in getattr(P, "geoms", [P]):
+            if g.is_empty or g.area < .02: continue
+            g = shapely.geometry.polygon.orient(g, 1); out.append(("RoofSurface", [np.array([(x, y, plane_at(q, x, y)) for x, y in np.asarray(i.coords)[:-1, :2]]) for i in (g.exterior, *g.interiors)]))
     return out
+
+
+def steps(surf, shell):
+    """Walls inside the outline: wherever one roof plane ends above another, a wall fills the height between them.
+
+    They are read off the same roof plan that is drawn, so a wall always reaches both roofs. [origin, along, outward, [(u, z), ...]]"""
+    out = []
+    for k, r in surf:
+        if k != "RoofSurface" or abs(newell(r[0])[2]) < 1e-6: continue
+        P = shapely.make_valid(Polygon(r[0][:, :2], [i[:, :2] for i in r[1:]])).simplify(.015)
+        for g in getattr(polys(P), "geoms", [polys(P)]):
+            if g.is_empty: continue
+            for a, b, n, *_ in ring_edges(g):
+                l = float(np.hypot(*(b - a))); d = (b - a) / l
+                if l < .04: continue
+                L = LineString([a, b]).intersection(shell)
+                for h in getattr(L, "geoms", [L]):
+                    if h.geom_type != "LineString" or h.length < .04 or not shell.contains(Point(h.interpolate(.5, True).coords[0] - n * .06)): continue      # the building must stand behind it
+                    u = np.sort((np.asarray(h.coords)[:, :2] - a) @ d)[[0, -1]]; a2, b2 = a + d * u[0], a + d * u[1]; run, m = [], u[1] - u[0]; zi = lambda t: plane_at(r[0], *(a2 + d * t - n * .02))
+                    def flush():
+                        if len(run) > 1 and max(q[1] - q[2] for q in run) > .06: out.append(dict(o=a2, d=d, n=n, r=[(t, lo) for t, hi, lo in run] + [(t, hi) for t, hi, lo in reversed(run)]))
+                        run.clear()
+                    for u0, z0, u1, z1 in profile(surf, a2, b2, -n):
+                        e0, e1 = zi(u0) - z0, zi(u1) - z1
+                        if e0 <= .02 and e1 <= .02: flush(); continue
+                        c0, c1 = u0, u1
+                        if e0 < 0: c0 = u0 + (u1 - u0) * -e0 / (e1 - e0); flush()
+                        if e1 < 0: c1 = u0 + (u1 - u0) * e0 / (e0 - e1)
+                        f = lambda t: z0 + (z1 - z0) * (t - u0) / max(u1 - u0, 1e-6); run += [(c0, zi(c0), min(f(c0), zi(c0))), (c1, zi(c1), min(f(c1), zi(c1)))]
+                        if e1 < 0: flush()
+                    flush()
+    return out
+
+
+def square_tower(surf, foot, B, inset, g):
+    """A tower whose square outline is known from the lidar. The roof tool rounded it off, so its outline and top are set here, and the roof behind closes up to it."""
+    n = np.array(B["cut"][:2]); v = np.array([-n[1], n[0]]); o = n * B["cut"][2]; past = Polygon([o + v * -900, o + v * 900, o + v * 900 + n * 60, o - v * 900 + n * 60]); ring = Polygon(B["ring"]); T = shapely.geometry.polygon.orient(ring.buffer(-inset, join_style=2), 1); z = g + B["z"]; out, low, hole = [], [], []
+    for k, r in surf:
+        if k != "RoofSurface": continue
+        P = shapely.make_valid(Polygon(r[0][:, :2], [i[:, :2] for i in r[1:]]))
+        if r[0][:, 2].min() > z - 4 and P.intersects(ring): hole.append(P)
+        else: low.append([P, r[0]])
+    H = polys(unary_union(hole).buffer(.05, join_style=2)).difference(unary_union([p for p, _ in low])); a, b = sorted((q for q in low if q[0].intersects(H)), key=lambda q: -q[0].area)[:2]; F = lambda x, y: plane_at(a[1], x, y) - plane_at(b[1], x, y)
+    ca = np.array([newell(a[1]), newell(b[1])]); s = -ca[:, :2] / ca[:, 2:]; d = s[0] - s[1]; m = d / np.linalg.norm(d); c = np.array(H.centroid.coords[0]); z2 = lambda q, i, p: q[1].mean(0)[2] + s[i] @ (p - q[1].mean(0)[:2]); p0 = c - m * (z2(a, 0, c) - z2(b, 1, c)) / np.linalg.norm(d); w = np.array([-m[1], m[0]]); half = Polygon([p0 + w * 99, p0 - w * 99, p0 - w * 99 - m * 99, p0 + w * 99 - m * 99])
+    a[0] = a[0].union(H.intersection(half)); b[0] = b[0].union(H.difference(half))
+    for P, q in low:
+        P = polys(shapely.set_precision(P.difference(T).difference(past).buffer(-.02, join_style=2).buffer(.02, join_style=2), .001)); c = q.mean(0); nn = newell(q)
+        for h in getattr(P, "geoms", [P]):
+            if not h.is_empty and h.area > .02: h = shapely.geometry.polygon.orient(h, 1); out.append(("RoofSurface", [np.array([(x, y, c[2] - (nn[0] * (x - c[0]) + nn[1] * (y - c[1])) / nn[2]) for x, y in np.asarray(i.coords)[:-1, :2]]) for i in (h.exterior, *h.interiors)]))
+    out.append(("RoofSurface", [np.c_[np.asarray(T.exterior.coords)[:-1, :2], np.full(len(T.exterior.coords) - 1, z)]])); return out, polys(foot.difference(past).union(ring)), T.boundary
 
 
 def low_parts(surf, gz):
@@ -76,7 +132,11 @@ def projections(b, foot, surf):
             q = np.asarray(p.exterior.coords)[:, :2]; mid = np.array([p.centroid.x, p.centroid.y]); tip = mid + n * ((q @ n).max() - mid @ n - .3); z0 = roof_at(surf, *tip); size = (q @ n).max() - (q @ n).min()
             brk = next((k for k in np.arange(.2, size, .1) if z0 is not None and (roof_at(surf, *(tip - n * k)) or z0) - z0 > .8), None)
             if z0 is None or (brk is not None and brk < .75): continue
-            if brk is not None: v1 = (q @ n).max(); d = np.array([-n[1], n[0]]); p = polys(p.intersection(Polygon([d * a + n * v for a, v in ((-1e4, v1 - brk - .3), (1e4, v1 - brk - .3), (1e4, v1 + 1), (-1e4, v1 + 1))])))
+            if brk is not None:
+                low = unary_union([Polygon(r[0][:, :2]).buffer(.03, join_style=2) for k, r in surf if k == "RoofSurface" and plane_at(r[0], *tip) - z0 < .8 and r[0][:, 2].mean() - z0 < .8]); p = polys(p.intersection(low).buffer(-.06, join_style=2).buffer(.06, join_style=2))
+                if p.is_empty: continue
+                p = max(getattr(p, "geoms", [p]), key=lambda g: g.area)
+                if p.area / p.minimum_rotated_rectangle.area < .6: continue
             if p.geom_type != "Polygon" or p.area < 2: continue
             if any(p.intersection(q).area > .35 * p.area for q in fronts): continue
             inner = p.boundary.difference(foot.boundary.buffer(.12)); inner = shapely.line_merge(inner) if inner.geom_type == "MultiLineString" else inner
@@ -135,16 +195,81 @@ def decker_porches(b, foot):
     return out
 
 
-def roof_at(surf, x, y):
-    """Highest roof plane over a point."""
-    best = None; pt = Point(x, y)
+def plane_at(q, x, y):
+    """Height of one roof plane over a point, carried on past its edge."""
+    n = newell(q); c = q.mean(0); return float(np.clip(c[2] - (n[0] * (x - c[0]) + n[1] * (y - c[1])) / n[2], q[:, 2].min() - .25, q[:, 2].max() + .25)) if abs(n[2]) > 1e-6 else c[2]
+
+
+def profile(surf, a, b, n):
+    """Roof height along a line just inside an edge: [(u0, z0, u1, z1), ...] from a to b, with a step wherever the roof steps."""
+    l = float(np.hypot(*(b - a))); d = (b - a) / l; a2, b2 = a - n * .03, b - n * .03; L = LineString([a2, b2]); out = []
+    x0, x1, y0, y1 = min(a2[0], b2[0]) - .1, max(a2[0], b2[0]) + .1, min(a2[1], b2[1]) - .1, max(a2[1], b2[1]) + .1
+    for q, c, g, lo, hi, P, W, full, bb in planes_of(surf):
+        if bb[2] < x0 or bb[0] > x1 or bb[3] < y0 or bb[1] > y1: continue
+        h = L.intersection(full); at = lambda p: float(np.clip(c[2] - (p - c[:2]) @ g, lo, hi))
+        for e in getattr(h, "geoms", [h]):
+            if e.geom_type != "LineString" or e.length < .03: continue
+            u = np.sort((np.asarray(e.coords)[:, :2] - a2) @ d)[[0, -1]]; out.append([u[0], at(a2 + d * u[0]), u[1], at(a2 + d * u[1])])
+    if not out: return []
+    out.sort(); P = [out[0]]
+    for q in out[1:]:                                       # where two pieces overlap or leave a gap, they meet halfway
+        o = P[-1]
+        if q[2] <= o[2] + .02: continue
+        m = (o[2] + q[0]) / 2; k0 = (o[3] - o[1]) / max(o[2] - o[0], 1e-6); k1 = (q[3] - q[1]) / max(q[2] - q[0], 1e-6); o[3] += k0 * (m - o[2]); o[2] = m; q = [m, q[1] + k1 * (m - q[0]), q[2], q[3]]
+        if abs(q[1] - o[3]) < .06 and abs(k0 - k1) < .03: o[2], o[3] = q[2], q[3]
+        else: P.append(q)
+    k = (P[0][3] - P[0][1]) / max(P[0][2] - P[0][0], 1e-6); P[0][1] -= k * P[0][0]; P[0][0] = 0.; o = P[-1]; k = (o[3] - o[1]) / max(o[2] - o[0], 1e-6); o[3] += k * (l - o[2]); o[2] = l
+    return P
+
+
+def keep_above(surf, zc):
+    """A roof plane fitted to too few points can dive under the ground. Below zc it is levelled off, so roof and wall still meet."""
+    out = []
     for k, r in surf:
-        if k != "RoofSurface": continue
-        q = r[0]
-        if not Polygon(q[:, :2]).buffer(.05).contains(pt): continue
-        n = newell(q)
-        if abs(n[2]) < 1e-6: continue
-        z = q[0, 2] - (n[0] * (x - q[0, 0]) + n[1] * (y - q[0, 1])) / n[2]; best = z if best is None else max(best, z)
+        q = r[0]; n = newell(q)
+        if k != "RoofSurface" or q[:, 2].min() >= zc - .05 or abs(n[2]) < 1e-6: out.append((k, r)); continue
+        c = q.mean(0); g = n[:2] / n[2]; m = np.hypot(*g); P = shapely.make_valid(Polygon(q[:, :2], [i[:, :2] for i in r[1:]])); z = lambda p: c[2] - (p - c[:2]) @ g
+        if m < 1e-6: out.append((k, [np.c_[i[:, :2], np.full(len(i), zc)] for i in r])); continue
+        d = g / m; e = np.array([-d[1], d[0]]); o = c[:2] + d * (c[2] - zc) / m; half = Polygon([o + e * 200, o - e * 200, o - e * 200 - d * 200, o + e * 200 - d * 200])
+        for part, f in ((P.intersection(half), z), (P.difference(half), lambda p: np.full(len(p), zc))):
+            for h in getattr(polys(part), "geoms", [polys(part)]):
+                if h.is_empty or h.area < .01: continue
+                h = shapely.geometry.polygon.orient(h, 1 if n[2] > 0 else -1); out.append((k, [np.c_[np.asarray(i.coords)[:, :2], f(np.asarray(i.coords)[:, :2])] for i in (h.exterior, *h.interiors)]))
+    return out
+
+
+def ring_edges(g):
+    """Edges of a polygon as (a, b, outward normal, turn at a, turn at b). A turn is tan(half the angle), below zero where the outline turns inward."""
+    g = shapely.geometry.polygon.orient(g, 1); out = []
+    for r in (g.exterior, *g.interiors):
+        c = np.asarray(r.coords)[:-1, :2]; N = len(c)
+        for i in range(N):
+            a, b = c[i], c[(i + 1) % N]; l = np.hypot(*(b - a))
+            if l < .02: continue
+            t = (b - a) / l; pa, nb = a - c[i - 1], c[(i + 2) % N] - b; turn = lambda p, q: float(np.clip(np.tan(np.arctan2(p[0] * q[1] - p[1] * q[0], p @ q) / 2), -1.5, 1.5)); out.append((a, b, np.array([t[1], -t[0]]), turn(pa, t), turn(t, nb)))
+    return out
+
+
+def planes_of(surf):
+    """Outline, plane and bounds of every roof piece, worked out once per roof plan."""
+    if G.get("_surf") is not surf:
+        L = []
+        for k, r in surf:
+            if k != "RoofSurface": continue
+            q = r[0]; n = newell(q)
+            if abs(n[2]) < 1e-6: continue
+            P = Polygon(q[:, :2]); full = shapely.make_valid(Polygon(q[:, :2], [i[:, :2] for i in r[1:]])).buffer(.01); W = P.buffer(.05); P = shapely.make_valid(P); [shapely.prepare(g) for g in (P, W)]; c = q.mean(0)
+            L.append((q, c, n[:2] / n[2], q[:, 2].min() - .25, q[:, 2].max() + .25, P, W, full, W.bounds))
+        G["_surf"], G["_planes"] = surf, L
+    return G["_planes"]
+
+
+def roof_at(surf, x, y, tol=.05):
+    """Highest roof plane over a point."""
+    best = None
+    for q, c, g, lo, hi, P, W, full, b in planes_of(surf):
+        if x < b[0] or x > b[2] or y < b[1] or y > b[3] or not shapely.contains_xy(W if tol else P, x, y): continue
+        z = c[2] - g[0] * (x - c[0]) - g[1] * (y - c[1]); best = z if best is None else max(best, z)
     return best
 
 
@@ -174,89 +299,109 @@ def extras(b, foot, surf, P, beside=()):
         if len(pts) < 5: continue
         q2 = pts[:, :2] @ RT.T; lo, up = q2.min(0), q2.max(0); c = (lo + up) / 2 @ RT; edge = foot.boundary.distance(Point(c)); d = np.clip(np.minimum(up - lo, max(.5, 2 * edge - .5)), .5, None)
         a, bb = pts[:, :2].min(0), pts[:, :2].max(0); hh = float(np.percentile(e[hi][mm], 85)); base = float(np.nanmedian(top[hi][mm]))
-        # Points at the height of a taller roof right beside them belong to that roof's edge, not to a box on this one.
-        spot = Polygon([(a[0], a[1]), (bb[0], a[1]), (bb[0], bb[1]), (a[0], bb[1])]).buffer(.75)
-        if any(k == "RoofSurface" and abs(r[0][:, 2].max() - base - hh) < .9 and r[0][:, 2].max() > base + .4 and Polygon(r[0][:, :2]).buffer(.01).intersects(spot) for S in (surf, *beside) for k, r in S): continue
-        pitched = b.flat < .5
-        if pitched and d.max() < 1.9 and .6 < hh < 4.5: out.append(["chimney", *Z(c), round(base - .8, 2), round(base + hh, 2), *Z(np.clip(d, .55, 1.3))])
-        elif not pitched and d.max() < 9 and .5 < hh < 4.5: out.append(["chimney" if d.max() < 1.3 and hh > .9 and b.yr_built < 1945 else "unit", *Z(c), round(base - .1, 2), round(base + hh, 2), *Z(d)])
+        # Points on the face of a taller roof beside them, or below it, belong to that wall. They are not a box on this roof.
+        spot = Polygon([(a[0], a[1]), (bb[0], a[1]), (bb[0], bb[1]), (a[0], bb[1])]).buffer(.75); C = Point(c); taller = False
+        for S in (surf, *beside):
+            for k, r in S:
+                if k != "RoofSurface": continue
+                g2 = Polygon(r[0][:, :2])
+                if not g2.is_valid or not g2.intersects(spot) or g2.buffer(-.02).contains(C): continue
+                nb = shapely.ops.nearest_points(g2, C)[0]; z = plane_at(r[0], nb.x, nb.y); taller |= z > base + .5 and z > base + hh - .9
+        if taller: continue
+        pitched = b.flat < .5; kind = None
+        if pitched and d.max() < 1.9 and .6 < hh < 4.5: kind = "chimney"; d = np.clip(d, .55, 1.3)
+        elif not pitched and d.max() < 9 and .5 < hh < 4.5: kind = "chimney" if d.max() < 1.3 and hh > .9 and b.yr_built < 1945 else "unit"
+        if not kind: continue
+        # It must stand on this roof at all four corners, and a chimney must clear the roof around it.
+        for _ in range(4):
+            zc = [roof_at(surf, *(c + AX * e * d[0] / 2 + np.array([-AX[1], AX[0]]) * f * d[1] / 2), 0) for e, f in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, 0))]
+            if all(z is not None for z in zc) or min(d) < .5: break
+            d = d * .85                                     # over the edge: draw it smaller
+        if any(z is None for z in zc): continue
+        rim = [roof_at(surf, *(c + np.array([np.cos(t) * (d[0] / 2 + .5), np.sin(t) * (d[1] / 2 + .5)]))) for t in np.arange(12) * np.pi / 6]
+        if kind == "chimney" and max([z for z in rim if z is not None] + zc) > base + hh - .2: continue
+        if kind == "unit" and (max(zc) - min(zc) > .6 or min(d) < .3): continue
+        out.append([kind, *Z(c), round(min(zc) - .2, 2), round(base + hh, 2), *Z(d)])
     return out[:14]
 
 
 def one(b, P, near, near_top):
-    surf = G["roofs"][b.fid]["surfaces"]; foot = b.geometry if b.geometry.geom_type == "Polygon" else max(b.geometry.geoms, key=lambda q: q.area); dem = G["dem"]
-    W = walls_of(surf, foot); f = np.array([b.fx, b.fy]); wood = b.wall in ("clapboard", "shingle", "stucco"); pitched = b.flat < .55
+    surf = [(k, [np.asarray(q, float) for q in r]) for k, r in G["roofs"][b.fid]["surfaces"]]; foot = b.geometry if b.geometry.geom_type == "Polygon" else max(b.geometry.geoms, key=lambda q: q.area); dem = G["dem"]
+    f = np.array([b.fx, b.fy]); wood = b.wall in ("clapboard", "shingle", "stucco"); pitched = b.flat < .55; hg = float(b.gmin); surf = keep_above(surf, hg + 2.1) if b.height > 4 else surf
+    foot = shapely.geometry.polygon.orient(shapely.make_valid(foot).simplify(.02) if foot.simplify(.02).geom_type == "Polygon" else foot, 1); foot = foot if foot.geom_type == "Polygon" else b.geometry
     inset = 0 if b["style"] in ("shed",) and b.area < 12 else (.32 if pitched else .3 if b["style"] in ("decker",) or (wood and b.height > 6) else 0)
-    if inset and foot.buffer(-inset * 2.2, join_style=2).geom_type != "Polygon": inset = 0
-    hg = float(b.gmin); line = foot.boundary; shapely.prepare(line)
-    for w in W:
-        u0, z0, u1, z1 = w["g"].bounds; mid = w["o"] + w["d"] * (u1 / 2); w["mid"] = mid; w["len"] = u1
-        w["ext"] = bool(line.distance(Point(mid)) < .12); w["ground"] = z0 < hg + 1.2 and w["ext"]
-        if not foot.buffer(.02).contains(Point(mid - w["n"] * .15)) and foot.contains(Point(mid + w["n"] * .15)): w["n"] = -w["n"]
-    proj = projections(b, foot, surf) if b.main and len(W) > 3 else []
-    porches = []
-    for p in proj:
-        if p["kind"] == "bay":
-            for w in W:
-                if w["ext"] and p["g"].buffer(.12).contains(Point(w["mid"])): w["bay"] = 1
-            continue
-        Q = p["g"]; pts = np.asarray(p["inner"].coords)[:, :2]; segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1) if np.linalg.norm(pts[i + 1] - pts[i]) > .2]
-        if not segs: continue
-        a, z = max(segs, key=lambda q: abs((q[1] - q[0]) / np.linalg.norm(q[1] - q[0]) @ np.array([-p["n"][1], p["n"][0]])) * np.linalg.norm(q[1] - q[0])); m = (a + z) / 2 + p["n"] * .25
-        zr = roof_at(surf, *m); zb = roof_at(surf, *((a + z) / 2 - p["n"] * .4))
-        if zr is None: continue
-        levels = 1 if p["how"] == "low" or zr - hg < 5.2 else int(round((zr - hg - .9) / 2.95))
-        ring = np.asarray(Q.simplify(.05).exterior.coords)[:-1, :2]; outer = []
-        for i in range(len(ring)):
-            e0, e1 = ring[i], ring[(i + 1) % len(ring)]; mm = (e0 + e1) / 2; outer.append(int(line.distance(Point(mm)) < .15 and np.linalg.norm(e1 - e0) > .3))
-        # Take the solid walls off the porch outline, leaving the beam under its roof.
-        for w in W:
-            if not w["ext"]: continue
-            if Q.buffer(.15).contains(Point(w["mid"])) or (w["g"].bounds[2] > .3 and Q.buffer(.1).intersects(Point(w["mid"]))):
-                q = ring @ w["d"] - w["o"] @ w["d"]; on = np.abs((ring - w["o"]) @ w["n"]) < .2
-                if on.sum() < 2: continue
-                s0, s1 = q[on].min(), q[on].max(); e = roof_at(surf, *(w["o"] + w["d"] * (s0 + s1) / 2 - w["n"] * .1)) or zr
-                w["g"] = polys(w["g"].difference(box(s0 - .02, -99, s1 + .02, e - .38))); w["beam"] = 1; w["ground"] = False
-        for e0, e1 in segs:
-            l = np.linalg.norm(e1 - e0); t = (e1 - e0) / l; n = np.array([t[1], -t[0]]); mm = (e0 + e1) / 2
-            if not Q.buffer(.02).contains(Point(mm + n * .2)): n = -n
-            dd = np.array([-n[1], n[0]]); W.append(dict(o=e0 if (e1 - e0) @ dd > 0 else e1, d=dd, n=n, g=Polygon([(0, hg), (l, hg), (l, zr - .02), (0, zr - .02)]), mid=mm, len=l, ext=False, ground=True, back=1))
-        porches.append(dict(ring=Z(ring), outer=outer, levels=levels, top=round(float(zr), 2), n=Z(p["n"]), how=p["how"], side=p["side"], z=round(float(dem([m[0]], [m[1]])[0]), 2)))
-    # Neighbouring walls that share an end point meet at a new corner after the inset.
+    own = None
+    if "block" in LAND.get(int(b.fid), {}): surf, foot, own = square_tower(surf, foot, LAND[int(b.fid)]["block"], inset, hg); foot = shapely.geometry.polygon.orient(foot if foot.geom_type == "Polygon" else max(foot.geoms, key=lambda q: q.area), 1)
+    # Edges shared with a neighbour stay put. The others move in together under the eaves, as one closed outline.
+    E = ring_edges(foot); party = [any(near.geometry.iloc[q].distance(Point((e[0] + e[1]) / 2 + e[2] * .1)) < .12 for q in near.sindex.query(Point((e[0] + e[1]) / 2).buffer(.3))) if len(near) else False for e in E]; body = foot
     if inset:
-        E = [(k, s, w["o"] + w["d"] * (w["len"] if s else 0)) for k, w in enumerate(W) for s in (0, 1)]; C = np.array([e[2] for e in E])
-        from scipy.spatial import cKDTree
-        near_e = cKDTree(C).query_ball_point(C, .12)
-        for w in W: w["new"] = [None, None]
-        for (k, s, c), nb in zip(E, near_e):
-            w = W[k]; e = inset if w["ext"] else 0; o = w["o"] - w["n"] * e
-            best = min((q for q in nb if E[q][0] != k and abs(W[E[q][0]]["d"] @ w["d"]) < .985), key=lambda q: (not W[E[q][0]]["ext"], abs(W[E[q][0]]["d"] @ w["d"])), default=None)
-            if best is None: continue
-            v = W[E[best][0]]; oo = v["o"] - v["n"] * (inset if v["ext"] else 0); A = np.array([w["d"], -v["d"]]).T
-            t = np.linalg.solve(A, oo - o)[0]; ref = w["len"] if s else 0
-            if abs(t - ref) < 1.2: w["new"][s] = t
-    walls = []
-    for w in W:
-        gs = w["g"]; own_ext = w["ext"]
-        for g in getattr(gs, "geoms", [gs]):
-            if g.is_empty or g.area < .06 or w["len"] < .05: continue
-            rings = [np.asarray(r.coords)[:-1] for r in (g.exterior, *g.interiors)]
-            top_edge = rings[0].copy()
-            if inset and "new" in w:
-                for r in rings:
-                    for s, ref in ((0, 0.), (1, w["len"])):
-                        if w["new"][s] is not None: r[np.abs(r[:, 0] - ref) < .08, 0] = w["new"][s]
-            if w["ground"]:
-                u = np.linspace(-.5, .5, max(3, int(w["len"] / 1.2) + 2)) * w["len"]; gg = np.array([dem(*(w["mid"] + w["n"] * a + w["d"] * u[:, None]).T) for a in (.2, .5)]); foot0 = rings[0][:, 1].min(); rings[0][rings[0][:, 1] < max(hg, foot0) + .5, 1] = min(hg, foot0, gg.min()) - .5; gz = float(np.median(gg)); lowg = float(gg.min())
-            else: gz = lowg = float(rings[0][:, 1].min())
-            block = -99.
-            if w["ext"] and len(near):
-                for t in (.2, .5, .8):
-                    q = Point(w["o"] + w["d"] * w["len"] * t + w["n"] * 1.3); h = [near_top[i] for i in near.sindex.query(q, predicate="within")]; block = max([block, *h])
-            front = float(w["n"] @ f)
-            flags = (1 if w["ext"] else 0) | (2 if w["ground"] else 0) | (4 if w.get("bay") else 0) | (8 if w.get("beam") else 0) | (16 if w.get("back") else 0) | (32 if front > .8 else 0) | (64 if front < -.8 else 0)
-            q = w["mid"] + w["n"] * 2; road = G["roads"].sindex.query(LineString([w["mid"] + w["n"] * .5, w["mid"] + w["n"] * 15]), predicate="intersects"); flags |= 128 if len(road) and (w["ext"] or w.get("back")) else 0
-            walls.append(dict(o=Z(w["o"] - w["n"] * (inset if own_ext else 0)), d=Z(w["d"]), n=Z(w["n"]), r=[Z(r) for r in rings], t=Z(top_edge) if inset and own_ext else 0, f=flags, g=round(gz, 2), lg=round(lowg, 2), b=round(float(block), 1), q=Z(w["o"]) if inset and own_ext else 0))
+        body = foot.difference(unary_union([LineString([e[0], e[1]]).buffer(inset, cap_style=3, join_style=2) for e, t in zip(E, party) if not t] or [Polygon()])).buffer(-.05, join_style=2).buffer(.05, join_style=2)
+        if body.geom_type != "Polygon": body = max(body.geoms, key=lambda g: g.area) if len(getattr(body, "geoms", [])) else foot
+        if body.area < .55 * foot.area or body.area < foot.area - foot.length * inset * 1.25: body, inset = foot, 0
+    surf = tidy(surf, body, inset); shell = body; bays, porches, rings = [], [], []; inner = shell.buffer(-.07, join_style=2)
+    for p in (projections(b, foot, surf) if b.main and len(E) > 3 else []):
+        if p["kind"] == "bay": bays.append(p["g"].buffer(.12)); continue
+        Q = p["g"]; pts = np.asarray(p["inner"].coords)[:, :2]; m = pts.mean(0) + p["n"] * .25; under = Q.buffer(-.12, join_style=2)
+        # The ceiling hangs from the lowest part of the roof above it, so a sloping roof never cuts through it.
+        if under.geom_type != "Polygon" or under.is_empty: continue
+        zz = [z for z in (roof_at(surf, *q) for q in [*np.asarray(under.segmentize(.6).exterior.coords)[:, :2], (Q.centroid.x, Q.centroid.y)]) if z is not None]; zr = float(np.percentile(zz, 4)) if zz else None
+        rest = body.difference(Q.buffer(.01, join_style=2)).buffer(-.08, join_style=2).buffer(.08, join_style=2)
+        if zr is None or rest.is_empty or zr - max(hg, float(dem([m[0]], [m[1]])[0])) < 2.7: continue      # too low to stand under
+        if rest.geom_type != "Polygon":
+            big = max(rest.geoms, key=lambda g: g.area)
+            if big.area < .97 * rest.area: continue
+            rest = big
+        deck = Q.buffer(.03, join_style=2).intersection(inner).buffer(-.04, join_style=2).buffer(.04, join_style=2).simplify(.03); deck = max(getattr(deck, "geoms", [deck]), key=lambda g: g.area)
+        if deck.geom_type != "Polygon" or deck.area < 1.2: continue
+        body = rest; ring = np.asarray(shapely.geometry.polygon.orient(deck, 1).exterior.coords)[:-1, :2]; line = inner.boundary; outer = [int(line.distance(Point((ring[i] + ring[(i + 1) % len(ring)]) / 2)) < .05 and np.linalg.norm(ring[(i + 1) % len(ring)] - ring[i]) > .3) for i in range(len(ring))]
+        levels = 1 if p["how"] == "low" or zr - hg < 5.2 else int(round((zr - hg - .9) / 2.95)); rings.append((Q, zr))
+        porches.append(dict(ring=Z(ring), outer=outer, levels=levels, top=round(float(zr), 2), n=Z(p["n"]), how=p["how"], side=p["side"], z=round(float(dem([m[0]], [m[1]])[0]), 2)))
+    def kinds(mid, n):
+        front = float(n @ f); road = G["roads"].sindex.query(LineString([mid + n * .5, mid + n * 15]), predicate="intersects"); return (32 if front > .8 else 0) | (64 if front < -.8 else 0) | (128 if len(road) else 0) | (4 if any(q.contains(Point(mid)) for q in bays) else 0)
+    W, walls = [], []; add = lambda o, d, n, r, fl, gz, lg, bl, free=(): walls.append(dict(**(dict(x=[Z(q) for q in free]) if free else {}), o=Z(o), d=np.round(d, 6).tolist(), n=np.round(n, 6).tolist(), r=[Z(q) for q in r], f=fl, g=round(gz, 2), lg=round(lg, 2), b=round(float(bl), 1)))
+    def thin(a, d, n, q, lo=None):
+        """Where the roof behind a wall is only a hand deep, the wall is seen from behind too, so it gets a back. Returns the stretches that must stay free of windows."""
+        cuts = np.linspace(q[0], q[2], max(2, int((q[2] - q[0]) / .12) + 1)); run, out = [], []; top = lambda t: q[1] + (q[3] - q[1]) * (t - q[0]) / max(q[2] - q[0], 1e-6)
+        for t0, t1 in [*zip(cuts[:-1], cuts[1:]), (None, None)]:
+            h = None
+            if t0 is not None:
+                m = (t0 + t1) / 2; g = [lo if lo is not None and not shell.contains(Point(p)) else roof_at(surf, *p) for p in (a + d * m - n * e for e in (.12, .24, .36))]; g = [v for v in g if v is not None]; h = min(g) if g else None; h = h if h is not None and h < top(m) - .3 else None
+            if h is not None: run.append((t0, t1, h)); continue
+            if run:
+                u0, u1, zl = float(run[0][0]), float(run[-1][1]), min(r[2] for r in run) - .1; l = u1 - u0; back = dict(o=a + d * u1 - n * .03, r=[(0, zl), (l, zl), (l, top(u0)), (0, top(u1))]); out.append((u0, u1, zl)); add(back["o"], -d, -n, [back["r"]], 1024, zl, zl, -99); run = []
+        return out
+    for a, z, n, *_ in ring_edges(body.simplify(.015)):
+        l = float(np.hypot(*(z - a))); d = (z - a) / l; mid = (a + z) / 2; T = profile(surf, a, z, n)
+        if not T:                                           # the roof plan stops a little short of the outline here
+            h = [roof_at(surf, *(a + d * l * t - n * e)) for e in (.15, .4, .8) for t in (.5, .1, .9)]; h = [q for q in h if q is not None]
+            if not h: continue
+            T = [[0., h[0], l, h[0]]]
+        free = [x for q in T for x in thin(a, d, n, q)]
+        u = np.linspace(0, l, max(3, int(l / 1.2) + 2)); gg = np.array([dem(*(a + n * e + d * u[:, None]).T) for e in (.2, .5)]); z0 = min(hg, gg.min()) - .5; back = any(q.buffer(.13).contains(Point(mid + n * .1)) for q, _ in rings)
+        poly = [(0, z0), (l, z0)] + [pt for q in reversed(T) for pt in ((q[2], q[3]), (q[0], q[1]))]; block = -99.
+        for t in (.2, .5, .8) if len(near) else ():
+            block = max([block, *(near_top[i] for i in near.sindex.query(Point(a + d * l * t + n * 1.3), predicate="within"))])
+        add(a, d, n, [poly], 1 * (not back) | 2 | (16 if back else 0) | kinds(mid, n), float(np.median(gg)), float(gg.min()), block, free); W.append(dict(o=a, d=d, n=n, len=l, mid=mid, ground=True, T=T))
+    # A beam under the roof along each open side of a porch.
+    for Q, zr in rings:
+        q = shell.intersection(Q.buffer(.02, join_style=2)); q = max(getattr(q, "geoms", [q]), key=lambda g: g.area)
+        if q.geom_type != "Polygon" or q.is_empty: continue
+        for a, z, n, *_ in ring_edges(q.simplify(.02)):
+            if body.buffer(.03).contains(Point((a + z) / 2 + n * .1)) or np.hypot(*(z - a)) < .1: continue
+            T = profile(surf, a, z, n)
+            if T: d = (z - a) / np.hypot(*(z - a)); l = float(np.hypot(*(z - a))); add(a, d, n, [[(0, zr - .38), (l, zr - .38)] + [pt for t in reversed(T) for pt in ((t[2], max(t[3], zr - .3)), (t[0], max(t[1], zr - .3)))]], 9 | kinds((a + z) / 2, n), zr - .38, zr - .38, -99)
+    # Steps between roofs, kept inside the wall line.
+    eaves = []
+    for w in steps(surf, shell):
+        c = np.array(w["r"]); l = c[:, 0].max(); mid = w["o"] + w["d"] * l / 2; zl = float(c[:, 1].min()); k = kinds(mid, w["n"]) & ~4; hi = c[len(c) // 2:][::-1]; free = thin(w["o"], w["d"], w["n"], [hi[0, 0], hi[0, 1], hi[-1, 0], hi[-1, 1]], zl)
+        if any(q.contains(Point(mid - w["n"] * .1)) for q, _ in rings): free = [(0, l, -99)]; add(w["o"] + w["d"] * l - w["n"] * .1, -w["d"], -w["n"], [np.c_[l - c[:, 0], c[:, 1]][::-1]], kinds(mid, -w["n"]) & ~4 | 8, zl, zl, -99)      # seen from inside the porch as well
+        add(w["o"], w["d"], w["n"], [c], k, zl, zl, -99, free)
+        if l > .3 and not (own is not None and own.distance(Point(mid)) < .06): eaves.append([*Z([*(w["o"] + w["d"] * hi[0, 0]), hi[0, 1], *(w["o"] + w["d"] * hi[-1, 0]), hi[-1, 1], *w["n"]]), 256 | k, 0, 0])
+    for (a, z, n, ca, cz), t in zip(E, party):
+        for q in profile(surf, a, z, n):
+            d = (z - a) / np.hypot(*(z - a)); m = a + d * (q[0] + q[2]) / 2
+            if t and max([near_top[i] for i in near.sindex.query(Point(m + n * .3), predicate="within")], default=-99) > min(q[1], q[3]) - .3: continue
+            eaves.append([*Z([*(a + d * q[0]), q[1], *(a + d * q[2]), q[3], *n]), 1 | (512 if t else 0) | kinds(m, n), round(ca * inset, 3) if q[0] < .01 else 0, round(cz * inset, 3) if q[2] > np.hypot(*(z - a)) - .01 else 0])
     roofs = [[Z(r) for r in rings] for k, rings in surf if k == "RoofSurface"]
     # Shop names go on the street wall nearest their mapped point.
     signs = []; po = G["poi"]; k = po.sindex.query(foot.buffer(5), predicate="intersects")
@@ -276,7 +421,7 @@ def one(b, P, near, near_top):
     rec = dict(id=int(b.fid), seed=seed, name=name, addr=R(b.address), use=R(b.lu_desc), type=R(b.bldg_type), style=b["style"], yr=R(b.yr_built, int), storeys=R(b.storeys, float), levels=int(round(b.levels)), storeysSrc=b.storeys_src, lot=R(b.land_sf, int),
         value=R(b.total_value, int), records=R(b.records, int), units=R(b.res_units, int), wall=b.wall, wallSrc=b.wall_src, wallRec=R(b.ext_fnished), roof=b.roof, roofSrc=b.roof_src, roofRec=R(b.roof_cover), roofRgb=[int(x) for x in (b.rr, b.rg, b.rb)] if not np.isnan(b.rr) else None,
         flat=round(float(b.flat), 2), g=round(hg, 2), top=round(float(b.top), 2), main=int(b.main), src=b.src, c=Z([foot.centroid.x, foot.centroid.y]), face=Z(f), inset=inset, area=round(b.area), axis=Z(main_axis(foot)))
-    return dict(a=rec, walls=walls, roofs=roofs, porches=porches, signs=signs, ex=extras(b, foot, surf, P, [G['roofs'][f]['surfaces'] for f in near.fid if f in G['roofs']]), foot=Z(np.asarray(foot.exterior.coords)[:-1, :2]))
+    return dict(a=rec, walls=walls, eaves=eaves, roofs=roofs, porches=porches, signs=signs, ex=extras(b, foot, surf, P, [G['roofs'][f]['surfaces'] for f in near.fid if f in G['roofs']]), foot=Z(np.asarray(foot.exterior.coords)[:-1, :2]))
 
 
 def tile(ij):

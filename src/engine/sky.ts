@@ -2,7 +2,7 @@
 // panorama. That one picture lights the scene, colours the haze and fills the background, so they always agree.
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-import { U, NOISE } from './shared';
+import { U, FAST } from './shared';
 
 const ATM = /* glsl */`
 const float RE=6360e3,RA=6420e3;const vec3 BR=vec3(5.8e-6,13.5e-6,33.1e-6);const vec3 BO=vec3(.65e-6,1.881e-6,.085e-6);
@@ -20,7 +20,7 @@ const bakeMat = new THREE.ShaderMaterial({
 void main(){float a=(u.x-.5)*6.2831853,b=(u.y-.5)*3.14159265;vec3 d=vec3(cos(b)*cos(a),sin(b),cos(b)*sin(a));vec3 q=normalize(vec3(d.x,max(d.y,.004),d.z));
  vec3 c=scatter(q,sun,mie);float day=smoothstep(-.12,.1,sun.y);
  float g=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(g)*vec3(.98,1.,1.04),cloud*.72);
- c+=night*(vec3(.0052,.0078,.0165)*(1.-.45*q.y)+vec3(.030,.019,.010)*exp(-q.y*7.)*.55);
+ c+=night*(vec3(.0034,.0052,.0115)*(1.-.45*q.y)+vec3(.020,.013,.0075)*exp(-q.y*7.)*.5);
  if(d.y<0.){vec3 e=scatter(normalize(vec3(d.x,.35,d.z)),sun,mie);vec3 T=sunT(vec3(0,RE+60.,0),sun,mie);vec3 lit=ground*(e*.9+T*max(sun.y,0.)*20./3.1416)+night*vec3(.004,.004,.005);c=mix(c,lit,smoothstep(0.,-.06,d.y));}
  gl_FragColor=vec4(c,1.);}`, depthTest: false, depthWrite: false,
 });
@@ -35,7 +35,7 @@ export class Sky {
     this.rt.texture.mapping = THREE.EquirectangularReflectionMapping; U.uSky.value = this.rt.texture; this.pm = new THREE.PMREMGenerator(r);
     const m = new THREE.ShaderMaterial({ uniforms: { ...U, cloud: bakeMat.uniforms.cloud, moon: { value: new THREE.Vector3(0.3, 0.5, 0.2) }, moonLit: { value: 0.7 } }, side: THREE.BackSide, depthWrite: false,
       vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-      fragmentShader: `varying vec3 d;uniform sampler2D uSky;uniform vec3 uSun,uSunCol,moon;uniform float uNight,uTime,cloud,moonLit;${NOISE}
+      fragmentShader: `varying vec3 d;uniform sampler2D uSky;uniform vec3 uSun,uSunCol,moon;uniform float uNight,uTime,cloud,moonLit;${FAST}
 vec3 skyAt(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
 float cf(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.52;}return s;}
 void main(){vec3 v=normalize(d);vec3 c=skyAt(vec3(v.x,max(v.y,.002),v.z));float m=dot(v,uSun);

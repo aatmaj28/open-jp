@@ -1,75 +1,955 @@
 {
  "23617": {
-  "source": "First Church in Jamaica Plain: grey Roxbury stone in public photographs. The assessment record says poured concrete.",
+  "source": "First Church in Jamaica Plain, 1854: coursed grey granite with paler corner stones, stepped battlements, clock, pointed openings and red doors, from openly licensed photographs of 2004 to 2022. Tower size and heights are measured from lidar. The windows along the nave sides and the rear of the tower are estimated.",
   "set": {
-   "wall": "stone",
+   "wall": "ashlar",
    "roof": "slate"
   },
-  "colour": "#8d8a82",
-  "stone": "#a8a294",
-  "trim": "#5b4a3c",
+  "colour": "#7f8083",
+  "stone": "#b3b0a6",
+  "trim": "#4d4a44",
   "door": "#5a2a22",
+  "roof": "#5d6063",
   "arch": true,
-  "winW": 1.15
+  "quoins": true,
+  "quoinTop": true,
+  "raise": 0.3,
+  "eave": 9.9,
+  "block": {
+   "ring": [
+    [
+     -304.08,
+     -555.06
+    ],
+    [
+     -299.436,
+     -561.252
+    ],
+    [
+     -292.524,
+     -556.068
+    ],
+    [
+     -297.168,
+     -549.876
+    ]
+   ],
+   "z": 27.5,
+   "cut": [
+    0.6,
+    -0.8,
+    262.66
+   ]
+  },
+  "tower": {
+   "c": [
+    -298.302,
+    -555.564
+   ],
+   "n": [
+    0.6,
+    -0.8
+   ],
+   "w": 8.0,
+   "d": 7.1,
+   "string": 27.4,
+   "low": 28.7,
+   "high": 30.0,
+   "peak": 31.4,
+   "clock": 17.6,
+   "dial": 1.9,
+   "metal": "#4c4540"
+  },
+  "skip": [
+   0.6,
+   -0.8,
+   238.0
+  ],
+  "plan": [
+   {
+    "n": [
+     0.6,
+     -0.8
+    ],
+    "len": [
+     7.4,
+     9
+    ],
+    "min": 20,
+    "o": [
+     {
+      "u": 0.5,
+      "z": 0.35,
+      "w": 3.3,
+      "h": 4.25,
+      "top": "point",
+      "rise": 0.72,
+      "fill": "plank",
+      "tint": "#6e1f22",
+      "dep": 0.75,
+      "splay": 0.36,
+      "band": 0.4,
+      "k": "arch"
+     },
+     {
+      "u": 0.5,
+      "z": 7.1,
+      "w": 2.5,
+      "h": 6.2,
+      "top": "point",
+      "fill": "red",
+      "tint": "#6e1f22",
+      "band": 0.36,
+      "dep": 0.3
+     },
+     {
+      "u": 0.5,
+      "z": 21.4,
+      "w": 2.05,
+      "h": 3.8,
+      "top": "point",
+      "fill": "louvre",
+      "tint": "#1c2a26",
+      "band": 0.32,
+      "dep": 0.4
+     }
+    ]
+   },
+   {
+    "n": [
+     0.8,
+     0.6
+    ],
+    "len": [
+     5.5,
+     9
+    ],
+    "min": 20,
+    "o": [
+     {
+      "u": 0.5,
+      "z": 21.4,
+      "w": 2.05,
+      "h": 3.8,
+      "top": "point",
+      "fill": "louvre",
+      "tint": "#1c2a26",
+      "band": 0.32,
+      "dep": 0.4
+     },
+     {
+      "u": 0.5,
+      "z": 2.4,
+      "w": 1.0,
+      "h": 4.2,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.26,
+      "dep": 0.3
+     }
+    ]
+   },
+   {
+    "n": [
+     -0.8,
+     -0.6
+    ],
+    "len": [
+     5.5,
+     9
+    ],
+    "min": 20,
+    "o": [
+     {
+      "u": 0.5,
+      "z": 21.4,
+      "w": 2.05,
+      "h": 3.8,
+      "top": "point",
+      "fill": "louvre",
+      "tint": "#1c2a26",
+      "band": 0.32,
+      "dep": 0.4
+     },
+     {
+      "u": 0.5,
+      "z": 2.4,
+      "w": 1.0,
+      "h": 4.2,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.26,
+      "dep": 0.3
+     }
+    ]
+   },
+   {
+    "n": [
+     -0.6,
+     0.8
+    ],
+    "len": [
+     5.5,
+     9
+    ],
+    "min": 20,
+    "o": [
+     {
+      "u": 0.5,
+      "z": 21.4,
+      "w": 2.05,
+      "h": 3.8,
+      "top": "point",
+      "fill": "louvre",
+      "tint": "#1c2a26",
+      "band": 0.32,
+      "dep": 0.4
+     }
+    ]
+   },
+   {
+    "n": [
+     0.6,
+     -0.8
+    ],
+    "len": [
+     3.5,
+     7.3
+    ],
+    "max": 20,
+    "o": [
+     {
+      "u": 0.5,
+      "z": 1.9,
+      "w": 1.05,
+      "h": 4.3,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.28,
+      "dep": 0.3
+     }
+    ]
+   },
+   {
+    "n": [
+     0.8,
+     0.6
+    ],
+    "len": [
+     15,
+     30
+    ],
+    "max": 20,
+    "o": [
+     {
+      "u": 0.1,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.3,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.5,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.7,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.9,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     }
+    ]
+   },
+   {
+    "n": [
+     -0.8,
+     -0.6
+    ],
+    "len": [
+     15,
+     30
+    ],
+    "max": 20,
+    "o": [
+     {
+      "u": 0.1,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.3,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.5,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.7,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     },
+     {
+      "u": 0.9,
+      "z": 1.9,
+      "w": 1.5,
+      "h": 5.4,
+      "top": "point",
+      "fill": "glass",
+      "band": 0.3,
+      "dep": 0.3
+     }
+    ]
+   }
+  ]
  },
  "23463": {
-  "source": "Loring Greenough House, 1760: Georgian timber house, seen in public photographs. The south entrance porch is measured from lidar.",
+  "source": "Loring Greenough House, 1760: cream clapboards, dark green shutters and doors, slate hip roof with a white balustrade, from openly licensed photographs of 1985 to 2009. Balustrade, chimneys, dormers and the north and south porches stand where lidar measures them.",
   "set": {
    "yr": 1760,
-   "wall": "clapboard"
+   "wall": "clapboard",
+   "roof": "slate"
   },
-  "colour": "#d8c999",
-  "trim": "#eeeade",
-  "shutters": "#2a3b33",
+  "colour": "#d9d2bd",
+  "trim": "#ebe5cc",
+  "shutters": "#161d1b",
   "muntin": 2,
   "floors": 2,
   "winW": 0.95,
-  "winH": 1.55,
+  "winH": 1.6,
   "gap": 2.6,
-  "door": "#2b3a34",
+  "door": "#17241f",
+  "roof": "#565459",
+  "raise": 0.32,
+  "eave": 7.0,
+  "modillion": true,
+  "noDoor": true,
   "front": [
-   0.07,
-   -1
+   -1,
+   -0.07
   ],
-  "eave": 6.9,
-  "portico": {
-   "w": 3.6,
-   "h": 2.75,
-   "d": 1.9,
-   "n": 2,
-   "r": 0.55
-  }
+  "plan": [
+   {
+    "n": [
+     -1,
+     -0.07
+    ],
+    "len": [
+     13,
+     18
+    ],
+    "min": 6,
+    "o": [
+     {
+      "u": 0.1,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.3,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.7,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.9,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.1,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.3,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.5,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.7,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.9,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.5,
+      "z": 0.32,
+      "w": 1.1,
+      "h": 2.35,
+      "k": "door",
+      "entry": "pilaster"
+     }
+    ]
+   },
+   {
+    "n": [
+     0.07,
+     -1
+    ],
+    "len": [
+     13,
+     18
+    ],
+    "min": 6,
+    "maxy": -595,
+    "o": [
+     {
+      "u": 0.1,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.3,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.7,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.9,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.1,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.3,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.5,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.7,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.9,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.5,
+      "z": 0.32,
+      "w": 1.1,
+      "h": 2.35,
+      "k": "door",
+      "entry": "porch"
+     }
+    ]
+   },
+   {
+    "n": [
+     -0.07,
+     1
+    ],
+    "len": [
+     13,
+     18
+    ],
+    "min": 6,
+    "o": [
+     {
+      "u": 0.1,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.3,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.7,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.9,
+      "z": 1.2,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.1,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.3,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.5,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.7,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.9,
+      "z": 4.9,
+      "w": 1.0,
+      "h": 1.85
+     },
+     {
+      "u": 0.5,
+      "z": 0.32,
+      "w": 1.1,
+      "h": 2.35,
+      "k": "door",
+      "entry": "hood"
+     }
+    ]
+   }
+  ],
+  "porticos": {
+   "porch": {
+    "w": 3.5,
+    "h": 2.75,
+    "d": 2.05,
+    "n": 2,
+    "r": 0.5
+   },
+   "hood": {
+    "w": 2.6,
+    "h": 2.75,
+    "d": 1.6,
+    "n": 2,
+    "r": 0.5
+   }
+  },
+  "rail": {
+   "ring": [
+    [
+     -217.35,
+     -586.35
+    ],
+    [
+     -216.85,
+     -594.15
+    ],
+    [
+     -209.45,
+     -593.65
+    ],
+    [
+     -209.75,
+     -586.15
+    ]
+   ],
+   "z": 30.75,
+   "h": 0.95
+  },
+  "ex": [
+   [
+    "chimney",
+    -217.85,
+    -590.45,
+    29.2,
+    32.45,
+    1.2,
+    1.5
+   ],
+   [
+    "chimney",
+    -208.1,
+    -589.5,
+    29.0,
+    32.4,
+    1.5,
+    1.3
+   ]
+  ],
+  "dormers": [
+   [
+    -216.35,
+    -583.75,
+    -0.07,
+    1
+   ],
+   [
+    -211.1,
+    -583.45,
+    -0.07,
+    1
+   ],
+   [
+    -215.35,
+    -597.2,
+    0.07,
+    -1
+   ],
+   [
+    -210.35,
+    -596.85,
+    0.07,
+    -1
+   ]
+  ]
  },
  "23318": {
-  "source": "Curtis Hall, 1868, rebuilt 1912: red brick with grey stone corners, white cornice and columned porch, seen in public photographs. The porch's place and size (13 m wide, 3 m deep, 7.7 m to the rail) are measured from lidar.",
+  "source": "Curtis Hall, 1868, rebuilt 1912: red brick with banded corner stones, a deep bracketed cornice lettered MUNICIPAL BUILDING, stepped brick parapet and a stone porch, from openly licensed photographs of 2011 to 2026. The porch's place and size (13 m wide, 3 m deep, 7.7 m to the rail) are measured from lidar. Window heights are read from the photographs.",
   "set": {
    "wall": "brick",
    "style": "institution",
    "yr": 1912
   },
-  "colour": "#80493a",
-  "stone": "#aaa69c",
-  "trim": "#e6e2d6",
-  "door": "#3b2a20",
+  "colour": "#7e4030",
+  "stone": "#cfccc2",
+  "trim": "#dedacb",
+  "door": "#4a2f1e",
   "quoins": true,
+  "quoin2": "#918f89",
+  "quoinTop": true,
   "arch": true,
   "floors": 3,
-  "winW": 1.2,
-  "winH": 2.35,
-  "gap": 2.7,
+  "winW": 1.25,
+  "winH": 2.4,
+  "gap": 2.9,
   "muntin": 0,
   "raise": 1.7,
-  "portico": {
-   "w": 12.6,
-   "h": 4.05,
-   "d": 3.0,
-   "n": 6,
-   "balustrade": true
-  },
   "front": [
    -1,
    -0.05
   ],
-  "eave": 16.4
+  "eave": 16.4,
+  "course": 7.6,
+  "noDoor": true,
+  "parapet": 0.12,
+  "cornice": {
+   "frieze": 1.55,
+   "out": 0.95,
+   "every": 1.05
+  },
+  "crown": {
+   "n": [
+    -1,
+    -0.05
+   ],
+   "len": [
+    12,
+    15
+   ],
+   "steps": [
+    [
+     0.86,
+     0.55
+    ],
+    [
+     0.6,
+     1.05
+    ],
+    [
+     0.34,
+     1.5
+    ]
+   ]
+  },
+  "letters": {
+   "n": [
+    -1,
+    -0.05
+   ],
+   "len": [
+    12,
+    15
+   ],
+   "t": "MUNICIPAL BUILDING",
+   "w": 6.6,
+   "h": 0.72,
+   "z": -0.92,
+   "fg": "#4b4a46",
+   "bg": "#d9d5c6"
+  },
+  "plan": [
+   {
+    "n": [
+     -1,
+     -0.05
+    ],
+    "len": [
+     12,
+     15
+    ],
+    "min": 12,
+    "o": [
+     {
+      "u": 0.24,
+      "z": 1.68,
+      "w": 2.1,
+      "h": 3.9,
+      "top": "round",
+      "fill": "door",
+      "tint": "#5a3a22",
+      "band": 0.34,
+      "dep": 0.45,
+      "blocks": false,
+      "entry": null
+     },
+     {
+      "u": 0.5,
+      "z": 1.68,
+      "w": 2.1,
+      "h": 3.9,
+      "top": "round",
+      "fill": "door",
+      "tint": "#5a3a22",
+      "band": 0.34,
+      "dep": 0.45,
+      "blocks": false,
+      "entry": "stone"
+     },
+     {
+      "u": 0.76,
+      "z": 1.68,
+      "w": 2.1,
+      "h": 3.9,
+      "top": "round",
+      "fill": "door",
+      "tint": "#5a3a22",
+      "band": 0.34,
+      "dep": 0.45,
+      "blocks": false,
+      "entry": null
+     },
+     {
+      "u": 0.2,
+      "z": 8.35,
+      "w": 1.05,
+      "h": 2.35,
+      "top": "round",
+      "fill": "sash",
+      "band": 0.26,
+      "dep": 0.22,
+      "blocks": false
+     },
+     {
+      "u": 0.445,
+      "z": 8.35,
+      "w": 1.05,
+      "h": 2.35,
+      "top": "round",
+      "fill": "sash",
+      "band": 0.26,
+      "dep": 0.22,
+      "blocks": false
+     },
+     {
+      "u": 0.555,
+      "z": 8.35,
+      "w": 1.05,
+      "h": 2.35,
+      "top": "round",
+      "fill": "sash",
+      "band": 0.26,
+      "dep": 0.22,
+      "blocks": false
+     },
+     {
+      "u": 0.8,
+      "z": 8.35,
+      "w": 1.05,
+      "h": 2.35,
+      "top": "round",
+      "fill": "sash",
+      "band": 0.26,
+      "dep": 0.22,
+      "blocks": false
+     },
+     {
+      "u": 0.2,
+      "z": 12.9,
+      "w": 1.15,
+      "h": 2.4,
+      "k": "win",
+      "glass": 0
+     },
+     {
+      "u": 0.445,
+      "z": 12.9,
+      "w": 1.15,
+      "h": 2.4,
+      "k": "win",
+      "glass": 0
+     },
+     {
+      "u": 0.555,
+      "z": 12.9,
+      "w": 1.15,
+      "h": 2.4,
+      "k": "win",
+      "glass": 0
+     },
+     {
+      "u": 0.8,
+      "z": 12.9,
+      "w": 1.15,
+      "h": 2.4,
+      "k": "win",
+      "glass": 0
+     }
+    ]
+   },
+   {
+    "n": [
+     -1,
+     -0.05
+    ],
+    "len": [
+     4.4,
+     6
+    ],
+    "min": 12,
+    "o": [
+     {
+      "u": 0.5,
+      "z": 2.6,
+      "w": 1.35,
+      "h": 2.75,
+      "top": "seg",
+      "fill": "sash",
+      "band": 0.3,
+      "dep": 0.22
+     },
+     {
+      "u": 0.5,
+      "z": 8.3,
+      "w": 1.35,
+      "h": 2.6,
+      "top": "seg",
+      "fill": "sash",
+      "band": 0.3,
+      "dep": 0.22
+     },
+     {
+      "u": 0.5,
+      "z": 12.9,
+      "w": 1.3,
+      "h": 2.4,
+      "k": "win",
+      "glass": 0
+     }
+    ]
+   }
+  ],
+  "porticos": {
+   "stone": {
+    "w": 12.6,
+    "h": 4.05,
+    "d": 3.0,
+    "n": 4,
+    "r": 1.15,
+    "balustrade": true
+   }
+  }
  }
 }

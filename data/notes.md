@@ -19,4 +19,19 @@
 
 - **Terrain:** 5 of the 400 test points miss the 0.5 m limit (3 in the whole area, 2 in the block). All five are on banks or retaining walls where the ground changes by about 2 m or more within 4 m. The 1 m terrain model cannot follow those. The limit was not changed.
 - **Stations and bus stops:** only the 9 stops in the block can be tested so far. The full test needs the whole area.
-- **Speed is over budget in the heaviest views.** At 1440×900 on an Apple M5: Centre Street 12.9 ms a frame, night 11.3 ms, aerial 30.6 ms, a garden view under large trees 29.1 ms. The target is 16.7 ms on an M1, which is slower than the M5. This is phase 4 work.
+- **The roof overlap check is not independent.** The roofs were built inside the same City footprints they are compared with, so a result near 100% only shows that nothing was lost on the way. The roof height check and the lidar ground check do use separate measurements.
+- **Gaps, chimneys and trim** are tested on every building by `tools/solid.mjs`. The first version of the block had 674 gaps, 382 badly seated chimneys and 38 loose pieces of trim. It now has none. The test itself was tried on 25 buildings broken on purpose and caught 24 of them.
+
+## Speed on the block
+
+Milliseconds a frame while walking, at 1440×900. The budget is 16.7 ms (60 frames a second).
+
+| View | High | Medium | Low |
+|---|---|---|---|
+| Aerial | 12.6 | 10.1 | 6.6 |
+| Garden under large trees | 14.7 | 10.5 | 6.7 |
+| Centre Street | 9.9 | 7.0 | 4.7 |
+| Night | 7.5 | 5.6 | 3.3 |
+| Winter | 11.6 | 8.5 | 5.7 |
+
+**These were measured on an Apple M5. No M1 was tested, so any M1 speed is an estimate.** Assuming an M1 is about 2.3 times slower, the aerial and garden views would take about 23 to 24 ms at Medium, which is over budget, and about 15 ms at Low, which is within it. The slowest tenth of frames at High in the garden view took 17.1 ms on the M5, slightly over.

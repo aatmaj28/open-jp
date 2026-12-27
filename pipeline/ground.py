@@ -126,16 +126,20 @@ def build(ij):
             cv += [(*p, zr[a] - .05), (*r, zr[a + 1] - .05), (*r, zu[a + 1]), (*p, zu[a])]; ci += [(m, m + 1, m + 2), (m, m + 2, m + 3)]; m += 4
     # Paint, as surveyed. Thin lines get their standard width.
     centre = unary_union([g for g, t in zip(o.geometry, o.tags) if t.get("highway") in ("primary", "secondary", "tertiary", "residential") and t.get("oneway") != "yes" and g.geom_type == "LineString"])
-    white, yellow = [], []
+    white, yellow, iron, rim = [], [], [], []
     for g in P.get("Pave_Mrk_Poly", gpd.GeoDataFrame(geometry=[])).geometry:
         for p in getattr(g, "geoms", [g]):
             if p.geom_type == "Polygon" and .05 < p.area < 9 and p.intersects(b): white.append(p)
     for g in P["Pave_Mrk_Line"].geometry:
         if not g.intersects(b): continue
+        # Small closed circles of cover size in this layer are read as utility covers, not paint.
+        if g.geom_type == "LineString" and g.length < 4 and len(g.coords) > 5 and shapely.distance(shapely.get_point(g, 0), shapely.get_point(g, -1)) < .1:
+            q = Polygon(g); r = float(np.sqrt(q.area / np.pi)) if q.is_valid else 0
+            if .15 < r < .6 and 4 * np.pi * q.area / g.length ** 2 > .8: iron.append(q.centroid.buffer(r - .035)); rim.append(q.centroid.buffer(r + .03).difference(q.centroid.buffer(r - .035))); continue
         mid = g.interpolate(.5, normalized=True); y = not centre.is_empty and mid.distance(centre) < 1.1 and road.contains(mid) and g.length < 40
         (yellow if y else white).append(g.buffer(.055, cap_style=2))
     pv, pc, pi, k = [], [], [], 0; pave = U([road, reg.get("parking", Polygon()), reg.get("drive", Polygon())])
-    for c, gs in ((0, white), (1, yellow)):
+    for c, gs in ((0, white), (1, yellow), (2, iron), (3, rim)):
         g = U(gs).intersection(b) if gs else Polygon(); g = polys(shapely.make_valid(g.intersection(pave))) if not g.is_empty else g
         if g.is_empty: continue
         v, t = drape(g, 5, x0, y0)

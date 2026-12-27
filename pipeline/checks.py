@@ -26,7 +26,7 @@ def footprint_overlap():
         s = G.get(f)
         if not s: continue
         r = shapely.union_all([shapely.make_valid(Polygon(q[0][:, :2])) for k, q in s["surfaces"] if k == "RoofSurface"]); v.append(r.intersection(g).area / r.union(g).area)
-    v = np.array(v); return [R("Rebuilt roofs overlap the City footprint (shared area / joint area)", "median at least 85%", f"median {np.median(v):.1%}, lowest 5% below {np.percentile(v, 5):.1%}, {len(v):,} buildings", np.median(v) >= .85)]
+    v = np.array(v); return [R("Rebuilt roofs overlap the City footprint (shared area / joint area). Not an independent check: the roofs were built inside these same footprints", "median at least 85%", f"median {np.median(v):.1%}, lowest 5% below {np.percentile(v, 5):.1%}, {len(v):,} buildings", np.median(v) >= .85)]
 
 
 def model_overlap():
@@ -110,6 +110,17 @@ def standing():
             R("Every wall stands on its own building", "none more than 0.4 m outside", f"{len(stray)} of {walls:,} walls outside{': ' + ', '.join(map(str, sorted(set(stray)))) if stray else ''}", not stray)]
 
 
+def solid():
+    """Finished geometry of every building in the block, exactly as the browser draws it (tools/solid.mjs)."""
+    q = subprocess.run(["node", "tools/solid.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    if q.returncode: return [R("Buildings are solid", "no faults", q.stderr[-300:], False)]
+    d = json.loads(q.stdout.strip().splitlines()[-1]); f = d["faults"]; who = lambda k: [x for x in f if x["kind"] == k]
+    say = lambda k, n: f"{len(who(k))} faults in {n}" + (": " + ", ".join(sorted({str(x["addr"] or x["id"]) for x in who(k)})[:6]) if who(k) else "")
+    return [R("No gaps in walls or roofs: 24 views around every building, a hole of 0.2 m or more counts", "none", say("gap", f"{d['buildings']:,} buildings"), not who("gap")),
+            R("Every chimney and rooftop unit is bedded in a roof and clears the roof beside it", "none unsupported", say("chimney", f"{d['chimneys']:,}"), not who("chimney")),
+            R("Every cornice has a wall behind it, and every part touches its building", "none detached", say("trim", f"{d['trims']:,} places tested"), not who("trim"))]
+
+
 def addresses():
     A = [f for f in json.loads((RAW / "city/addresses.json").read_text())["features"] if f["attributes"]["map_par_id"] and not f["attributes"]["unit"]]; b = gpd.read_parquet(WORK / "buildings.parquet"); n = neighborhoods(); rng = np.random.default_rng(20); known = set(b.gis_id.dropna()); res = []; every = [0, 0]
     x = (np.array([[f["geometry"]["x"], f["geometry"]["y"]] for f in A], float) - (OX, OY)) * FT; pts = shapely.points(x)
@@ -139,7 +150,7 @@ def site():
 
 
 if __name__ == "__main__":
-    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, standing, addresses, site]
+    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, standing, solid, addresses, site]
     with ProcessPoolExecutor(5) as ex: res = {f.__name__: r for f, r in zip(F, [x.result() for x in [ex.submit(f) for f in F]])}
     c = res["trees"].pop(); s = res["site"].pop() if len(res["site"]) > 1 else None
     if s: res["site"].append(R("Trees drawn in the browser against trees in the block's data", "equal", f"{s['trees']:,} of {c['total']:,}, of which {c['lidar']:,} found by lidar and {c['osm']:,} from OpenStreetMap", s["trees"] == c["total"])); res["site"].append(R("The built site opens without errors", "none", "; ".join(s["errors"]) or "none", not s["errors"]))

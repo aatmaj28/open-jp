@@ -1,6 +1,6 @@
 [
  {
-  "check": "Rebuilt roofs overlap the City footprint (shared area / joint area)",
+  "check": "Rebuilt roofs overlap the City footprint (shared area / joint area). Not an independent check: the roofs were built inside these same footprints",
   "limit": "median at least 85%",
   "result": "median 100.0%, lowest 5% below 100.0%, 10,459 buildings",
   "ok": true
@@ -44,7 +44,7 @@
  {
   "check": "No building floats: lowest wall edge against the ground beside it",
   "limit": "at most 0.5 m above ground",
-  "result": "0 of 769 buildings float, highest gap 0.27 m (below zero means set into the ground)",
+  "result": "0 of 769 buildings float, highest gap 0.44 m (below zero means set into the ground)",
   "ok": true
  },
  {
@@ -56,7 +56,25 @@
  {
   "check": "Every wall stands on its own building",
   "limit": "none more than 0.4 m outside",
-  "result": "0 of 17,032 walls outside",
+  "result": "0 of 23,487 walls outside",
+  "ok": true
+ },
+ {
+  "check": "No gaps in walls or roofs: 24 views around every building, a hole of 0.2 m or more counts",
+  "limit": "none",
+  "result": "0 faults in 769 buildings",
+  "ok": true
+ },
+ {
+  "check": "Every chimney and rooftop unit is bedded in a roof and clears the roof beside it",
+  "limit": "none unsupported",
+  "result": "0 faults in 693",
+  "ok": true
+ },
+ {
+  "check": "Every cornice has a wall behind it, and every part touches its building",
+  "limit": "none detached",
+  "result": "0 faults in 30,576 places tested",
   "ok": true
  },
  {
@@ -68,7 +86,7 @@
  {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 40 files (17 MB)",
+  "result": "none in 40 files (18 MB)",
   "ok": true
  },
  {

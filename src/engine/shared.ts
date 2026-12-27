@@ -2,10 +2,17 @@
 import * as THREE from 'three';
 
 const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
+/** Smooth random values, made once. Reading them from a texture costs far less than working them out for every pixel. */
+function noiseTex(n: number, octaves: number) {
+  let s = 12345; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) >>> 8) / 16777216, a = new Float32Array(n * n), base = octaves > 1 ? n / 8 : n;
+  for (let o = 0, amp = .5; o < octaves; o++, amp *= .5) { const m = base << o, g = Float32Array.from({ length: m * m }, rnd), k = m / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x * k, v = y * k, i = Math.floor(u), j = Math.floor(v), f = u - i, h = v - j, e = f * f * (3 - 2 * f), w = h * h * (3 - 2 * h), i1 = (i + 1) % m, j1 = (j + 1) % m; a[y * n + x] += (octaves > 1 ? amp : 1) * ((g[j * m + i] * (1 - e) + g[j * m + i1] * e) * (1 - w) + (g[j1 * m + i] * (1 - e) + g[j1 * m + i1] * e) * w); } }
+  const q = Uint16Array.from(a, v => THREE.DataUtils.toHalfFloat(v)), t = new THREE.DataTexture(q, n, n, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+}
 export const U = {
+  uNoise: { value: noiseTex(256, 1) as THREE.Texture }, uFbm: { value: noiseTex(512, 4) as THREE.Texture },
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uSky: { value: black as THREE.Texture }, uHaze: { value: new THREE.Vector4(0.00022, 0.012, 0, 1) }, // density, falloff per metre, base height, strength
-  uNight: { value: 0 }, uWet: { value: 0 }, uSnow: { value: 0 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 },
+  uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 },
   uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
 };
 export type Shared = typeof U;
@@ -24,6 +31,8 @@ float grid(float x,float w){float f=fwidth(x),d=abs(fract(x-.5)-.5);return clamp
 float fadeTo(float period,vec2 p){return 1.-smoothstep(.25,.75,max(length(dFdx(p)),length(dFdy(p)))/period);}
 `;
 
+/** The same functions for surfaces, with the random values read from the two textures above. */
+export const FAST = 'uniform sampler2D uNoise,uFbm;' + NOISE.replace(/float vn\(vec2 p\)\{[^\n]*/, 'float vn(vec2 p){vec2 i=floor(p),f=p-i;return textureLod(uNoise,(i+f*f*(3.-2.*f)+.5)/256.,0.).r;}').replace(/float fbm\(vec2 p\)\{[^\n]*/, 'float fbm(vec2 p){return textureLod(uFbm,p/64.,0.).r;}');
 const HAZE = /* glsl */`
 uniform sampler2D uSky;uniform vec4 uHaze;uniform vec3 uSun,uSunCol;uniform float uNight;
 vec3 skyAt(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
@@ -31,13 +40,21 @@ vec3 haze(vec3 c,vec3 w){vec3 v=w-cameraPosition;float L=length(v);vec3 d=v/max(
  float b=uHaze.y,h0=max(cameraPosition.y-uHaze.z,0.),k=b*d.y*L;float od=uHaze.x*exp(-b*h0)*L*(abs(k)<1e-3?1.:(1.-exp(-k))/k);
  float f=1.-exp(-od);vec3 s=skyAt(normalize(vec3(d.x,max(d.y,.035)+.02,d.z)));return mix(c,s,clamp(f*uHaze.w,0.,1.));}`;
 
-export interface Surface { key: string; pars?: string; vpars?: string; vmain?: string; surf: string; vpost?: string; light?: string; noWeather?: boolean }
+export interface Surface { key: string; pars?: string; vpars?: string; vmain?: string; surf: string; vpost?: string; light?: string; noWeather?: boolean; cheap?: boolean }
 
 export const materials: THREE.Material[] = [];
 
 // Sunlight also passes through thin things such as leaves and awnings, using the same shadow test as the front.
-const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(/(getSunShadow[\s\S]*?RE_Direct\([^;]*;)/, `$1
+const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getSunShadow', '( directLight.visible && receiveShadow && ( sTrans > 0. || dot( geometryNormal, directLight.direction ) > 0. ) ) ? getSunShadow').replace(/(getSunShadow[\s\S]*?RE_Direct\([^;]*;)/, `$1
  reflectedLight.directDiffuse+=sTrans*directLight.color*sAlb*RECIPROCAL_PI*(.35+.65*saturate(-dot(geometryNormal,directLight.direction)))*(1.+1.6*pow(saturate(-dot(geometryViewDir,directLight.direction)),4.));`);
+
+// Softer shadow edges take several reads of the shadow map. Leaves and blades are too small to show the difference, so they take one.
+const TAPS = (n: number) => { const a = THREE.ShaderChunk.shadowmap_pars_fragment, b = a.replace(/shadow = \(\s*texture\([\s\S]*?\) \* 0\.2;/, n === 1 ? 'shadow = texture( shadowMap, shadowCoord.xyz );' : `shadow = ( ${Array.from({ length: n }, (_, i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, ${n}, phi ) * radius, shadowCoord.z ) )`).join(' + ')} ) / ${n}.;`); if (a === b) console.warn('shadow code not found'); return b; }, HARD = TAPS(1); let taps = 4, soft = TAPS(4);
+/** How many times each lit pixel reads the shadow map. Fewer is faster and a little crisper. */
+export function shadowTaps(n: number) { if (n === taps) return; taps = n; soft = TAPS(n); for (const m of materials) m.needsUpdate = true; }
+
+// Leaves, bark and grass are matt: no shine is worked out for them, which also keeps sunlit leaves from bleaching.
+const MATT = LIGHTS.replace(/(getSunShadow[\s\S]*?)RE_Direct\([^;]*;/, '$1reflectedLight.directDiffuse+=saturate(dot(geometryNormal,directLight.direction))*directLight.color*BRDF_Lambert(material.diffuseColor);');
 
 /** Turn a standard material into one driven by a surf() function in world space. */
 export function surface(mat: THREE.MeshStandardMaterial, s: Surface) { mat.userData.surface = s; materials.push(mat); wire(mat, s); return mat; }
@@ -56,34 +73,36 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
  vW=wp0.xyz;vec4 mvPosition=viewMatrix*wp0;gl_Position=projectionMatrix*mvPosition;`)
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uWet,uSnow,uLeaf,uAutumn,uGrass;uniform sampler2D uLamp;uniform vec4 uLampBox;varying vec3 vW;varying vec3 vWN;
-${HAZE}\n${NOISE}
+      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uLeaf,uAutumn,uGrass;uniform sampler2D uLamp;uniform vec4 uLampBox;varying vec3 vW;varying vec3 vWN;
+${HAZE}\n${FAST}
 vec3 sAlb,sN,sEmi;float sRough,sMetal,sAO,sPorous,sTrans,sPlow;
 ${s.pars ?? ''}
 void surf(){${s.surf}}
 vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0);vec2 e=vec2(3.)*uLampBox.zw;vec4 c=texture2D(uLamp,u);
  float a=dot(texture2D(uLamp,u+vec2(e.x,0)).rgb-texture2D(uLamp,u-vec2(e.x,0)).rgb,vec3(.4)),b=dot(texture2D(uLamp,u+vec2(0,e.y)).rgb-texture2D(uLamp,u-vec2(0,e.y)).rgb,vec3(.4));
  vec3 l=normalize(vec3(a,.35*dot(c.rgb,vec3(.4))+.02,b)*vec3(1.,1.,1.));float hh=w.y-c.a;return c.rgb*(.25+.75*clamp(dot(n,l)*.7+.35,0.,1.))*exp(-max(hh-2.5,0.)*.30)*.62;}`)
+      .replace('#include <shadowmap_pars_fragment>', s.cheap ? HARD : soft)
       .replace('#include <map_fragment>', `sAlb=diffuseColor.rgb;sN=normalize(vWN);sEmi=vec3(0);sRough=roughness;sMetal=metalness;sAO=1.;sPorous=1.;sTrans=0.;sPlow=0.;
 #ifdef DOUBLE_SIDED
  sN*=gl_FrontFacing?1.:-1.;
 #endif
  vec3 gN=sN;surf();
 ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
- float wetA=uWet*mix(.55,1.,up);float pud=uWet*smoothstep(.62,.72,vn(vW.xz*.22)+.18*vn(vW.xz*1.3))*smoothstep(.985,.999,gN.y)*sPorous;
- sAlb*=mix(1.,.55,wetA*sPorous);sRough=mix(sRough,mix(.28,.04,pud),wetA*.85);sN=normalize(mix(sN,gN,pud));
- float sn=(1.-sPlow)*uSnow*smoothstep(.45,.75,gN.y+(vn(vW.xz*1.7)-.5)*.25);sAlb=mix(sAlb,vec3(.86,.89,.94),sn);sRough=mix(sRough,.75,sn);sN=normalize(mix(sN,gN,sn*.85));sMetal*=1.-sn;`}
+ if(uWet>.001){float wetA=uWet*mix(.55,1.,up);float pud=uWet*smoothstep(.62,.72,vn(vW.xz*.22)+.18*vn(vW.xz*1.3))*smoothstep(.985,.999,gN.y)*sPorous;
+ sAlb*=mix(1.,.55,wetA*sPorous);sRough=mix(sRough,mix(.28,.04,pud),wetA*.85);sN=normalize(mix(sN,gN,pud));}
+ if(uSnow>.001){float sn=(1.-sPlow)*uSnow*smoothstep(.45,.75,gN.y+(vn(vW.xz*1.7)-.5)*.25);sAlb=mix(sAlb,vec3(.86,.89,.94),sn);sRough=mix(sRough,.75,sn);sN=normalize(mix(sN,gN,sn*.85));sMetal*=1.-sn;}`}
  diffuseColor.rgb=sAlb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sRough,.03,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=sMetal;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(sN,0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi+uNight*sAlb*lampAt(vW,sN);')
-      .replace('#include <lights_fragment_begin>', LIGHTS)
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=sAO*mix(vec3(1.13,1.02,.84),vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);')
+      .replace('#include <lights_fragment_maps>', s.cheap ? THREE.ShaderChunk.lights_fragment_maps.replace('vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = irradiance * .08;') : THREE.ShaderChunk.lights_fragment_maps)
+      .replace('#include <lights_fragment_begin>', s.cheap ? MATT : LIGHTS)
+      .replace('#include <lights_fragment_end>', `${s.cheap ? THREE.ShaderChunk.lights_fragment_end.replace(/#if defined\( RE_IndirectSpecular \)[\s\S]*?#endif/, '') : '#include <lights_fragment_end>'}\n reflectedLight.indirectDiffuse*=sAO*mix(vec3(1.13,1.02,.84),vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
       .replace('#include <fog_fragment>', '')
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb=haze(gl_FragColor.rgb,vW);')
       .replace('#include <colorspace_fragment>', '');
   };
-  mat.customProgramCacheKey = () => s.key;
+  mat.customProgramCacheKey = () => s.cheap ? s.key : s.key + taps;
   mat.needsUpdate = true;
 }

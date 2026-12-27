@@ -11,17 +11,19 @@ vec3 pos(vec2 q){float d=texture2D(tD,q).x;vec4 p=iP*vec4(q*2.-1.,d*2.-1.,1.);re
 
 export class Post {
   hdr!: THREE.WebGLRenderTarget; private ao!: THREE.WebGLRenderTarget; private ao2!: THREE.WebGLRenderTarget; private chain: THREE.WebGLRenderTarget[] = []; private q = new FullScreenQuad();
-  exposure = 1; bloom = 0.06; aoOn = true; samples: number;
+  exposure = 1; bloom = 0.06; aoOn = true; samples: number; aoScale = 1.5;
+  /** How many directions and steps the ambient shading looks in. */
+  aoQuality(dirs: number, steps: number) { const d = this.mAO.defines ?? (this.mAO.defines = {}); if (d.DIRS === dirs && d.STEPS === steps) return; d.DIRS = dirs; d.STEPS = steps; this.mAO.needsUpdate = true; }
   private mAO = mk(`${DEPTH}uniform float asp,time;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){float d0=texture2D(tD,u).x;if(d0>.99999){gl_FragColor=vec4(1);return;}vec3 p=pos(u);
  vec3 r=pos(u+vec2(px.x,0)),l=pos(u-vec2(px.x,0)),t=pos(u+vec2(0,px.y)),b=pos(u-vec2(0,px.y));vec3 dx=abs(r.z-p.z)<abs(p.z-l.z)?r-p:p-l,dy=abs(t.z-p.z)<abs(p.z-b.z)?t-p:p-b;vec3 n=normalize(cross(dx,dy)),v=normalize(-p);
  float j=ign(gl_FragCoord.xy),j2=fract(j*7.31+.37);float occ=0.;
  for(int s=0;s<2;s++){float R=s==0?.75:3.6;float sr=min(R/(-p.z)*.9,.22);float o=0.;
-  for(int i=0;i<4;i++){float a=(float(i)+j)*.785398;vec2 dir=vec2(cos(a),sin(a)*asp);float h1=0.,h2=0.;
-   for(int k=1;k<=4;k++){float f=(float(k)-.5*j2)/4.;f*=f;vec2 of=dir*max(sr*f,px.y*float(k));
+  for(int i=0;i<DIRS;i++){float a=(float(i)+j)*3.14159265/float(DIRS);vec2 dir=vec2(cos(a),sin(a)*asp);float h1=0.,h2=0.;
+   for(int k=1;k<=STEPS;k++){float f=(float(k)-.5*j2)/float(STEPS);f*=f;vec2 of=dir*max(sr*f,px.y*float(k));
     vec3 q=pos(u+of)-p;float L=length(q);h1=max(h1,(dot(q,n)/L-.06)*(1.-smoothstep(R*.5,R*1.6,L)));q=pos(u-of)-p;L=length(q);h2=max(h2,(dot(q,n)/L-.06)*(1.-smoothstep(R*.5,R*1.6,L)));}
-   o+=h1+h2;}occ+=o/8.*(s==0?.8:.75);}
+   o+=h1+h2;}occ+=o/float(2*DIRS)*(s==0?.8:.75);}
  gl_FragColor=vec4(vec3(clamp(1.-occ*1.05,0.,1.)),1.);}`, { tD: { value: null }, px: { value: new THREE.Vector2() }, iP: { value: new THREE.Matrix4() }, nf: { value: new THREE.Vector2() }, asp: { value: 1 }, time: { value: 0 } });
   private mBlur = mk(`${DEPTH}uniform sampler2D tA;uniform vec2 dir;void main(){float z=lin(texture2D(tD,u).x);float s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 q=u+dir*float(i);float g=exp(-float(i*i)*.12)*exp(-abs(lin(texture2D(tD,q).x)-z)/(z*.02+.05));s+=texture2D(tA,q).x*g;w+=g;}gl_FragColor=vec4(vec3(s/w),1.);}`,
     { tD: { value: null }, tA: { value: null }, dir: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() }, iP: { value: new THREE.Matrix4() }, nf: { value: new THREE.Vector2() } });
@@ -44,11 +46,11 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
  vec2 q=(u-.5)*vec2(min(asp,1.6),1.);g*=1.-.22*smoothstep(.35,1.05,length(q)*1.15);
  g=clamp(g,0.,1.);g=mix(12.92*g,1.055*pow(g,vec3(1./2.4))-.055,step(.0031308,g));gl_FragColor=vec4(g+(h(gl_FragCoord.xy)-.5)/255.,1.);}`,
     { tC: { value: null }, tA: { value: null }, tB: { value: null }, ev: { value: 1 }, bl: { value: .06 }, aoK: { value: 1 }, uNight: U.uNight, asp: { value: 1 }, tW: { value: null }, wp: { value: new THREE.Vector2() }, uWet: U.uWet });
-  constructor(private r: THREE.WebGLRenderer, samples = 4) { this.samples = samples; }
+  constructor(private r: THREE.WebGLRenderer, samples = 4) { this.samples = samples; this.aoQuality(4, 4); }
   size(w: number, h: number) {
     for (const t of [this.hdr, this.ao, this.ao2, this.wet, ...this.chain]) t?.dispose(); const H = THREE.HalfFloatType;
     this.hdr = new THREE.WebGLRenderTarget(w, h, { type: H, samples: this.samples }); this.hdr.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-    const a = Math.ceil(w / 1.5), b = Math.ceil(h / 1.5); this.ao = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }); this.ao2 = this.ao.clone(); this.wet = new THREE.WebGLRenderTarget(a, b, { type: H, depthBuffer: false }); this.chain = [];
+    const a = Math.ceil(w / this.aoScale), b = Math.ceil(h / this.aoScale); this.ao = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }); this.ao2 = this.ao.clone(); this.wet = new THREE.WebGLRenderTarget(a, b, { type: H, depthBuffer: false }); this.chain = [];
     for (let i = 1; i <= 6; i++) this.chain.push(new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), { type: H, depthBuffer: false }));
   }
   private pass(m: THREE.ShaderMaterial, t: THREE.WebGLRenderTarget | null, blend = false) { m.blending = blend ? THREE.AdditiveBlending : THREE.NoBlending; this.q.material = m; this.r.setRenderTarget(t); this.q.render(this.r); }
