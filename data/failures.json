@@ -1,0 +1,42 @@
+{
+ "city:'fields'": {
+  "url": "",
+  "error": "'fields'",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG324687.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG324687.laz",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG324684.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG324684.laz",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG324689.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG324689.laz",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325683.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325683.laz",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325684.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325684.laz",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325687.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325687.laz",
+  "date": "2026-12-27"
+ },
+ "lidar:2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325689.laz": {
+  "url": "",
+  "error": "HTTP 429 for https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MA_CentralEastern_2021_B21/MA_CentralEastern_1_2021/LAZ/USGS_LPC_MA_CentralEastern_2021_B21_19TCG325689.laz",
+  "date": "2026-12-27"
+ }
+}

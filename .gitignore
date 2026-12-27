@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+data/raw/
+data/work/
+photos/
+docs/review/tmp/
+data/.lock

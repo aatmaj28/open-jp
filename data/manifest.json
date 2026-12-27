@@ -1,0 +1,894 @@
+{
+ "addresses": {
+  "file": "data/raw/city/addresses.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/SAM/Live_SAM_Address/FeatureServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 44294,
+  "bytes": 36566398,
+  "sha256": "ab83895811b2aaeba98e7f05fb2ed8adef3bf2b52703526d61ade5ae60962ba8"
+ },
+ "arboretum_boundary": {
+  "file": "data/raw/arboretum/boundary.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/5",
+  "licence": "Copyright Harvard. Permission needed before public launch",
+  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "downloaded": "2026-12-27",
+  "rows": 7,
+  "bytes": 630,
+  "sha256": "0b97c97e6bab9de96d2263a7599d3ede46343556317da02d29edca75e92c6eef"
+ },
+ "arboretum_hydrology": {
+  "file": "data/raw/arboretum/hydrology.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/33",
+  "licence": "Copyright Harvard. Permission needed before public launch",
+  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "downloaded": "2026-12-27",
+  "rows": 11,
+  "bytes": 142039,
+  "sha256": "212ecb3a601c28e4fa9d6acb397feef75c61053bfa69a1ccb54bd510ee883856"
+ },
+ "arboretum_paths": {
+  "file": "data/raw/arboretum/paths.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/32",
+  "licence": "Copyright Harvard. Permission needed before public launch",
+  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "downloaded": "2026-12-27",
+  "rows": 46,
+  "bytes": 67674,
+  "sha256": "4b7b2509456a3c50b8d8d4d5579672e25f3880110440ad0ad395fe5a97ac3580"
+ },
+ "arboretum_plants": {
+  "file": "data/raw/arboretum/plants.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/26",
+  "licence": "Copyright Harvard. Permission needed before public launch",
+  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "downloaded": "2026-12-27",
+  "rows": 16402,
+  "bytes": 9963633,
+  "sha256": "036ad23f9ae22ab32cdf0a5c86461a8426e547c50cc05b2fa3c1f2b85f46f295"
+ },
+ "arboretum_roads": {
+  "file": "data/raw/arboretum/roads.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/31",
+  "licence": "Copyright Harvard. Permission needed before public launch",
+  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "downloaded": "2026-12-27",
+  "rows": 77,
+  "bytes": 41495,
+  "sha256": "b39df9db9252a2df64b55f417e38da2940f76f63052d191e1d7185980d239749"
+ },
+ "arboretum_structures": {
+  "file": "data/raw/arboretum/structures.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/30",
+  "licence": "Copyright Harvard. Permission needed before public launch",
+  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "downloaded": "2026-12-27",
+  "rows": 22,
+  "bytes": 5048,
+  "sha256": "e69bb8425756da8832abee66687dd091839b0a63f326c1884a938c4f681a4144"
+ },
+ "assessment": {
+  "file": "data/raw/city/assessment_fy26_public.csv",
+  "url": "https://data.boston.gov/dataset/e02c44d2-3c64-459c-8fe2-e1ce5f38a035/resource/ee73430d-96c0-423e-ad21-c4cfb54c8961/download/fy2026-property-assessment-data_rev.csv",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston Assessing",
+  "downloaded": "2026-12-27",
+  "rows": 184552,
+  "bytes": 68323889,
+  "sha256": "581f9afcde0cff2e04a70c2158186c4e3e70f8140c0130aa882a1ef4d18e9a1a",
+  "note": "Dropped while streaming: OWNER, MAIL_ADDRESSEE, MAIL_STREET_ADDRESS, MAIL_CITY, MAIL_STATE, MAIL_ZIP_CODE"
+ },
+ "bike_network": {
+  "file": "data/raw/city/bike_network.geojson",
+  "url": "https://data.boston.gov/dataset/55e84e3d-c795-42bb-94dd-28222ad04543/resource/687847db-3296-41a7-aada-0419416ea59b/download/existing_bike_network_2024.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 3484,
+  "bytes": 2398529,
+  "sha256": "c8c554a0b58e6eeba16745af11567cc5de9235acf4fa27dffb72ecafe3e4b2a4"
+ },
+ "bluebikes": {
+  "file": "data/raw/transit/bluebikes.json",
+  "url": "https://gbfs.lyft.com/gbfs/2.3/bos/en/station_information.json",
+  "licence": "Bluebikes data licence",
+  "credit": "Bluebikes",
+  "downloaded": "2026-12-27",
+  "rows": 600,
+  "bytes": 197244,
+  "sha256": "b1da4ab80e03f3a61dc554aecc0556cd191377ed86892a363833cd552914e9a6"
+ },
+ "cad_driveways": {
+  "file": "data/raw/city/cad_driveways.json",
+  "url": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/BPDA_3D_CAD_driveways/FeatureServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 10300,
+  "bytes": 9087817,
+  "sha256": "3d686f3a8e0b3a519779de523f0c6333ceebe7f53758373bc64c43446cf3a39c"
+ },
+ "cad_parking": {
+  "file": "data/raw/city/cad_parking.json",
+  "url": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/BPDA_3D_CAD_ParkingLots/FeatureServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 2535,
+  "bytes": 4417272,
+  "sha256": "af707c402c0b8169d90e7f4b0051108dbbbd48f56343b2991c593cb5d633a532"
+ },
+ "cad_roads": {
+  "file": "data/raw/city/cad_roads.json",
+  "url": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/BPDA_3D_CAD_roads/FeatureServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 293,
+  "bytes": 9322279,
+  "sha256": "13994d61afcaf2f5cf933fd5e581fbbb197175b311f0fd1ec09c791c2717d2c1"
+ },
+ "curbs": {
+  "file": "data/raw/city/curbs.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/6",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 8463,
+  "bytes": 4462952,
+  "sha256": "d9a004338bf7e9514aaba96565df93df157b160153ee0a8b9eb8f51ffa065042"
+ },
+ "groundplan_BOS_D_6": {
+  "file": "data/raw/groundplan/BOS_D_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_D_6_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 80637,
+  "sha256": "7c3090dcf874aff2881ba8d015902e352234625b293cdc4388faa21af1341b70",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_D_7": {
+  "file": "data/raw/groundplan/BOS_D_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_D_7_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 1833987,
+  "sha256": "dac1e57029a49da2cdf4a6fd6eb6b3403b0ec47abf80b48b6e2581f2926f6d6d",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_D_8": {
+  "file": "data/raw/groundplan/BOS_D_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_D_8_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 20141040,
+  "sha256": "4fafa10ba52525d2b072f6df698665c0575505a3dc25650324074166dab28fb2",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_D_9": {
+  "file": "data/raw/groundplan/BOS_D_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_D_9_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 40015287,
+  "sha256": "7d5cf634a0098a4a7f827250c5046bf41b3e2ad72f5b2173823604a9d9af1945",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_E_5": {
+  "file": "data/raw/groundplan/BOS_E_5.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_E_5_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 1434860,
+  "sha256": "4c3d6a71255306d3323716e622149727e02d786b05f1ce9e0e9e5e7ec54c4ee4",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_E_6": {
+  "file": "data/raw/groundplan/BOS_E_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_E_6_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 4439585,
+  "sha256": "07e5ccf085d17b04acff50fedb2082c899b3678edd0699b341ee37ef238fa847",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_E_7": {
+  "file": "data/raw/groundplan/BOS_E_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_E_7_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 25647569,
+  "sha256": "71b25a8d0dc07488baaf1bfc9b5655a686bd1bbe0c77e8eda848b067b4b11750",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_E_8": {
+  "file": "data/raw/groundplan/BOS_E_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_E_8_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 34349788,
+  "sha256": "9635d5b0e9efa1424d65ffbeb1ddbfd9fb4bcd78f98db51585d94ae0677bc57e",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_E_9": {
+  "file": "data/raw/groundplan/BOS_E_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_E_9_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 34449526,
+  "sha256": "c78ac6ac4d7277df882ceec885d4972583e0e9e4e9ba70e4d36502d5d9f79956",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_F_5": {
+  "file": "data/raw/groundplan/BOS_F_5.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_F_5_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 16760240,
+  "sha256": "0b01dbea14a63cccfbaddce5adb59ddf3cd315a18a2c0e26d752c287abb7af3b",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_F_6": {
+  "file": "data/raw/groundplan/BOS_F_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_F_6_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 40890535,
+  "sha256": "661adfcc6fd862614cd292568187dbc6359e633bc844138707add9654bac52c5",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_F_7": {
+  "file": "data/raw/groundplan/BOS_F_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_F_7_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 40574394,
+  "sha256": "43d767cbd4a6c4ae26a6282ae328e9e5fb4edd50dcba2afb28554b18e0a47213",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_F_8": {
+  "file": "data/raw/groundplan/BOS_F_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_F_8_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 28916608,
+  "sha256": "61c212b51e440446ab5118430f598d8f79758175b4f239b5e3703d895c9f9f93",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_F_9": {
+  "file": "data/raw/groundplan/BOS_F_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_F_9_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 19377408,
+  "sha256": "0d82f15393b312fb569d4bd728cd043954196770e5c1c3bf005629782eaa7c90",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_G_5": {
+  "file": "data/raw/groundplan/BOS_G_5.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_G_5_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 30032050,
+  "sha256": "24bd3dc8862e171fc44f3e0f887536a5a919a9f0359f86770e5cf01cf2e29b2b",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_G_6": {
+  "file": "data/raw/groundplan/BOS_G_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_G_6_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 29807914,
+  "sha256": "662283c88cdc68fe6cc47a17d192147242816d38397f8e9982a55c3ffa11640c",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_G_7": {
+  "file": "data/raw/groundplan/BOS_G_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_G_7_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 31935860,
+  "sha256": "f54770d32a777fb6208822f3932de799a7e177a978d789ed1de714c649cdf5eb",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_G_8": {
+  "file": "data/raw/groundplan/BOS_G_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_G_8_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 28213914,
+  "sha256": "483788447d627413fd5c621cf948df621f3e2f7690ddc8f3bc3ebe228fd7e51d",
+  "note": "Ground plan DXF"
+ },
+ "groundplan_BOS_G_9": {
+  "file": "data/raw/groundplan/BOS_G_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_Groundplan_DXF/BOS_G_9_Groundplan_DXF.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 24757243,
+  "sha256": "c2e8bdd260ab3390f456a7d3834eb6ebe743bc8c909f13633daf3f2ffa14ac79",
+  "note": "Ground plan DXF"
+ },
+ "gtfs": {
+  "file": "data/raw/transit/gtfs.zip",
+  "url": "https://cdn.mbta.com/MBTA_GTFS.zip",
+  "licence": "MassDOT Developers License",
+  "credit": "MBTA",
+  "downloaded": "2026-12-27",
+  "bytes": 25313106,
+  "sha256": "9f5e3a6b599dfb446a2491711e000ac7cba736e47a892de255cdd7afcc126e01"
+ },
+ "hydrants": {
+  "file": "data/raw/city/hydrants.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/PublicSafety/OpenData/MapServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 1657,
+  "bytes": 1109370,
+  "sha256": "7394ae0b5d29368403638079bfb6bf58eab4c3ffc407d4846de3840404a97a63"
+ },
+ "imagery_19TCG240830": {
+  "file": "data/raw/imagery/19TCG240830.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG240830.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19836824,
+  "sha256": "c71e79d0fdf3a3454d50e8f86b6b84fb7050399de7792c08d229b195d7eff7d7",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG240845": {
+  "file": "data/raw/imagery/19TCG240845.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG240845.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19851591,
+  "sha256": "462c8af0ba81eea1dfcdee09be855ea6b015396a10a14d25d068808bbde92e3b",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG240860": {
+  "file": "data/raw/imagery/19TCG240860.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG240860.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19856895,
+  "sha256": "8db4df91aa78fcb66d580b0610e0c214c3a295c793ad5575d33f220be4401f65",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG240875": {
+  "file": "data/raw/imagery/19TCG240875.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG240875.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19849342,
+  "sha256": "acb71eaf447bd503e1fe6ec53b9d4a28b067e2893ce0c19470b816b594a26f23",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG240890": {
+  "file": "data/raw/imagery/19TCG240890.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG240890.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19832714,
+  "sha256": "781d31af3d1da39c88652bf6eb7116cb4b6a96faa6e38e84eb1fc0b9df42040a",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG255830": {
+  "file": "data/raw/imagery/19TCG255830.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG255830.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19848336,
+  "sha256": "bc96d2c916802ccd9fd7449ffc538b8b2fa624c1aa9c2b96304c78ba9af4685d",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG255845": {
+  "file": "data/raw/imagery/19TCG255845.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG255845.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19845912,
+  "sha256": "45472ce09547381a0cd6729c41e51ac861cac06e711a4198f36b79e721bf0823",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG255860": {
+  "file": "data/raw/imagery/19TCG255860.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG255860.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19829352,
+  "sha256": "2df6fd3a9b65fcb0d8d2ae149ad20eda419317089c8981b60a4a08d395370eb3",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG255875": {
+  "file": "data/raw/imagery/19TCG255875.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG255875.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19829580,
+  "sha256": "78dfd4b150d18cda5318e3ec219a2d6a652135ec15430e6d1de29dd85956cfea",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG255890": {
+  "file": "data/raw/imagery/19TCG255890.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG255890.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19858971,
+  "sha256": "f9ae5f5de9507d77b160df7286c2788879a6dca3bb4bfcc95e53ea23342994d7",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG270830": {
+  "file": "data/raw/imagery/19TCG270830.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG270830.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19836518,
+  "sha256": "0864a1c2a2d93079757ead88945570218774edec9f441932767ff8e2dec6aa77",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG270845": {
+  "file": "data/raw/imagery/19TCG270845.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG270845.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19841166,
+  "sha256": "3ef025177bb1d75513c5ba3809f75326aef8f2a1bfdc3c624356ef81c46cb81e",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG270860": {
+  "file": "data/raw/imagery/19TCG270860.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG270860.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19832607,
+  "sha256": "07d2fc3c33bf475df5f7d40482e00bc07e5145ea833b780da51022879e174027",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG270875": {
+  "file": "data/raw/imagery/19TCG270875.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG270875.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19831254,
+  "sha256": "5564f961991905616e1e209c988f170cf35a1a8552e4baff235f670cb85f2052",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "imagery_19TCG270890": {
+  "file": "data/raw/imagery/19TCG270890.zip",
+  "url": "https://s3.dualstack.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/images/coq2025_jp2/oq25_19TCG270890.zip",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "bytes": 19850702,
+  "sha256": "13ffeae2e3d4615c9100617c19e95802edb6b52405a7ade524ec60fa74f1d7a0",
+  "note": "Spring 2025, 15 cm, 4 band"
+ },
+ "lidar": {
+  "file": "data/raw/lidar/index.json",
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/",
+  "licence": "Public domain (USGS)",
+  "credit": "USGS 3DEP",
+  "downloaded": "2026-12-27",
+  "rows": 323174126,
+  "bytes": 1141,
+  "sha256": "d3e97a8b16660ff5ebaa1621ce80bda45f345dfda3ce901eacd397d91893dfb3",
+  "note": "2021 point cloud, noise classes removed, local metres"
+ },
+ "model_BOS_D_6": {
+  "file": "data/raw/models/BOS_D_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_D_6_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 3272370,
+  "sha256": "088b89913c14d9573f153fe4e2572eab597983bb251e67274c1a6c6b1c4674b5",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_D_7": {
+  "file": "data/raw/models/BOS_D_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_D_7_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 3658891,
+  "sha256": "8f1949dbe7744302e9498bab9ce6c68f1555a30fdf2c4e626ae147d494783230",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_D_8": {
+  "file": "data/raw/models/BOS_D_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_D_8_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 6645681,
+  "sha256": "463448d7966940d99a5da8a6530860867259811ca2fcba5610be4d5aed2a17fd",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_D_9": {
+  "file": "data/raw/models/BOS_D_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_D_9_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 22000961,
+  "sha256": "a4a7668174de751a46148cc37f848b12b218ccc8d715a6bfa0959f0fe35ee5a3",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_E_5": {
+  "file": "data/raw/models/BOS_E_5.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_E_5_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 8639388,
+  "sha256": "2bbac67d0f4ee39b1ab49db3a983a6b91ec13afe4ac3b986df618d74a8e5bf4d",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_E_6": {
+  "file": "data/raw/models/BOS_E_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_E_6_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 3960136,
+  "sha256": "95164c5e3a542d8c076b2b2625a7a11e05d80dc6e57656e4391d4f9eb4643a1c",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_E_7": {
+  "file": "data/raw/models/BOS_E_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_E_7_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 11841156,
+  "sha256": "e6c4d630164b6bcedd3b36499a8f9a84fe9beadf5625103235f98948a7e7a755",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_E_8": {
+  "file": "data/raw/models/BOS_E_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_E_8_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 11998935,
+  "sha256": "686b290e710c66f5ed4465c22963597f3c22692f55a27200cdd7b8062e382933",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_E_9": {
+  "file": "data/raw/models/BOS_E_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_E_9_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 17682483,
+  "sha256": "bc270d4d2a4cfee0b7434954ad7a36842f2d6bb7788dfbfe5b8c17fe234936e8",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_F_5": {
+  "file": "data/raw/models/BOS_F_5.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_F_5_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 9048194,
+  "sha256": "a5b1ee55cc627587dba2221ecefab599b621d3aa48e16a6b1a7a668200d22202",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_F_6": {
+  "file": "data/raw/models/BOS_F_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_F_6_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 15750418,
+  "sha256": "6c51eadf5677a46e46eea4de2d8e0c4a79069ba770c6593615178f38a6158681",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_F_7": {
+  "file": "data/raw/models/BOS_F_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_F_7_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 19124976,
+  "sha256": "1a196399b9ac3143c6a526bba185bcd3a129f7800cce5877add0b3e286ad5b8b",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_F_8": {
+  "file": "data/raw/models/BOS_F_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_F_8_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 7639347,
+  "sha256": "902ad603d20c7b04140010b7e7f63b7e6b9e73ea929139b3943dea147910fb67",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_F_9": {
+  "file": "data/raw/models/BOS_F_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_F_9_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 6820615,
+  "sha256": "63e42035fa7906bf96d0a989a0673e4e19c3795e23e54ccdcbb29a8fc0f49b7a",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_G_5": {
+  "file": "data/raw/models/BOS_G_5.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_G_5_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 12759562,
+  "sha256": "32d98675cc32d0eaec6686e82115a313b672795b8cb2fc4f74954d45c3dc8d8e",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_G_6": {
+  "file": "data/raw/models/BOS_G_6.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_G_6_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 13101237,
+  "sha256": "f83117aa672dd8b8f206b5ae9f26635864ca4bb4fa2a4ad55ce416d1fb79d6ab",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_G_7": {
+  "file": "data/raw/models/BOS_G_7.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_G_7_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 18645547,
+  "sha256": "49d495375b6453cf35f0df5787221a30d86de0d4c2de3235276b66a141ae6fa1",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_G_8": {
+  "file": "data/raw/models/BOS_G_8.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_G_8_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 14237213,
+  "sha256": "5469d78d3b34b98324da6916c5c607e1062f7abe640e74a78dd6fdb641882e28",
+  "note": "Building models, December 2025 release"
+ },
+ "model_BOS_G_9": {
+  "file": "data/raw/models/BOS_G_9.zip",
+  "url": "https://maps.bostonplans.org/3d/Bos3d_BldgModels_20251204_OBJ/BOS_G_9_BldgModels_OBJ.zip",
+  "licence": "PDDL 1.0",
+  "credit": "Boston Planning Department",
+  "downloaded": "2026-12-27",
+  "bytes": 14996942,
+  "sha256": "6a4dfcbe6a63586371cea62a38db558ddf1bab4e8ab29202134d3815c9ad18b9",
+  "note": "Building models, December 2025 release"
+ },
+ "neighborhoods": {
+  "file": "data/raw/city/neighborhoods.geojson",
+  "url": "https://data.boston.gov/dataset/bf1a7b50-4c72-4637-b0fa-11d632e3aff1/resource/e5849875-a6f6-4c9c-9d8a-5048b0fbd03e/download/boston_neighborhood_boundaries.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 26,
+  "bytes": 1317938,
+  "sha256": "d69407f3a1db76af7fb2510102afd0ec77d97cf5f7e070943c6535513032b7df"
+ },
+ "open_space": {
+  "file": "data/raw/city/open_space.geojson",
+  "url": "https://data.boston.gov/dataset/66a3324e-066f-4caf-897b-a2b4dcb8bc42/resource/ccc038ce-5602-42d0-b4c6-87f60c116ea3/download/open_space.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 560,
+  "bytes": 3352378,
+  "sha256": "a55f72b187bafe57828624dc437b6fce15d78e0d91c4aeed6283bafe2ee1947d"
+ },
+ "osm": {
+  "file": "data/raw/osm/osm.json",
+  "url": "https://overpass-api.de/api/interpreter",
+  "licence": "ODbL 1.0",
+  "credit": "\u00a9 OpenStreetMap contributors",
+  "downloaded": "2026-12-27",
+  "rows": 32403,
+  "bytes": 24189983,
+  "sha256": "675238d04531d7f21f5014b41071d453bd736b9db338681b0eb2ae1577d764df",
+  "note": "OSM data as of 2026-12-27T18:40:35Z"
+ },
+ "parcels": {
+  "file": "data/raw/city/parcels.json",
+  "url": "https://gis.boston.gov/arcgis/rest/services/Assessing/PROPERTY_ASSESSMENT_PARCEL_JOIN_FY26/MapServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 18693,
+  "bytes": 42542943,
+  "sha256": "1447b9c571cfc9dea4e407f61f7205155504c76b37d866765e3184dea5593cbc",
+  "note": "Owner and mailing fields were not requested"
+ },
+ "park_features": {
+  "file": "data/raw/city/park_features.geojson",
+  "url": "https://data.boston.gov/dataset/0ab7eb75-f3f3-4aea-8bf1-ae11dbfe1e32/resource/0826fc19-4ff8-44a5-b9c4-916960d8cfb3/download/park_features.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 1828,
+  "bytes": 870782,
+  "sha256": "39f4f9f223137ec29ebcdfaf53e1d123479146bd0d1de8e15e537452a5cad7b8"
+ },
+ "ramps": {
+  "file": "data/raw/city/ramps.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/3",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 2551,
+  "bytes": 1977406,
+  "sha256": "7fa6657b7fbf4be69caf7142e3ab9c7dcbde75e57e3a517f98bd9402534d4e8e"
+ },
+ "roofs": {
+  "file": "data/raw/city/roof_breaks.zip",
+  "url": "https://data.boston.gov/dataset/08fd5249-2d75-42ef-ac23-951f3e0ec259/resource/57026638-b4e8-4dfa-8644-0e2cfe925a46/download/boston_buildings_with_roof_breaks_geojson.zip",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "bytes": 33394328,
+  "sha256": "cd2c784d7d8e760f5f21ea5f6132d3ddbeb5fcdf2f1361b49f5ead0419e62fd0"
+ },
+ "sidewalk_areas_2025": {
+  "file": "data/raw/city/sidewalk_areas_2025.json",
+  "url": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/Boston_2025_Sidewalk_Areas/FeatureServer/86",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 4,
+  "bytes": 705478,
+  "sha256": "75b01cef0d02ac767e532738d4a87b1f1998633a172de8f07d83f3a575bde618"
+ },
+ "sidewalk_centerline": {
+  "file": "data/raw/city/sidewalk_centerline.zip",
+  "url": "https://data.boston.gov/dataset/67e1944c-b461-4ea6-8669-43969e8974ca/resource/a1720314-dd92-47ac-8bc4-7eaa4cadb77c/download/sidewalk_centerline_geojson.zip",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "bytes": 15389567,
+  "sha256": "10141ba8f7f06cb164594354c85aee033bb58f56f8d2a2979ec4ef226fe5b238"
+ },
+ "sidewalk_inventory": {
+  "file": "data/raw/city/sidewalk_inventory.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 3023,
+  "bytes": 10758832,
+  "sha256": "15d794c2bf5fb3bd04de82b490455880c839a87fd10f197e173639c50f8eb45c"
+ },
+ "signals": {
+  "file": "data/raw/city/signals.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/12",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 95,
+  "bytes": 19254,
+  "sha256": "bba5eb55148fbf8db82c22e60fb8f69ad61298e118af3c8e70a48f6939c69c45"
+ },
+ "state_buildings": {
+  "file": "data/raw/state/structures.json",
+  "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "rows": 15126,
+  "bytes": 16764493,
+  "sha256": "279e193a863c5cf51795ca2d0b6e487cf6db40bc59f94f5af566a07ba1b05924"
+ },
+ "streetlights": {
+  "file": "data/raw/city/streetlights.json",
+  "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/11",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 9874,
+  "bytes": 1961466,
+  "sha256": "3f1cb95f2bd974a327371e456d51c6eafd87ca9822a6a0466a99366bac4b0f9b"
+ },
+ "streets_managed": {
+  "file": "data/raw/city/streets_managed.geojson",
+  "url": "https://data.boston.gov/dataset/14bbd7dc-07ef-4107-a7a0-42863afd5f55/resource/91608357-8efa-4bab-afc0-49647108348e/download/city_of_boston_managed_streets.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 10861,
+  "bytes": 18229769,
+  "sha256": "d1a1619b85d1c12337c3573fce4e562d0e676ced95eb619fd04037b50b85b985"
+ },
+ "streets_sam": {
+  "file": "data/raw/city/streets_sam.geojson",
+  "url": "https://data.boston.gov/dataset/b9b8b634-f28a-410f-9727-b53d0d006308/resource/e850cfd2-2c6e-4af6-9ac4-e03019412d1e/download/boston_street_segments_sam_system.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 19441,
+  "bytes": 22531544,
+  "sha256": "2c4472255915ce3cdf3eccc1de944ceee24b72de5d5102189088a721b8d8e791"
+ },
+ "terrain": {
+  "file": "data/raw/terrain/dem_1m_2021.tif",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/MA_CentralEastern_2021_B21/TIFF/USGS_1M_19_x32y469_MA_CentralEastern_2021_B21.tif",
+  "licence": "Public domain (USGS)",
+  "credit": "USGS 3DEP, 2021 lidar",
+  "downloaded": "2026-12-27",
+  "bytes": 66298284,
+  "sha256": "99d73cadbd7253a6ab13a8a5d696a3377e6cb856e404c5a8203514a18c617ee8",
+  "note": "window 4560x6276 px, EPSG:26919, metres NAVD88, valid 1.0000"
+ },
+ "trees": {
+  "file": "data/raw/city/trees.geojson",
+  "url": "https://data.boston.gov/dataset/e4c76e72-dcf1-40a0-b426-97c52214a9fe/resource/2f575489-e721-45ec-865a-e98f10d2ee85/download/bprd_trees.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 55227,
+  "bytes": 32635356,
+  "sha256": "2151bd50f12552aa0faa73770db6a45d7f9cba7d342d6dba379957d901eaba14"
+ },
+ "utility_poles": {
+  "file": "data/raw/city/utility_poles.json",
+  "url": "https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/UITILITY_POLE_without_street_light/FeatureServer/0",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 3216,
+  "bytes": 414461,
+  "sha256": "c024c38dd9c04128280104c9a7ca7da87e90f43b5016ed9102676ad3d4af29e8",
+  "note": "Poles without a street light"
+ },
+ "zoning": {
+  "file": "data/raw/city/zoning.geojson",
+  "url": "https://data.boston.gov/dataset/61396e0c-f1e6-4625-ab38-08e9e7e355bd/resource/1388010c-16fb-419d-888b-2cae355dc3a8/download/boston_zoning_subdistricts.geojson",
+  "licence": "PDDL 1.0",
+  "credit": "City of Boston",
+  "downloaded": "2026-12-27",
+  "rows": 1639,
+  "bytes": 8062367,
+  "sha256": "13129d829c2432e284ff19b1e607e498fcd4dd3e404c39a2ecc09974770ac21c"
+ }
+}

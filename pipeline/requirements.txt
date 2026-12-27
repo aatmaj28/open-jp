@@ -1,0 +1,17 @@
+geopandas
+shapely
+pyproj
+trimesh
+rasterio
+ezdxf
+laspy[lazrs]
+numpy
+scipy
+pandas
+requests
+pyogrio
+mapbox-earcut
+pytest
+pillow
+pypdf
+pyarrow
