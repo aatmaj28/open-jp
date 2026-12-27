@@ -1,0 +1,61 @@
+// The sky is computed from the sun's height by scattering light through a model atmosphere, then baked to a small
+// panorama. That one picture lights the scene, colours the haze and fills the background, so they always agree.
+import * as THREE from 'three';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { U, NOISE } from './shared';
+
+const ATM = /* glsl */`
+const float RE=6360e3,RA=6420e3;const vec3 BR=vec3(5.8e-6,13.5e-6,33.1e-6);const vec3 BO=vec3(.65e-6,1.881e-6,.085e-6);
+float hit(vec3 o,vec3 d,float r){float b=dot(o,d),c=dot(o,o)-r*r,q=b*b-c;return q<0.?-1.:-b+sqrt(q);}
+vec3 dens(vec3 p){float h=max(length(p)-RE,0.);return vec3(exp(-h/8000.),exp(-h/1200.),max(0.,1.-abs(h-25000.)/15000.));}
+vec3 sunT(vec3 p,vec3 s,float bm){float b=dot(p,s),c=dot(p,p)-RE*RE;if(b<0.&&b*b-c>0.)return vec3(0);float L=hit(p,s,RA)/8.;vec3 o=vec3(0);for(int i=0;i<8;i++)o+=dens(p+s*L*(float(i)+.5))*L;return exp(-(BR*o.x+bm*1.1*o.y+BO*o.z));}
+vec3 scatter(vec3 d,vec3 s,float bm){vec3 o=vec3(0,RE+60.,0);float g0=dot(o,d);float gr=g0*g0-dot(o,o)+RE*RE;float L=(g0<0.&&gr>0.)?-g0-sqrt(gr):hit(o,d,RA);L/=28.;
+ float m=dot(d,s),pr=.0597*(1.+m*m),g=.78,pm=.1194*(1.-g*g)*(1.+m*m)/((2.+g*g)*pow(1.+g*g-2.*g*m,1.5));vec3 od=vec3(0),c=vec3(0);
+ for(int i=0;i<28;i++){vec3 p=o+d*L*(float(i)+.5),q=dens(p)*L;od+=q*.5;vec3 T=exp(-(BR*od.x+bm*1.1*od.y+BO*od.z)),S=sunT(p,s,bm);c+=T*(S*(BR*q.x*pr+bm*q.y*pm)+(BR*q.x+bm*q.y)*.028*mix(vec3(.55,.7,1.),S,.6)*smoothstep(-.18,.12,s.y));od+=q*.5;}return c*20.;}`;
+
+const bakeMat = new THREE.ShaderMaterial({
+  uniforms: { sun: { value: new THREE.Vector3() }, night: U.uNight, cloud: { value: 0.3 }, mie: { value: 4.5e-6 }, ground: { value: new THREE.Color(0.2, 0.2, 0.18) } },
+  vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `varying vec2 u;uniform vec3 sun,ground;uniform float night,cloud,mie;${ATM}
+void main(){float a=(u.x-.5)*6.2831853,b=(u.y-.5)*3.14159265;vec3 d=vec3(cos(b)*cos(a),sin(b),cos(b)*sin(a));vec3 q=normalize(vec3(d.x,max(d.y,.004),d.z));
+ vec3 c=scatter(q,sun,mie);float day=smoothstep(-.12,.1,sun.y);
+ float g=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(g)*vec3(.98,1.,1.04),cloud*.72);
+ c+=night*(vec3(.0052,.0078,.0165)*(1.-.45*q.y)+vec3(.030,.019,.010)*exp(-q.y*7.)*.55);
+ if(d.y<0.){vec3 e=scatter(normalize(vec3(d.x,.35,d.z)),sun,mie);vec3 T=sunT(vec3(0,RE+60.,0),sun,mie);vec3 lit=ground*(e*.9+T*max(sun.y,0.)*20./3.1416)+night*vec3(.004,.004,.005);c=mix(c,lit,smoothstep(0.,-.06,d.y));}
+ gl_FragColor=vec4(c,1.);}`, depthTest: false, depthWrite: false,
+});
+const probeMat = new THREE.ShaderMaterial({ uniforms: bakeMat.uniforms, vertexShader: bakeMat.vertexShader,
+  fragmentShader: `varying vec2 u;uniform vec3 sun;uniform float mie;${ATM}void main(){vec3 s=normalize(vec3(sun.x,max(sun.y,-.02),sun.z));gl_FragColor=vec4(sunT(vec3(0,RE+60.,0),s,mie)*smoothstep(-.03,.02,sun.y),1.);}`, depthTest: false, depthWrite: false });
+
+export class Sky {
+  readonly dome: THREE.Mesh; readonly env: { value: THREE.Texture | null } = { value: null };
+  sunColor = new THREE.Color(); private rt: THREE.WebGLRenderTarget; private quad = new FullScreenQuad(bakeMat); private pm: THREE.PMREMGenerator; private old: THREE.WebGLRenderTarget | null = null;
+  constructor(private r: THREE.WebGLRenderer) {
+    this.rt = new THREE.WebGLRenderTarget(512, 256, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping });
+    this.rt.texture.mapping = THREE.EquirectangularReflectionMapping; U.uSky.value = this.rt.texture; this.pm = new THREE.PMREMGenerator(r);
+    const m = new THREE.ShaderMaterial({ uniforms: { ...U, cloud: bakeMat.uniforms.cloud, moon: { value: new THREE.Vector3(0.3, 0.5, 0.2) }, moonLit: { value: 0.7 } }, side: THREE.BackSide, depthWrite: false,
+      vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
+      fragmentShader: `varying vec3 d;uniform sampler2D uSky;uniform vec3 uSun,uSunCol,moon;uniform float uNight,uTime,cloud,moonLit;${NOISE}
+vec3 skyAt(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
+float cf(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.52;}return s;}
+void main(){vec3 v=normalize(d);vec3 c=skyAt(vec3(v.x,max(v.y,.002),v.z));float m=dot(v,uSun);
+ c+=uSunCol*(smoothstep(.99992,.99997,m)*60.+pow(max(m,0.),900.)*.9+pow(max(m,0.),140.)*.12)*step(-.01,v.y);
+ if(uNight>.01&&v.y>0.){vec2 s=vec2(atan(v.z,v.x)*180.,asin(v.y)*230.);vec2 i=floor(s);float h=h21(i);vec2 o=h22(i)-.5;float k=smoothstep(.992,1.,h)*smoothstep(.33,.0,length((fract(s)-.5-o*.5)*vec2(cos(asin(v.y))+.15,1.)));c+=uNight*k*vec3(.8,.9,1.1)*.10*smoothstep(.02,.4,v.y)*(1.-smoothstep(.45,.85,cloud));
+  float mm=dot(v,moon);c+=uNight*(1.-smoothstep(.6,.95,cloud))*(smoothstep(.99994,.99997,mm)*vec3(1.6,1.55,1.4)*moonLit+pow(max(mm,0.),500.)*.03);}
+ if(v.y>.015&&cloud>.01){vec2 p=v.xz/(v.y+.12);vec2 w=vec2(uTime*.002,0);float n=cf(p*1.15+w),n2=cf(p*1.15+w+uSun.xz*.12);float cov=mix(.74,.32,cloud);float a=smoothstep(cov,cov+.3,n);float t=smoothstep(cov,cov+.55,n2);
+  vec3 amb=skyAt(normalize(vec3(-uSun.x*.2,.75,-uSun.z*.2)))*1.15;vec3 lit=uSunCol*(.16+.5*pow(max(m,0.),6.))*(1.-t*.72);vec3 cc=amb*(1.-t*.35)+lit+uNight*vec3(.012,.0095,.008);c=mix(c,cc,a*smoothstep(.015,.2,v.y)*.92);}
+ gl_FragColor=vec4(c,1.);}` });
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), m); this.dome.frustumCulled = false; this.dome.renderOrder = 1000;
+  }
+  /** sun: direction to the sun. cloud: 0 clear to 1 overcast. haze: 0 crisp to 1 thick. */
+  update(sun: THREE.Vector3, cloud: number, haze: number, ground: THREE.Color, scene: THREE.Scene) {
+    const u = bakeMat.uniforms; u.sun.value.copy(sun); u.cloud.value = cloud; u.mie.value = THREE.MathUtils.lerp(3.2e-6, 16e-6, haze); u.ground.value.copy(ground);
+    U.uSun.value.copy(sun); U.uNight.value = 1 - THREE.MathUtils.smoothstep(sun.y, -0.13, 0.035);
+    const prev = this.r.getRenderTarget(); this.quad.material = bakeMat; this.r.setRenderTarget(this.rt); this.quad.render(this.r);
+    // Read back the colour of sunlight after its path through the air.
+    const p = new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false }); this.quad.material = probeMat; this.r.setRenderTarget(p); this.quad.render(this.r);
+    const a = new Float32Array(4); this.r.readRenderTargetPixels(p, 0, 0, 1, 1, a); p.dispose(); this.sunColor.setRGB(a[0], a[1], a[2]).multiplyScalar(1 - cloud * 0.86);
+    U.uSunCol.value.copy(this.sunColor).multiplyScalar(6.4); this.r.setRenderTarget(prev);
+    const e = this.pm.fromEquirectangular(this.rt.texture); scene.environment = e.texture; this.old?.dispose(); this.old = e;
+  }
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Shoot the named cameras and put them on one sheet: tools/look.sh sheet.png cols cam cam ...
+cd "$(dirname "$0")/.."; o=$1; c=$2; shift 2; node tools/shots.mjs "$@" $EXTRA 2>&1 | cut -c1-260; f=""; for n in "$@"; do f="$f docs/review/tmp/$n.png"; done; .venv/bin/python tools/grid.py docs/review/tmp/$o $c ${W:-1000} $f

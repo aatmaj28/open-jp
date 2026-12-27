@@ -1,0 +1,75 @@
+{
+ "23617": {
+  "source": "First Church in Jamaica Plain: grey Roxbury stone in public photographs. The assessment record says poured concrete.",
+  "set": {
+   "wall": "stone",
+   "roof": "slate"
+  },
+  "colour": "#8d8a82",
+  "stone": "#a8a294",
+  "trim": "#5b4a3c",
+  "door": "#5a2a22",
+  "arch": true,
+  "winW": 1.15
+ },
+ "23463": {
+  "source": "Loring Greenough House, 1760: Georgian timber house, seen in public photographs. The south entrance porch is measured from lidar.",
+  "set": {
+   "yr": 1760,
+   "wall": "clapboard"
+  },
+  "colour": "#d8c999",
+  "trim": "#eeeade",
+  "shutters": "#2a3b33",
+  "muntin": 2,
+  "floors": 2,
+  "winW": 0.95,
+  "winH": 1.55,
+  "gap": 2.6,
+  "door": "#2b3a34",
+  "front": [
+   0.07,
+   -1
+  ],
+  "eave": 6.9,
+  "portico": {
+   "w": 3.6,
+   "h": 2.75,
+   "d": 1.9,
+   "n": 2,
+   "r": 0.55
+  }
+ },
+ "23318": {
+  "source": "Curtis Hall, 1868, rebuilt 1912: red brick with grey stone corners, white cornice and columned porch, seen in public photographs. The porch's place and size (13 m wide, 3 m deep, 7.7 m to the rail) are measured from lidar.",
+  "set": {
+   "wall": "brick",
+   "style": "institution",
+   "yr": 1912
+  },
+  "colour": "#80493a",
+  "stone": "#aaa69c",
+  "trim": "#e6e2d6",
+  "door": "#3b2a20",
+  "quoins": true,
+  "arch": true,
+  "floors": 3,
+  "winW": 1.2,
+  "winH": 2.35,
+  "gap": 2.7,
+  "muntin": 0,
+  "raise": 1.7,
+  "portico": {
+   "w": 12.6,
+   "h": 4.05,
+   "d": 3.0,
+   "n": 6,
+   "balustrade": true
+  },
+  "front": [
+   -1,
+   -0.05
+  ],
+  "eave": 16.4
+ }
+}

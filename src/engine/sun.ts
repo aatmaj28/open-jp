@@ -1,0 +1,11 @@
+// Where the sun stands over Jamaica Plain at a given moment, and what season that moment belongs to.
+import { Body, Equator, Horizon, Observer } from 'astronomy-engine';
+import * as THREE from 'three';
+const at = new Observer(42.3095, -71.1152, 20);
+export function bodyDir(date: Date, b: Body = Body.Sun) { const e = Equator(b, date, at, true, true), h = Horizon(date, at, e.ra, e.dec, 'normal'), a = h.azimuth * Math.PI / 180, l = h.altitude * Math.PI / 180; return new THREE.Vector3(Math.cos(l) * Math.sin(a), Math.sin(l), -Math.cos(l) * Math.cos(a)); }
+const ss = THREE.MathUtils.smoothstep;
+/** Leaf, blossom, autumn and grass state for a day of the year in Boston. */
+export function season(date: Date) {
+  const d = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
+  return { leaf: ss(d, 108, 138) * (1 - ss(d, 292, 324)), autumn: ss(d, 268, 302), bloom: ss(d, 104, 118) * (1 - ss(d, 138, 150)), grass: .12 + .88 * ss(d, 85, 125) * (1 - ss(d, 310, 345)) };
+}
