@@ -269,7 +269,7 @@ Most of the building details come from the colour photographs taken since 1985. 
 - **Houses facing the wrong street.** The street in each address was read from field names that do not exist in the City file, so every house faced its nearest street. The names are right now, and the pipeline stops if fewer than 1,000 are read. All houses were rebuilt.
 - **Tunnel mouths and Forest Hills.** Mouths now sit at the height of the track, and the gravel no longer covers the outermost rails.
 - **Dots of light in the trees.** The step that lays down depth covered more of each leaf than the step that colors it, so pale things behind trees showed through as dots. Both now agree.
-- **Speed of plant close-ups at High.** Distant shadows are cast by every second leaf, thick woods use the finest shape for the nearest 60 trees only, and corner shading takes 8 samples instead of 12. The rhododendrons went from 17.2 to 15.5 ms and Hemlock Hill from 17.8 to 16.2 ms.
+- **Speed of plant close-ups at High.** Distant shadows are cast by every second leaf, thick woods use the finest shape for the nearest 60 trees only, and corner shading takes 8 samples instead of 12. The rhododendrons went from 17.2 to 15.5 ms and Hemlock Hill from 17.8 to 16.2 ms. In phase 8 the finest shape went to the nearest 40 or so trees, and close shadows in thick woods are redrawn every third frame while moving: 14.9 and 16.0 ms.
 - **A white line across shop windows.** A ray exactly level with the eye divided by zero. It showed at some screen heights only.
 
 ### Low quality

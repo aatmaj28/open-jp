@@ -54,7 +54,7 @@ export const SMALL = 3;
 /** Full trees near the viewer. Further off, src/world/impostor.ts draws the same trees as pictures. */
 export class Trees {
   group = new THREE.Group(); sheet = leafSheet(); sets = new Map<string, TreeSet>(); private tiles = new Map<string, { x: number; y: number; l: T[] }>(); private last = new THREE.Vector3(1e9, 0, 0); private dir = new THREE.Vector3(); private look = new THREE.Vector3(); private M: ReturnType<typeof mats>[] = [];
-  scaleLod = 1; pre = true; dirty = true; private queue: [number, number, number][] = [];
+  scaleLod = 1; pre = true; dirty = true; /** True when more trees stand close by than can have the finest shape. */ thick = false; private queue: [number, number, number][] = [];
   private met = new Set<number>();
   /** Shapes are grown ahead of need only for kinds that stand in a loaded tile. */
   private meet(k: number) { if (this.met.has(k)) return; this.met.add(k); for (const v of bush(k) ? [0] : young(k) ? [0, 1, 2] : [0, 1]) for (let d = 0; d < (bush(k) ? 3 : 2); d++) this.queue.push([k, v, d]); }
@@ -116,7 +116,7 @@ export class Trees {
     const f = SHADE.far, m = ((cam.near + f) / 2 + Math.sqrt(cam.near * f)) / 2; this.cast(near, m * 1.2 + sl);
     // Nearest first, so trees behind them are hidden before they are shaded.
     // In thick woods only the nearest get the finest shape.
-    near.sort((a, b) => a.D - b.D); let fine = Math.round(70 * this.scaleLod); for (const { t, d } of near) this.set(t.k, t.v, d === 0 && fine-- <= 0 ? 1 : d).list.push(t);
+    near.sort((a, b) => a.D - b.D); let fine = Math.round(48 * this.scaleLod); for (const { t, d } of near) this.set(t.k, t.v, d === 0 && fine-- <= 0 ? 1 : d).list.push(t); this.thick = fine < 0;
     for (const s of this.sets.values()) { const n = s.n = s.list.length; s.wood.visible = s.leaf.visible = n > 0; if (s.pre) s.pre.visible = n > 0 && this.pre; if (!n) continue; this.room(s, n); const M = s.wood.instanceMatrix.array as Float32Array, W = s.iw.array as Float32Array; s.list.forEach((t, i) => { M.set(t.m.elements, i * 16); W.set(t.i, i * 4); }); s.wood.count = s.leaf.count = n; if (s.pre) s.pre.count = n; for (const a of [s.wood.instanceMatrix, s.iw]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
       leaves(s.leaf.geometry, s.k, s.twigs); }
   }
