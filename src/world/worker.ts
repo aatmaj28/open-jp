@@ -2,7 +2,7 @@
 import { buildTile } from './buildgen';
 import { demAt, groundArrays } from './groundgen';
 import { gunzip, parsePack } from './pack';
-import { monument, streetTile } from './street';
+import { arborwayGate, monument, streetTile } from './street';
 
 /** Split a big mesh into square cells that share one vertex buffer, so cells out of view cost nothing. */
 function cells(o: any, size: number) {
@@ -15,7 +15,7 @@ self.onmessage = async (e: MessageEvent) => {
     const b = await gunzip(url), n = new Uint32Array(b, 0, 4), at = [16]; for (let k = 0; k < 4; k++) at.push(at[k] + n[k]); const js = (k: number) => JSON.parse(T8.decode(new Uint8Array(b, at[k], n[k])));
     const g = groundArrays(parsePack(b, at[0])), B = buildTile(js(1)), p = js(2), s = js(3), H = { at: (x: number, y: number) => demAt(g.patch, x, y) }, st = streetTile(p, s, H);
     const o: any = { ...g, shell: cells(B.shell, 90), glass: cells(B.glass, 90), detail: cells(B.detail, 45), street: cells(st.shell, 90), streetD: cells(st.detail, 45), signs: B.signs, info: B.info, lamps: st.lamps, cars: s.cars, trees: p.trees, species: p.species, shrubs: p.shrubs, stops: p.stops };
-    if (key === '-2,-3') o.monument = cells(monument(H), 90);
+    if (key === '-2,-3') o.monument = cells(monument(H), 90); if (key === '-3,-4') o.monument = cells(arborwayGate(H), 90);
     const tr: Transferable[] = []; const dig = (v: any) => { if (ArrayBuffer.isView(v)) tr.push(v.buffer as ArrayBuffer); else if (v && typeof v === 'object' && !Array.isArray(v)) Object.values(v).forEach(dig); else if (Array.isArray(v) && v[0]?.i?.buffer) v.forEach(dig); }; for (const k of ['land', 'curb', 'paint', 'patch', 'shell', 'glass', 'detail', 'street', 'streetD', 'monument']) dig(o[k]);
     (self as any).postMessage({ key, o }, [...new Set(tr)]);
   } catch (x) { (self as any).postMessage({ key, error: String(x) }); }

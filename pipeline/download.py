@@ -209,8 +209,8 @@ def imagery_jobs():
 
 PARCEL = ("https://gis.boston.gov/arcgis/rest/services/Assessing/PROPERTY_ASSESSMENT_PARCEL_JOIN_FY26/MapServer/0")
 ARB = "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/"
-HC = "© President and Fellows of Harvard College, Arnold Arboretum"
-HL = "Copyright Harvard. Permission needed before public launch"
+HC = "Arnold Arboretum of Harvard University"
+HL = "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)"
 
 def simple(name, layer, **k):
     return lambda: arcgis(name, layer, f"city/{name}.json", **k)
@@ -255,7 +255,9 @@ GROUPS = {
         "DBH_UNIT", "HEIGHT_NUM", "HEIGHT_UNIT", "SPREAD_NUM", "SPREAD_UNIT", "IS_MASS", "IS_DEAD", "IS_MAPPED", "IS_NURSERY",
         "PLANT_DT", "MEASURE_DT", "CONDITION", "NUM_PLTS"]),
     *[lambda i=i, n=n: arcgis("arboretum_" + n, ARB + str(i), f"arboretum/{n}.json", HL, area=False, credit=HC)
-      for i, n in ((5, "boundary"), (30, "structures"), (31, "roads"), (32, "paths"), (33, "hydrology"))]],
+      for i, n in ((5, "boundary"), (30, "structures"), (31, "roads"), (32, "paths"), (33, "hydrology"))],
+    # Layers 5, 30 and 31 answer with names but no outlines. The property layer has the outline, so the boundary is taken from there.
+    lambda: arcgis("arboretum_property", ARB + "1", "arboretum/property.json", HL, area=False, credit=HC, fields=["OBJECTID", "Name"])],
  "transit": lambda: [
     lambda: fetch("gtfs", "https://cdn.mbta.com/MBTA_GTFS.zip", "transit/gtfs.zip", "MassDOT Developers License", credit="MBTA"),
     lambda: fetch("bluebikes", "https://gbfs.lyft.com/gbfs/2.3/bos/en/station_information.json", "transit/bluebikes.json",

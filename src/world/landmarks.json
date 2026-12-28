@@ -951,5 +951,642 @@
     "balustrade": true
    }
   }
+ },
+ "11926": {
+  "source": "Basilica of Our Lady of Perpetual Help (Mission Church). The church was built in 1878 and its towers in 1910. Walls, roofs, both towers and the dome are modelled by hand at the heights measured in the 2021 lidar. Stone, openings and carving follow openly licensed photographs of the front and the south side; the north side and the back are estimated.",
+  "colour": "#94856c",
+  "roof": "#596360",
+  "set": {
+   "roof": "slate"
+  },
+  "ex": [],
+  "hand": {
+   "kind": "mission",
+   "o": [
+    1000,
+    2015
+   ],
+   "a": 64.65,
+   "cut": [
+    [
+     [
+      -21.4,
+      -29
+     ],
+     [
+      46,
+      -29
+     ],
+     [
+      46,
+      19.7
+     ],
+     [
+      29.9,
+      19.7
+     ],
+     [
+      29.9,
+      17.5
+     ],
+     [
+      17,
+      17.5
+     ],
+     [
+      17,
+      8.2
+     ],
+     [
+      -21.4,
+      8.45
+     ]
+    ]
+   ],
+   "cap": {
+    "ring": [
+     [
+      -21.4,
+      7.8
+     ],
+     [
+      -5.5,
+      7.8
+     ],
+     [
+      -5.5,
+      13
+     ],
+     [
+      -12.6,
+      13
+     ],
+     [
+      -12.6,
+      22
+     ],
+     [
+      -21.4,
+      22
+     ]
+    ],
+    "z": 25.42
+   }
+  }
+ },
+ "5299": {
+  "source": "Jamaica Pond Boat House, modelled by hand at the heights measured in the 2021 lidar. Half timbering, brick, red roof and doors follow an openly licensed photograph of the street side; the pond side is estimated.",
+  "ex": [],
+  "noDoor": true,
+  "hand": {
+   "kind": "boathouse",
+   "o": [
+    -429,
+    85
+   ],
+   "a": 69.03,
+   "cut": [
+    [
+     [
+      -14,
+      -8
+     ],
+     [
+      12,
+      -8
+     ],
+     [
+      12,
+      12
+     ],
+     [
+      -14,
+      12
+     ]
+    ]
+   ]
+  }
+ },
+ "5376": {
+  "source": "The shelter beside the boathouse, modelled by hand at measured heights. Its timber and red roof follow openly licensed photographs taken across the pond; the posts and rails are estimated.",
+  "ex": [],
+  "noDoor": true,
+  "hand": {
+   "kind": "pavilion",
+   "o": [
+    -420,
+    110
+   ],
+   "a": 66.46,
+   "cut": [
+    [
+     [
+      -8,
+      -9
+     ],
+     [
+      9,
+      -9
+     ],
+     [
+      9,
+      9
+     ],
+     [
+      -8,
+      9
+     ]
+    ]
+   ]
+  }
+ },
+ "24875": {
+  "source": "Forest Hills station, 1987. The hall keeps its scanned roofs. The steel clock tower is modelled by hand: its place, its turn and its rings at 40 and 48 m are read from the lidar, its look from openly licensed photographs. Window layout is estimated.",
+  "colour": "#a9a69b",
+  "trim": "#c9c6bb",
+  "roof": "#8f897b",
+  "set": {
+   "wall": "glass",
+   "roof": "metal"
+  },
+  "ex": [],
+  "winW": 3.1,
+  "winH": 3,
+  "gap": 3.6,
+  "sill": 0.5,
+  "raise": 0.1,
+  "hand": {
+   "kind": "foresthills",
+   "o": [
+    -118,
+    -1591
+   ],
+   "a": 63.04,
+   "low": 26.4,
+   "cut": [
+    [
+     [
+      7.2,
+      7.4
+     ],
+     [
+      19.7,
+      7.4
+     ],
+     [
+      19.7,
+      19.9
+     ],
+     [
+      7.2,
+      19.9
+     ]
+    ]
+   ]
+  },
+  "clear": [
+   [
+    -123.75,
+    -1572.75,
+    6.5
+   ]
+  ]
+ },
+ "32922": {
+  "source": "North entrance of Forest Hills station, opened in 2018, modelled by hand at measured heights from an openly licensed photograph.",
+  "ex": [],
+  "noDoor": true,
+  "hand": {
+   "kind": "northhouse",
+   "o": [
+    -87,
+    -1455
+   ],
+   "a": 60.28,
+   "cut": [
+    [
+     [
+      -14,
+      -14
+     ],
+     [
+      12,
+      -14
+     ],
+     [
+      12,
+      11
+     ],
+     [
+      -14,
+      11
+     ]
+    ]
+   ]
+  }
+ },
+ "32918": {
+  "source": "Bus shelter at Forest Hills station: white barrel roof from openly licensed photographs, shape from the lidar.",
+  "colour": "#c9cbc8",
+  "trim": "#dcdedb",
+  "roof": "#d3d6d6",
+  "set": {
+   "wall": "metal",
+   "roof": "metal"
+  }
+ },
+ "5858": {
+  "source": "Stony Brook station, 1987. The brick arcade on Boylston Street is modelled by hand from openly licensed photographs, at the height in the lidar. The other walls are scanned and their windows estimated.",
+  "colour": "#99603f",
+  "roof": "#8d9596",
+  "set": {
+   "wall": "brick"
+  },
+  "raise": 0.1,
+  "ex": [],
+  "noDoor": true,
+  "winW": 2.2,
+  "gap": 4.4,
+  "skip": [
+   0,
+   0,
+   -1
+  ],
+  "hand": {
+   "kind": "stonybrook",
+   "o": [
+    674,
+    266
+   ],
+   "a": 67.74,
+   "cut": [
+    [
+     [
+      -22.2,
+      17.2
+     ],
+     [
+      -14.45,
+      -18.3
+     ],
+     [
+      -6.4,
+      -16.6
+     ],
+     [
+      -14.2,
+      19
+     ]
+    ]
+   ]
+  }
+ },
+ "23722": {
+  "source": "Green Street station, 1987: brown brick under grey metal roofs, from openly licensed photographs. Shape and heights are scanned. Window positions are estimated.",
+  "colour": "#7a4a3b",
+  "trim": "#8f9596",
+  "roof": "#98a0a2",
+  "set": {
+   "wall": "brick",
+   "roof": "metal"
+  },
+  "raise": 0.1,
+  "ex": [],
+  "winW": 2.5,
+  "winH": 1.9,
+  "gap": 3.1,
+  "sill": 0.8
+ },
+ "9007": {
+  "source": "Roxbury Crossing station, 1987. Concrete, dark clerestories and white braces follow openly licensed photographs, positions and heights the lidar.",
+  "colour": "#98958c",
+  "trim": "#a8a59b",
+  "roof": "#8d8a80",
+  "set": {
+   "wall": "concrete"
+  },
+  "raise": 0.1,
+  "ex": [],
+  "skip": [
+   0,
+   0,
+   -1
+  ],
+  "hand": {
+   "kind": "roxbury",
+   "o": [
+    1366,
+    1815
+   ],
+   "a": 59.04,
+   "cut": [
+    [
+     [
+      -83.4,
+      -9.4
+     ],
+     [
+      -7.25,
+      -9.4
+     ],
+     [
+      -7.25,
+      2.9
+     ],
+     [
+      -83.4,
+      2.9
+     ]
+    ]
+   ]
+  }
+ },
+ "7363": {
+  "source": "Jackson Square station, 1987: bare concrete, from openly licensed photographs. Shape is scanned, windows are estimated.",
+  "colour": "#8e8b83",
+  "trim": "#98958c",
+  "set": {
+   "wall": "concrete"
+  },
+  "raise": 0.1,
+  "ex": [],
+  "winW": 2.4,
+  "winH": 1.6,
+  "gap": 3.4,
+  "sill": 1.1
+ },
+ "7552": {
+  "source": "Bus shelter over the Orange Line at Jackson Square, modelled by hand: concrete roof at the measured height on painted columns, from openly licensed photographs. The number and colours of the columns are estimated.",
+  "ex": [],
+  "noDoor": true,
+  "hand": {
+   "kind": "busdeck",
+   "o": [
+    1035,
+    923
+   ],
+   "a": 65.52,
+   "cut": [
+    [
+     [
+      -40,
+      -24
+     ],
+     [
+      42,
+      -24
+     ],
+     [
+      42,
+      21
+     ],
+     [
+      -40,
+      21
+     ]
+    ]
+   ]
+  }
+ },
+ "4877": {
+  "source": "The Brewery (Haffenreffer), from about 1870. The chimney is modelled by hand: 50 m above sea level at its top, measured in the lidar, with the letters that are left of its name, from an openly licensed photograph. The buildings are scanned.",
+  "colour": "#7a4739",
+  "hand": {
+   "kind": "stack",
+   "o": [
+    687.8,
+    -56.9
+   ],
+   "a": 59
+  }
+ },
+ "9950": {
+  "source": "The Brewery (Haffenreffer), from about 1870. Brick from openly licensed photographs, shape from the lidar, window layout estimated.",
+  "colour": "#7a4739"
+ },
+ "16675": {
+  "source": "Hunnewell Building, 1892. Brick, slate, arched windows, steps and dormer follow openly licensed photographs of the front. Heights are measured. The other sides are estimated.",
+  "colour": "#84473a",
+  "stone": "#84473a",
+  "trim": "#d9d4c6",
+  "roof": "#565d62",
+  "set": {
+   "wall": "brick",
+   "roof": "slate"
+  },
+  "raise": 1.5,
+  "ex": [],
+  "arch": true,
+  "plan": [
+   {
+    "n": [
+     0.682,
+     -0.7314
+    ],
+    "len": [
+     27,
+     34
+    ],
+    "o": [
+     {
+      "u": 0.075,
+      "z": 1.95,
+      "w": 1.55,
+      "h": 3,
+      "top": "round",
+      "fill": "glass",
+      "tint": "#d9d4c6",
+      "band": 0.3,
+      "dep": 0.3,
+      "blocks": false
+     },
+     {
+      "u": 0.215,
+      "z": 1.95,
+      "w": 1.55,
+      "h": 3,
+      "top": "round",
+      "fill": "glass",
+      "tint": "#d9d4c6",
+      "band": 0.3,
+      "dep": 0.3,
+      "blocks": false
+     },
+     {
+      "u": 0.355,
+      "z": 1.95,
+      "w": 1.55,
+      "h": 3,
+      "top": "round",
+      "fill": "glass",
+      "tint": "#d9d4c6",
+      "band": 0.3,
+      "dep": 0.3,
+      "blocks": false
+     },
+     {
+      "u": 0.645,
+      "z": 1.95,
+      "w": 1.55,
+      "h": 3,
+      "top": "round",
+      "fill": "glass",
+      "tint": "#d9d4c6",
+      "band": 0.3,
+      "dep": 0.3,
+      "blocks": false
+     },
+     {
+      "u": 0.785,
+      "z": 1.95,
+      "w": 1.55,
+      "h": 3,
+      "top": "round",
+      "fill": "glass",
+      "tint": "#d9d4c6",
+      "band": 0.3,
+      "dep": 0.3,
+      "blocks": false
+     },
+     {
+      "u": 0.925,
+      "z": 1.95,
+      "w": 1.55,
+      "h": 3,
+      "top": "round",
+      "fill": "glass",
+      "tint": "#d9d4c6",
+      "band": 0.3,
+      "dep": 0.3,
+      "blocks": false
+     },
+     {
+      "u": 0.5,
+      "z": 1.6,
+      "w": 2.5,
+      "h": 3.7,
+      "top": "round",
+      "fill": "door",
+      "tint": "#5a3a22",
+      "band": 0.5,
+      "dep": 0.6,
+      "blocks": false
+     },
+     {
+      "u": 0.0525,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.0975,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.1925,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.2375,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.33249999999999996,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.3775,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.6225,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.6675,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.7625000000000001,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.8075,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.9025000000000001,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.9475,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.457,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.5,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     },
+     {
+      "u": 0.543,
+      "z": 6.35,
+      "w": 1.1,
+      "h": 2.15,
+      "glass": 2
+     }
+    ]
+   }
+  ],
+  "hand": {
+   "kind": "hunnewell",
+   "o": [
+    -694,
+    -833
+   ],
+   "a": 42.99
+  }
  }
 }

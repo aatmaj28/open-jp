@@ -1,0 +1,30 @@
+[
+  { "name": "Jamaica Plain", "list": [
+    { "name": "Jamaica Pond", "note": "From the south shore, looking north", "v": [-700, -20, 2.2, 15, 3] },
+    { "name": "Boathouse", "note": "Built in 1910, on the east shore", "v": [-468, 108, 2.2, 111.8, 6] },
+    { "name": "Monument Square", "note": "The monument and First Church", "v": [-251, -594, 1.7, 247, 9] },
+    { "name": "Centre Street", "note": "Shops from Monument Square north", "v": [-199, -487, 1.7, 341, 3] },
+    { "name": "Hyde Square", "note": "Centre, Perkins and Day Streets", "v": [166, 729, 1.7, 24, 3] },
+    { "name": "Brewery complex", "note": "The Haffenreffer brewery and its stack", "v": [810, -136.6, 30, 330, -12] }
+  ] },
+  { "name": "Along the Orange Line", "list": [
+    { "name": "Roxbury Crossing", "note": "The platform in the cut", "v": [1309, 1716, 3.0, 28, 2] },
+    { "name": "Jackson Square", "note": "Centre Street and Columbus Avenue", "v": [1005.7, 868.2, 1.7, 29.9, 5] },
+    { "name": "Stony Brook", "note": "Boylston Street", "v": [680.3, 218, 1.7, 337.3, 6] },
+    { "name": "The cut from the air", "note": "Orange Line and commuter tracks", "v": [1120, 1180, 70, 18, -22] },
+    { "name": "Forest Hills", "note": "The clock tower and the parkway", "v": [-124, -1481.4, 1.7, 176, 13] }
+  ] },
+  { "name": "Arnold Arboretum", "arboretum": true, "list": [
+    { "name": "Lilacs in bloom", "note": "The middle of May", "v": [-748, -1455.6, 1.7, 40, 3], "t": "05-14T10:30" },
+    { "name": "Magnolias", "note": "Late April, by the Hunnewell Building", "v": [-662, -784.4, 1.7, 0, 6], "t": "04-21T10:30" },
+    { "name": "Crabapples on Peters Hill", "note": "The second week of May", "v": [-1221.1, -2226.5, 1.7, 340, 5], "t": "05-10T14:30" },
+    { "name": "October color", "note": "From Bussey Hill", "v": [-876, -1560, 1.9, 40, -2], "t": "10-18T15:00" },
+    { "name": "Hunnewell Building", "note": "Visitor center, 1892", "v": [-666, -868, 1.7, 317.1, 11] }
+  ] },
+  { "name": "Mission Hill", "list": [
+    { "name": "Mission Church", "note": "The basilica and its two spires", "v": [1000.6, 1946.1, 1.7, 0.6, 24] },
+    { "name": "Brigham Circle", "note": "Huntington Avenue and Tremont Street", "v": [636.2, 2118.2, 1.7, 45, 4] },
+    { "name": "Parker Hill", "note": "The skyline from the top", "v": [789, 1498, 30, 40, -5] },
+    { "name": "Three deckers", "note": "A Mission Hill side street", "v": [615, 1893, 1.7, 195, 6] }
+  ] }
+]

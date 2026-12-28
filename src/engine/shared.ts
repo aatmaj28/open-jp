@@ -10,6 +10,8 @@ function noiseTex(n: number, octaves: number) {
 }
 /** Without edge smoothing a leaf pixel is either drawn or not. This picks which, fixed to the leaf so it does not crawl. */
 export const GRIT = 'uniform float uMs;float grit(vec2 t,float lod,float s){t=floor(t/exp2(max(0.,floor(lod+.5))));return fract(sin(dot(t,vec2(12.9898,78.233))+s*37.)*43758.5453);}';
+/** The close shadow map: its first and nearer half, and how far it reaches in metres. */
+export const SHADE: { first: THREE.Camera | null; far: number } = { first: null, far: 330 };
 export const U = {
   uNoise: { value: noiseTex(256, 1) as THREE.Texture }, uFbm: { value: noiseTex(512, 4) as THREE.Texture },
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },

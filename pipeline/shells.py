@@ -489,11 +489,15 @@ def one(b, P, near, near_top):
     return dict(a=rec, walls=walls, eaves=eaves, roofs=roofs, porches=porches, signs=signs, ex=extras(b, foot, surf, P, [G['roofs'][f]['surfaces'] for f in near.fid if f in G['roofs']]), foot=Z(np.asarray(foot.exterior.coords)[:-1, :2]))
 
 
+BARE = {33427}      # the open platform at Roxbury Crossing, which rails.py draws from the same laser points
+
+
 def tile(ij):
     if not G: load()
     i, j = ij; x0, y0 = i * 250, j * 250; B = G["b"]; c = B.geometry.centroid; m = (c.x >= x0) & (c.x < x0 + 250) & (c.y >= y0) & (c.y < y0 + 250); out, bad = [], []
     P, A = cloud(x0 - 60, y0 - 60, x0 + 310, y0 + 310); P = P[A[:, 0] == 6]
     for _, b in B[m].iterrows():
+        if int(b.fid) in BARE: continue
         k = [q for q in B.sindex.query(b.geometry.buffer(6)) if B.fid.iloc[q] != b.fid]; near = B.iloc[k].reset_index(drop=True)
         try: out.append(one(b, P, near, near.mid.values))
         except Exception as e: bad.append((int(b.fid), repr(e)[:120]))

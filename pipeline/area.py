@@ -35,6 +35,12 @@ def targets(a):
 
 
 if __name__ == "__main__":
-    g = grid(); D = detail()
-    (SITE / "area.json").write_text(json.dumps(dict(tile=250, full=[list(t) for t, d in g.items() if d], light=[list(t) for t, d in g.items() if not d]), separators=(",", ":")))
+    g = grid(); D = detail(); f = SITE / "arboretum.json"; R = lambda a: np.round(np.asarray(a)[:, :2], 1).tolist()
+    # The Arboretum's own outline and named paths, for the cards. config.json holds the switch.
+    if CFG["arboretum"]:
+        b = esri(RAW / "arboretum/property.json", ["Name"]); m = esri(RAW / "arboretum/paths.json", ["PathName", "PathSurface"])
+        f.write_text(json.dumps(dict(credit="Arnold Arboretum of Harvard University", link="https://arboretum.harvard.edu", land=[dict(n=n, p=R(q.exterior.coords)) for n, h in zip(b.Name, b.geometry.simplify(.5)) for q in getattr(h, "geoms", [h])],
+            paths=[dict(n=n, s=s, p=R(q.coords)) for n, s, h in zip(m.PathName, m.PathSurface, m.geometry.simplify(.2)) for q in getattr(h, "geoms", [h])]), separators=(",", ":")))
+    else: f.unlink(missing_ok=True)
+    (SITE / "area.json").write_text(json.dumps(dict(tile=250, arboretum=bool(CFG["arboretum"]), full=[list(t) for t, d in g.items() if d], light=[list(t) for t, d in g.items() if not d]), separators=(",", ":")))
     print(len(g), "tiles,", sum(g.values()), "in full detail,", round(D.area / 1e6, 1), "km2 with the 250 m margin")

@@ -2,7 +2,7 @@
 
 Recorded: lamp, pole and signal positions. Estimated: which poles a wire joins. Simulated: every parked car.
 usage: street.py all | detail | hero | i j ..."""
-import json, sys, zlib
+import json, pickle, sys, zlib
 import geopandas as gpd, numpy as np, shapely
 from concurrent.futures import ProcessPoolExecutor
 from shapely.geometry import LineString, Point, Polygon, box
@@ -11,12 +11,14 @@ from geo import *
 from area import TILES as OUT, targets
 from terrain import Dem
 from props import stops
+from rails import Cut
 R = lambda s: zlib.crc32(s.encode()) / 2**32
 
 
 def main(T):
     dem = Dem(); Z = lambda x, y: round(float(dem([x], [y])[0]), 2); roads = esri(RAW / "city/cad_roads.json", ["TYPE"]); plan = gpd.read_parquet(WORK / "groundplan.parquet")
     L = {k: esri(RAW / f"city/{f}.json", ["objectid"]).geometry for k, f in dict(light="streetlights", pole="utility_poles", hydrant="hydrants", signal="signals").items()}
+    cut = pickle.load(open(WORK / "cut.pkl", "rb")).floor.buffer(1.6); L["pole"] = L["pole"][~shapely.contains(cut, L["pole"].values)]      # posts in the railway cut carry the train wires, see rails.py
     drive = plan[plan.layer.isin(["Driveway", "Parking"])].reset_index(drop=True); mark = plan[plan.layer == "Pave_Mrk_Poly"].reset_index(drop=True); bld = gpd.read_parquet(WORK / "buildings.parquet")[["geometry"]]; st = stops()
     for i, j in T:
         x0, y0 = i * 250, j * 250; b = box(x0, y0, x0 + 250, y0 + 250); big = b.buffer(70); inn = lambda x, y: x0 <= x < x0 + 250 and y0 <= y < y0 + 250

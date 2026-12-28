@@ -2,7 +2,7 @@
 
 Every square metre belongs to exactly one material, so nothing overlaps and nothing flickers. Roads sit 14 cm below
 the sidewalk, with a real granite curb between them. usage: ground.py all | detail | hero | i j ..."""
-import sys
+import json, pickle, sys
 from concurrent.futures import ProcessPoolExecutor
 import geopandas as gpd, mapbox_earcut as earcut, numpy as np, shapely
 from shapely.geometry import LineString, Polygon, box
@@ -12,8 +12,9 @@ from area import HERO, TILES, targets
 from terrain import Dem
 from pack import write
 import imagery as im
+from rails import Cut
 
-M = dict(lawn=0, road=1, concrete=2, brick=3, drive=4, gravel=5, parking=6, path=7, rubber=8, court=9, water=10, woods=11, granite=12, yard=13, field=14)
+M = dict(lawn=0, road=1, concrete=2, brick=3, drive=4, gravel=5, parking=6, path=7, rubber=8, court=9, water=10, woods=11, granite=12, yard=13, field=14, ballast=16)
 UP = 0.07; DOWN = -0.07
 OUT = TILES
 G = {}
@@ -24,6 +25,8 @@ def load():
     G["roads"] = esri(RAW / "city/cad_roads.json", ["TYPE"]); G["osm"] = osm(); G["dem"] = Dem()
     G["swk"] = esri(RAW / "city/sidewalk_inventory.json", ["material", "curb_type"]); G["ramps"] = esri(RAW / "city/ramps.json", ["ramp_id"])
     G["img"] = np.load(WORK / "imagery.npy", mmap_mode="r"); b = gpd.read_parquet(WORK / "buildings.parquet"); G["bld"] = b[["geometry", "style", "main"]]
+    G["cut"] = pickle.load(open(WORK / "cut.pkl", "rb")); shapely.prepare(G["cut"].floor)
+    a = esri(RAW / "arboretum/paths.json", ["PathName", "ClassificationName"]) if CFG["arboretum"] else gpd.GeoDataFrame(dict(PathName=[], ClassificationName=[]), geometry=[]); G["mulch"] = a
     G["lots"] = parcels()[["lu", "geometry"]].drop_duplicates(subset="geometry")
 
 
@@ -38,6 +41,7 @@ def regions(b):
     """Material -> polygon for one tile, highest priority first."""
     big = b.buffer(3); P = {k: pick(v, big) for k, v in G["plan"].items()}; o = pick(G["osm"], big)
     road = U(pick(G["roads"], big).geometry.tolist()).intersection(big)
+    floor = G["cut"].floor.intersection(big); road = polys(road.difference(floor)) if not floor.is_empty and not road.is_empty else road      # the railway cut goes under the street
     swk_all = [g for g in P["Sidewalk"].geometry if g.geom_type in ("Polygon", "MultiPolygon")]
     inv = pick(G["swk"], big); brick_zone = U([g.buffer(.3) for g, m in zip(inv.geometry, inv.material) if m and "BR" in str(m).upper()])
     for g, t in zip(o.geometry, o.tags):                    # paved in brick according to OpenStreetMap
@@ -51,12 +55,14 @@ def regions(b):
     rubber = osm_area(o, is_("leisure", "playground"), b); woods = osm_area(o, lambda t: t.get("natural") == "wood" or t.get("landuse") == "forest", b)
     paths = U([g.buffer(float(str(t.get("width", "2.4")).split()[0]) / 2 if str(t.get("width", "2.4")).split()[0].replace(".", "").isdigit() else 1.2) for g, t in zip(o.geometry, o.tags)
                if t.get("highway") in ("footway", "path", "cycleway", "pedestrian", "steps") and t.get("footway") not in ("sidewalk", "crossing") and g.geom_type == "LineString"])
+    # The Arboretum's own mulch paths, in its own position. Widths are estimated: 1.6 m, or 1.2 m for the smallest class.
+    m = pick(G["mulch"], big); mulch = U([g.buffer(.6 if c == "Tertiary" else .8) for g, c in zip(m.geometry, m.ClassificationName)]); paths = polys(paths.difference(U([g.buffer(3) for g in m.geometry]))) if len(m) and not paths.is_empty else paths
     bld = U([g.buffer(-.25) for g in pick(G["bld"], big).geometry])
     # Granite curb stone along every road edge except where a driveway meets the street.
     curb = road.buffer(.16, join_style=2).difference(road).difference(drive.buffer(.02)).difference(park)
     hard = pick(G["lots"], big); hard = U([g for g, l in zip(hard.geometry, hard.lu) if str(l)[:2] in ("C", "RC", "CC", "CP", "CL", "I")])
-    layers = [("water", water), ("road", road), ("granite", curb), ("drive", drive), ("parking", park), ("brick", swk.intersection(brick_zone)), ("concrete", swk),
-              ("court", court), ("path", paths.difference(swk)), ("rubber", rubber), ("field", field), ("woods", woods), ("yard", hard)]
+    layers = [("ballast", floor), ("water", water), ("road", road), ("granite", curb), ("drive", drive), ("parking", park), ("brick", swk.intersection(brick_zone)), ("concrete", swk),
+              ("court", court), ("path", paths.difference(swk)), ("rubber", U([rubber, mulch])), ("field", field), ("woods", woods), ("yard", hard)]
     left = b.difference(bld); out = {}
     for k, g in layers:
         g = g.intersection(left)
@@ -90,9 +96,12 @@ def build(ij):
     if not G: load()
     i, j = ij; x0, y0 = i * 250, j * 250; b = box(x0, y0, x0 + 250, y0 + 250); dem = G["dem"]
     reg, road, drive, o, P = regions(b); edge = road.boundary; shapely.prepare(edge)
+    cut = G["cut"]; walled = cut.floor.intersects(b.buffer(5)); decks = [d for d in cut.decks if d["poly"].intersects(b)]
     ramps = pick(G["ramps"], b.buffer(4)).geometry; ramp = unary_union([r.buffer(1.1) for r in ramps]) if len(ramps) else Polygon()
     def lift(v, k):
         z = dem(v[:, 0], v[:, 1])
+        if walled: z = cut.inside(v[:, 0], v[:, 1], z) if k == "ballast" else cut.outside(v[:, 0], v[:, 1], z)
+        if k == "ballast": return z
         if k == "road": return z + DOWN
         if k == "water": return np.full(len(v), np.nan)
         d = shapely.distance(shapely.points(v), edge); h = np.full(len(v), UP)
@@ -103,10 +112,12 @@ def build(ij):
     pos, mat, idx, n = [], [], [], 0; angs, dist = [], []; line = shapely.line_merge(edge) if not edge.is_empty else LineString()
     if line.geom_type == 'MultiLineString': line = LineString() if line.is_empty else line
     fine = dict(granite=5, road=5, concrete=5, brick=5, drive=5, parking=5)
-    for k, g in reg.items():
+    def span(d, v): s = np.clip(((v - d["a"]) @ d["u"] - d["s"][0]) / (d["s"][1] - d["s"][0]), 0, 1); return d["z"][0] + (d["z"][1] - d["z"][0]) * s
+    top = [(k, polys(g.intersection(b)), d) for d in decks for k, g in (("road", d["road"]), ("concrete", polys(d["poly"].difference(d["road"]))))]      # bridges: a flat run from bank to bank
+    for k, g, d in [(k, g, None) for k, g in reg.items()] + [q for q in top if not q[1].is_empty]:
         v, t = drape(g, fine.get(k, 5), x0, y0)
         if not len(v): continue
-        z = lift(v, k)
+        z = lift(v, k) if d is None else span(d, v) + (DOWN if k == "road" else UP)
         if k == "water": z = np.full(len(v), np.nanmin(dem(v[:, 0], v[:, 1])))
         # Paving follows the nearest curb: its direction per triangle, and the distance to it for wear and dirt.
         cell = np.floor(v[t].mean(1) / 5).astype(int); _, inv = np.unique(cell, axis=0, return_inverse=True); inv = inv.ravel(); e, f = v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]; w = np.abs(e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]) + 1e-9
@@ -120,7 +131,7 @@ def build(ij):
     cv, ci, m = [], [], 0; off = drive.buffer(.05); e = edge.intersection(b)
     for L in getattr(e, "geoms", [e]):
         if L.geom_type != "LineString" or L.length < .1: continue
-        q = np.asarray(L.segmentize(2.5).coords)[:, :2]; ok = ~shapely.contains(off, shapely.points((q[1:] + q[:-1]) / 2))
+        q = np.asarray(L.segmentize(2.5).coords)[:, :2]; mp = shapely.points((q[1:] + q[:-1]) / 2); ok = ~shapely.contains(off, mp) & (shapely.distance(cut.floor, mp) > .3)
         zr, zu = lift(q, "road"), lift(q, "concrete")
         for a in np.nonzero(ok)[0]:
             p, r = q[a], q[a + 1]
@@ -149,6 +160,7 @@ def build(ij):
     p = np.concatenate(pos); base = float(np.floor(p[:, 2].min() - 4))
     q = lambda a: np.c_[np.clip((a[:, 0] - x0) * 256, 0, 65535), np.clip((a[:, 1] - y0) * 256, 0, 65535), np.clip((a[:, 2] - base) * 256, 0, 65535)].round().astype("<u2")
     e1 = 1.0; nx = (dem(p[:, 0] - e1, p[:, 1]) - dem(p[:, 0] + e1, p[:, 1])) / 2; ny = (dem(p[:, 0], p[:, 1] - e1) - dem(p[:, 0], p[:, 1] + e1)) / 2
+    if walled: f = 1 - cut.near(p[:, 0], p[:, 1], 3.6)[0]; nx, ny = nx * f, ny * f      # level ground at the head and foot of a wall
     # How green the ground is, from the infrared band, averaged over about 2 m.
     I = G["img"]; c = ((p[:, 0] - im.X0) / .5).astype(int).clip(2, I.shape[2] - 3); r = ((p[:, 1] - im.Y0) / .5).astype(int).clip(2, I.shape[1] - 3)
     red = nir = 0
@@ -159,7 +171,9 @@ def build(ij):
     if cv: arrays |= dict(curb=q(np.array(cv)), curbIdx=np.array(ci).astype("<u4"))
     if pv: arrays |= dict(paint=q(np.concatenate(pv)), paintCol=np.concatenate(pc), paintIdx=np.concatenate(pi).astype("<u4"))
     # A 2 m height grid for walking and placing things.
-    gx, gy = np.meshgrid(x0 + np.arange(126) * 2, y0 + np.arange(126) * 2); arrays["dem"] = np.clip((dem(gx, gy) - base) * 256, 0, 65535).round().astype("<u2").ravel()
+    gx, gy = np.meshgrid(x0 + np.arange(126) * 2, y0 + np.arange(126) * 2); gz = dem(gx, gy)
+    for d in decks: k = shapely.contains_xy(d["poly"], gx, gy); gz[k] = span(d, np.c_[gx[k], gy[k]])
+    arrays["dem"] = np.clip((gz - base) * 256, 0, 65535).round().astype("<u2").ravel()
     s = write(OUT / f"g_{i}_{j}.bin", arrays, dict(x0=x0, y0=y0, base=base, area={k: round(g.area) for k, g in reg.items()}))
     return i, j, len(p), sum(len(t) for t in idx), s
 

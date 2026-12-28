@@ -20,10 +20,12 @@
 - **Terrain:** the few test points that miss the 0.5 m limit are on banks or retaining walls where the ground changes by about 2 m or more within 4 m. The 1 m terrain model cannot follow those. The limit was not changed.
 - **The roof overlap check is not independent.** The roofs were built inside the same City footprints they are compared with, so a result near 100% only shows that nothing was lost on the way. The roof height check and the lidar ground check do use separate measurements.
 - **The station and bus stop check is not independent either.** Both sides come from the MBTA schedule file, so it only shows that nothing moved. A comparison with OpenStreetMap is listed beside it as a second opinion.
-- **Gaps, chimneys and trim** are tested on every building by `tools/solid.mjs`. On the block, the first version had 674 gaps, 382 badly seated chimneys and 38 loose pieces of trim, all corrected. Over the whole area the test then found 67 more buildings with a gap, most of them under 0.1 m². These were closed by drawing the surface from both sides, which hides the gap but does not correct the shape under it. The test itself was tried on 25 buildings broken on purpose and caught 24 of them.
-- **Beyond the map box** the world is simplified: buildings are plain blocks, trees are a texture, and most buildings outside Boston are missing because no height source was found for them.
-- **Mission Church, the boathouse and other landmarks** are still built by the general rules. The church towers have flat tops because their spires are not modelled yet.
-- **The Orange Line corridor** has its walls and bridges but no tracks yet.
+- **Gaps, chimneys and trim** are tested on every building by `tools/solid.mjs`. The phase 4 report said 67 buildings had their gaps hidden instead of corrected. A fresh count with nothing hidden found 71. In phase 5, 36 of them were properly corrected, including every landmark and everything on Centre Street, South Street, Hyde Square and Brigham Circle. The other 35 are ordinary houses elsewhere. They are still drawn from both sides, which hides the gap without correcting the shape under it, and all 35 are listed below. The test itself was tried on 25 buildings broken on purpose and caught 24 of them.
+- **Beyond the map box** the world is simplified: buildings are plain blocks and trees are a texture. The Brookline side of Jamaica Pond and the Riverway has 5,144 plain buildings from MassGIS outlines with heights from the 2021 lidar, marked as lower detail. Other towns outside Boston are still mostly empty, because no height source was found for them.
+- **Landmarks** are modelled from openly licensed photographs and the lidar survey. Sides that no photograph shows are estimated.
+- **Garden and retaining walls:** 7,240 were rebuilt to follow the ground. 1,936 have a height read from the lidar. The rest stand half a metre above the higher side, which is an estimate.
+- **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs. Two spots are not right: the tunnel mouth north of Green Street sits slightly over the Orange Line tracks, and the outermost track at the Forest Hills platforms dips under its gravel.
+- **Two Arboretum close-ups are over budget at High:** the rhododendrons and Hemlock Hill, at about 18.6 ms against a budget of 16.7 ms.
 
 ## Speed over the whole area
 
@@ -31,25 +33,25 @@ Milliseconds a frame while walking, at 1440×900. The budget is 16.7 ms (60 fram
 
 | View | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
 |---|---:|---:|---:|---:|---:|
-| High above Forest Hills, looking north | 9.7 | 6.8 | 4.8 | 16 | 11 |
-| Jamaica Pond at dusk | 6.1 | 4.1 | 2.8 | 9 | 6 |
-| Monument Square | 11.6 | 7.7 | 5.2 | 18 | 12 |
-| Street of three deckers, Mission Hill | 14.2 | 9.8 | 6.5 | 23 | 15 |
-| Mission Church | 13.3 | 9.5 | 5.4 | 22 | 12 |
-| Downtown from the top of Mission Hill | 11.3 | 7.4 | 4.7 | 17 | 11 |
-| Hyde Square in October | 12.8 | 8.5 | 5.1 | 20 | 12 |
-| Above Forest Hills | 11.2 | 7.1 | 5.2 | 16 | 12 |
-| Orange Line corridor | 14.7 | 9.3 | 5.5 | 21 | 13 |
-| Arboretum in October | 25.8 | 12.6 | 6.8 | 29 | 16 |
-| Centre Street, rainy night | 9.7 | 7 | 4.1 | 16 | 9 |
-| Monument Square, snow | 12 | 8.2 | 4.7 | 19 | 11 |
-| Garden under large trees (block view) | 15.4 | 9.8 | 5.9 | 23 | 14 |
-| Above Centre Street (block view) | 14 | 9.5 | 5.8 | 22 | 13 |
+| High above Forest Hills, looking north | 7.9 | 6.7 | 5.4 | 15 | 12 |
+| Jamaica Pond at dusk | 8.5 | 8.1 | 6.9 | 19 | 16 |
+| Monument Square | 8.3 | 7.1 | 5.4 | 16 | 12 |
+| Street of three deckers, Mission Hill | 10.9 | 9.4 | 6.6 | 22 | 15 |
+| Mission Church | 10.7 | 8.9 | 5.4 | 20 | 12 |
+| Downtown from the top of Mission Hill | 9.1 | 7.2 | 4.9 | 17 | 11 |
+| Hyde Square in October | 10.2 | 8.3 | 5.2 | 19 | 12 |
+| Above Forest Hills | 9.6 | 7.1 | 5.5 | 16 | 13 |
+| Orange Line corridor | 9.9 | 8.1 | 5.2 | 19 | 12 |
+| Arboretum in October | 15.3 | 11.7 | 6.9 | 27 | 16 |
+| Centre Street, rainy night | 8.5 | 7.2 | 5 | 17 | 12 |
+| Monument Square, snow | 9.6 | 7.9 | 5 | 18 | 12 |
+| Garden under large trees (block view) | 10.3 | 8.6 | 5.2 | 20 | 12 |
+| Above Centre Street (block view) | 12.9 | 10.8 | 6.4 | 25 | 15 |
 
-**The first three columns were measured on an Apple M5, on battery. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis the target of 60 frames a second on an M1 at Medium is met in only 4 of the 12 fixed views, and all 12 meet it at Low. No phone has been tested either.
+**The first three columns were measured on an Apple M5, on mains power, at the end of phase 5. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 5 of the 12 fixed views are within budget on an M1 at Medium, and 12 of 12 at Low. That is why an M1 starts at Low. No phone has been tested either.
 
-- On the M5, every view is within budget at Medium and Low. At High, only the Arboretum in October is over.
-- The page chooses its own level from the frames that reach the screen. On this M5 it settles on High. When it was made to draw about 7 times as many pixels, to stand in for a slower machine, it went to Low and held 55 to 60 frames a second.
+- On the M5, every view in the table is within budget at all three levels. The Arboretum in October took 25.8 ms at High in phase 4.
+- The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on a level that ran smoothly in the test.
 - **Movement:** walking and flying across 168 tile changes at Medium took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
 
 ## First visit
@@ -58,7 +60,7 @@ Measured with an empty cache through a server limited to the stated speed, backg
 
 | Connection | First view | Street around you in full detail | Whole map |
 |---|---|---|---|
-| 50 Mbit/s | 0.8 s, 3.7 MB | 2.8 s, 12.2 MB | 5.3 s, 26.4 MB |
-| 10 Mbit/s | 3.1 s, 3.6 MB | 10.6 s, 12.7 MB | 21.8 s, 26.4 MB |
+| 50 Mbit/s | 0.9 s, 3.8 MB | 3.0 s, 12.3 MB | 5.7 s, 28.1 MB |
+| 10 Mbit/s (phase 4) | 3.1 s, 3.6 MB | 10.6 s, 12.7 MB | 21.8 s, 26.4 MB |
 
-The budget is a first view within 3 s and under 15 MB. The built site is 125 MB, and its largest file is under 1.3 MB.
+The budget is a first view within 3 s and under 15 MB. The built site is 132 MB, and its largest file is under 1.3 MB.

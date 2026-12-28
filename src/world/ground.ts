@@ -37,6 +37,8 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
  c*=.82+.3*big+.12*mid;c=mix(c,vec3(.215,.20,.175)*(.8+.3*mid),jj*.85);sAlb=mix(vec3(.265,.125,.09)*(.85+.3*big),c,fadeTo(.16,p));sRough=.84;float ff=fadeTo(.1,p);sN=normalize(sN+vec3((r-.5)*.10*ff,0.,(h21(i+9.)-.5)*.10*ff));
 }else if(m==5){sAlb=mix(vec3(.30,.27,.23),vec3(.42,.385,.33),vn(p*22.)*.6+big*.4);sRough=.95;
 }else if(m==8){sAlb=mix(vec3(.19,.105,.065),vec3(.27,.16,.10),vn(p*16.))*(.8+.4*big);sRough=.97;
+}else if(m==16){ // the floor of the railway cut: ballast, grey-brown, with weeds along the edges
+ float f=fadeTo(.09,p);vec3 st=mix(vec3(.12,.105,.092),vec3(.27,.245,.215),mix(.5,vn(p*15.)*.55+vn(p*37.)*.45,f))*(.78+.36*big);st=mix(st,vec3(.20,.185,.155),smoothstep(.45,.75,mid)*.4);float wd=smoothstep(.60,.80,vn(p*.55+3.)*.6+vn(p*2.7)*.4);sAlb=mix(st,mix(vec3(.17,.14,.075),vec3(.085,.115,.028),uGrass)*(.7+.6*vn(p*21.)),wd*.7);sRough=.96;if(f>.01)sN=normalize(sN+vec3((vn(p*33.)-.5)*.8*f,0.,(vn(p*33.+9.)-.5)*.8*f));
 }else if(m==10){sAlb=vec3(.02,.035,.04);sRough=.06;
 }else{
  // Lawn, field, planted yard or leaf litter. The infrared photograph says how green each spot is. It was taken in early spring, when resting lawns read low but bare paving reads close to zero, so the dividing line is low.

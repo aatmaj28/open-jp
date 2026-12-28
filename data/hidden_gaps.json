@@ -1,0 +1,212 @@
+[
+ {
+  "id": 23103,
+  "addr": "1-3 Achorn Cir",
+  "area": 0.02,
+  "tile": "-2,-4"
+ },
+ {
+  "id": 20884,
+  "addr": "3 Wenham St",
+  "area": 0.01,
+  "tile": "-2,-9"
+ },
+ {
+  "id": 16948,
+  "addr": "49 Aldworth St",
+  "area": 0.04,
+  "tile": "-3,-2"
+ },
+ {
+  "id": 32779,
+  "addr": null,
+  "area": 0.22,
+  "tile": "-3,9"
+ },
+ {
+  "id": 32857,
+  "addr": null,
+  "area": 0.17,
+  "tile": "-3,9"
+ },
+ {
+  "id": 15543,
+  "addr": "4014 Washington St",
+  "area": 0.13,
+  "tile": "-4,-11"
+ },
+ {
+  "id": 16977,
+  "addr": "61 Arborway",
+  "area": 0.47,
+  "tile": "-4,-2"
+ },
+ {
+  "id": 31721,
+  "addr": null,
+  "area": 0.6,
+  "tile": "-4,4"
+ },
+ {
+  "id": 15191,
+  "addr": "24 Primrose St",
+  "area": 0.03,
+  "tile": "-6,-11"
+ },
+ {
+  "id": 17039,
+  "addr": "321 Pond St",
+  "area": 0.02,
+  "tile": "-6,-2"
+ },
+ {
+  "id": 31057,
+  "addr": "43 Allandale St",
+  "area": 0.04,
+  "tile": "-6,-6"
+ },
+ {
+  "id": 31512,
+  "addr": null,
+  "area": 0.08,
+  "tile": "-7,9"
+ },
+ {
+  "id": 24874,
+  "addr": "455 Forest Hills St",
+  "area": 1.77,
+  "tile": "0,-7"
+ },
+ {
+  "id": 6355,
+  "addr": "4 Belmore Ter",
+  "area": 0.05,
+  "tile": "0,1"
+ },
+ {
+  "id": 33106,
+  "addr": "111 Francis St",
+  "area": 0.06,
+  "tile": "0,10"
+ },
+ {
+  "id": 7618,
+  "addr": "33 Bynner St",
+  "area": 0.01,
+  "tile": "0,3"
+ },
+ {
+  "id": 5452,
+  "addr": "71R Spring Park Ave",
+  "area": 0.07,
+  "tile": "1,0"
+ },
+ {
+  "id": 6509,
+  "addr": "68 Paul Gore St",
+  "area": 0.01,
+  "tile": "1,2"
+ },
+ {
+  "id": 7052,
+  "addr": "30 Sheridan St",
+  "area": 0.86,
+  "tile": "1,2"
+ },
+ {
+  "id": 7672,
+  "addr": "88 Day St",
+  "area": 0.09,
+  "tile": "1,3"
+ },
+ {
+  "id": 7850,
+  "addr": "17 Edge Hill St",
+  "area": 0.01,
+  "tile": "1,4"
+ },
+ {
+  "id": 30483,
+  "addr": "91-109 Parker Hill Ave",
+  "area": 0.01,
+  "tile": "1,6"
+ },
+ {
+  "id": 23684,
+  "addr": "8 Greenley Pl",
+  "area": 0.05,
+  "tile": "2,-2"
+ },
+ {
+  "id": 4600,
+  "addr": "54 Marmion St",
+  "area": 0.45,
+  "tile": "3,-1"
+ },
+ {
+  "id": 8887,
+  "addr": "63 Pontiac St",
+  "area": 0.87,
+  "tile": "3,7"
+ },
+ {
+  "id": 9974,
+  "addr": "3088-3090 Washington St",
+  "area": 0.51,
+  "tile": "4,0"
+ },
+ {
+  "id": 8675,
+  "addr": "785 Parker St",
+  "area": 0.06,
+  "tile": "4,6"
+ },
+ {
+  "id": 8889,
+  "addr": "724 Parker St",
+  "area": 0.04,
+  "tile": "4,7"
+ },
+ {
+  "id": 30775,
+  "addr": "555 Parker St",
+  "area": 0.36,
+  "tile": "5,9"
+ },
+ {
+  "id": 2435,
+  "addr": "454-460 Huntington Ave",
+  "area": 6.78,
+  "tile": "6,10"
+ },
+ {
+  "id": 7860,
+  "addr": "165 Highland St",
+  "area": 0.02,
+  "tile": "6,4"
+ },
+ {
+  "id": 11226,
+  "addr": "88R Lambert Ave",
+  "area": 7.54,
+  "tile": "6,5"
+ },
+ {
+  "id": 4936,
+  "addr": "118 Howland St",
+  "area": 0.01,
+  "tile": "7,-1"
+ },
+ {
+  "id": 10267,
+  "addr": "82 Harold St",
+  "area": 0.01,
+  "tile": "7,1"
+ },
+ {
+  "id": 8242,
+  "addr": "6 Logan St",
+  "area": 0.01,
+  "tile": "7,5"
+ }
+]

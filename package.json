@@ -18,6 +18,8 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "6.0.0",
+    "@fontsource/young-serif": "6.0.1",
     "@types/earcut": "3.0.0",
     "@types/three": "0.188.0",
     "playwright": "1.66.1",

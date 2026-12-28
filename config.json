@@ -7,5 +7,6 @@
  "bbox_wgs84": [-71.133, 42.29, -71.089, 42.3385],
  "tile_m": 250,
  "axes": "x east, y up, z south, metres. x = (E - origin E) * k, z = -(N - origin N) * k",
+ "arboretum": true,
  "hero": { "name": "Monument Square", "centre_wgs84": [-71.1149, 42.3096], "radius_m": 260 }
 }

@@ -76,3 +76,19 @@ export function monument(H: Ground) {
   const m = [x + f2[0] * .3, y + f2[1] * .3]; bar(S, [m[0] + ax[0] * .06, m[1] + ax[1] * .06, Z(0)], [m[0] - f2[0] * .05, m[1] - f2[1] * .05, Z(1.5)], .03, .018, st, M.granite, 7, true); for (const sd of [-1, 1]) { const sh = [x + ax[0] * .24 * sd, y + ax[1] * .24 * sd, Z(1.84)], el = [x + ax[0] * .3 * sd + f2[0] * .1, y + ax[1] * .3 * sd + f2[1] * .1, Z(1.5)]; bar(S, sh, el, .07, .058, st, M.granite, 8); bar(S, el, [m[0] - f2[0] * .04, m[1] - f2[1] * .04, Z(1.46)], .058, .042, st, M.granite, 8, true); }
   return S.done();
 }
+
+/** The Arboretum's main gate on the Arborway. It fills the opening the City's surveyed walls leave (measured ends of the wall). Openly licensed street photographs
+ *  show square stone piers and dark iron gate posts with the leaves standing open; their sizes and the pattern of the bars are estimated. */
+export function arborwayGate(H: Ground) {
+  const S = new Buf(), A: V2 = [-617.4, -836.2], B: V2 = [-629.6, -828.8], L = Math.hypot(B[0] - A[0], B[1] - A[1]), e: V2 = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n: V2 = [-e[1], e[0]], at = (u: number, v = 0): V2 => [A[0] + e[0] * u + n[0] * v, A[1] + e[1] * u + n[1] * v], st: RGB = [126, 121, 113], cap: RGB = [150, 146, 138];
+  const post = (u: number, w: number, h: number) => { const q = at(u), g = H.at(q[0], q[1]); boxAt(S, q[0], q[1], g - .4, g + h, w, w, st, M.ashlar, e); boxAt(S, q[0], q[1], g + h, g + h + .16, w + .14, w + .14, cap, M.granite, e); };
+  post(.1, .95, 1.55); post(L - .1, .95, 1.55);
+  for (const s of [-1, 1]) { const u = L / 2 + s * 3.5, q = at(u), g = H.at(q[0], q[1]);      // an iron post built as an open cage, with a capped top
+    for (const a of [-.26, .26]) for (const b of [-.26, .26]) { const c = at(u + a, b); boxAt(S, c[0], c[1], g - .1, g + 2.3, .07, .07, IRON, M.dark, e); } for (const z of [.12, .95, 2.22]) boxAt(S, q[0], q[1], g + z, g + z + .09, .62, .62, IRON, M.dark, e); boxAt(S, q[0], q[1], g + 2.31, g + 2.42, .74, .74, IRON, M.dark, e); lathe(S, q[0], q[1], [[.16, g + 2.42], [.1, g + 2.56], [.15, g + 2.7], [0, g + 2.86]], IRON, M.dark, 8);
+    for (let k = -1; k <= 1; k++) for (const f of [-1, 1]) { const c = at(u + k * .13, f * .26), d = at(u + f * .26, k * .13); for (const r of [c, d]) boxAt(S, r[0], r[1], g + .2, g + 2.22, .018, .018, IRON, M.dark, e); }
+    // The leaf stands open, back along the drive.
+    const N = 24, W = 3.1, p0 = at(u - s * .3, .3), z0 = H.at(p0[0], p0[1]), P = (t: number): V2 => at(u - s * .3 + s * .35 * t, .3 + W * t), top = (t: number) => 1.55 + .42 * Math.sin(Math.PI * .5 * (1 - t)); for (let i = 0; i <= N; i++) { const t = i / N, c = P(t); boxAt(S, c[0], c[1], z0 + .12, z0 + top(t), i % N ? .02 : .05, i % N ? .02 : .05, IRON, M.dark, e); if (i < N) { const d = P((i + 1) / N); bar(S, [...c, z0 + top(t) - .06], [...d, z0 + top((i + 1) / N) - .06], .02, .02, IRON, M.dark, 4); } } for (const z of [.18, .8]) bar(S, [...P(0), z0 + z], [...P(1), z0 + z], .022, .022, IRON, M.dark, 4);
+    // A low iron fence closes the space for walkers down to a gap beside the stone pier.
+    for (let i = 1; i < 9; i++) { const c = at(u + s * (.4 + i * .14)); const gz = H.at(c[0], c[1]); boxAt(S, c[0], c[1], gz + .05, gz + 1.35, .018, .018, IRON, M.dark, e); } }
+  return S.done();
+}

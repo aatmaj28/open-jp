@@ -12,62 +12,114 @@
  "arboretum_boundary": {
   "file": "data/raw/arboretum/boundary.json",
   "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/5",
-  "licence": "Copyright Harvard. Permission needed before public launch",
-  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
   "downloaded": "2026-12-27",
   "rows": 7,
   "bytes": 630,
-  "sha256": "0b97c97e6bab9de96d2263a7599d3ede46343556317da02d29edca75e92c6eef"
+  "sha256": "0b97c97e6bab9de96d2263a7599d3ede46343556317da02d29edca75e92c6eef",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
  },
  "arboretum_hydrology": {
   "file": "data/raw/arboretum/hydrology.json",
   "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/33",
-  "licence": "Copyright Harvard. Permission needed before public launch",
-  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
   "downloaded": "2026-12-27",
   "rows": 11,
   "bytes": 142039,
-  "sha256": "212ecb3a601c28e4fa9d6acb397feef75c61053bfa69a1ccb54bd510ee883856"
+  "sha256": "212ecb3a601c28e4fa9d6acb397feef75c61053bfa69a1ccb54bd510ee883856",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
  },
  "arboretum_paths": {
   "file": "data/raw/arboretum/paths.json",
   "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/32",
-  "licence": "Copyright Harvard. Permission needed before public launch",
-  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
   "downloaded": "2026-12-27",
   "rows": 46,
   "bytes": 67674,
-  "sha256": "4b7b2509456a3c50b8d8d4d5579672e25f3880110440ad0ad395fe5a97ac3580"
+  "sha256": "4b7b2509456a3c50b8d8d4d5579672e25f3880110440ad0ad395fe5a97ac3580",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
  },
  "arboretum_plants": {
   "file": "data/raw/arboretum/plants.json",
   "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/26",
-  "licence": "Copyright Harvard. Permission needed before public launch",
-  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
   "downloaded": "2026-12-27",
   "rows": 16402,
   "bytes": 9963633,
-  "sha256": "036ad23f9ae22ab32cdf0a5c86461a8426e547c50cc05b2fa3c1f2b85f46f295"
+  "sha256": "036ad23f9ae22ab32cdf0a5c86461a8426e547c50cc05b2fa3c1f2b85f46f295",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
+ },
+ "arboretum_property": {
+  "file": "data/raw/arboretum/property.json",
+  "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/1",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
+  "downloaded": "2026-12-27",
+  "rows": 5,
+  "bytes": 65058,
+  "sha256": "762c58dc56fc2801a906ab00f6868bc685dcfe78422f53b861350abd0edaa125",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
  },
  "arboretum_roads": {
   "file": "data/raw/arboretum/roads.json",
   "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/31",
-  "licence": "Copyright Harvard. Permission needed before public launch",
-  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
   "downloaded": "2026-12-27",
   "rows": 77,
   "bytes": 41495,
-  "sha256": "b39df9db9252a2df64b55f417e38da2940f76f63052d191e1d7185980d239749"
+  "sha256": "b39df9db9252a2df64b55f417e38da2940f76f63052d191e1d7185980d239749",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
  },
  "arboretum_structures": {
   "file": "data/raw/arboretum/structures.json",
   "url": "https://gis.arboretum.harvard.edu/arcgis/rest/services/Maps/Explorer/MapServer/30",
-  "licence": "Copyright Harvard. Permission needed before public launch",
-  "credit": "\u00a9 President and Fellows of Harvard College, Arnold Arboretum",
+  "licence": "Copyright Harvard. Written permission granted for the public site with full credit (recorded 2026-12-27)",
+  "credit": "Arnold Arboretum of Harvard University",
   "downloaded": "2026-12-27",
   "rows": 22,
   "bytes": 5048,
-  "sha256": "e69bb8425756da8832abee66687dd091839b0a63f326c1884a938c4f681a4144"
+  "sha256": "e69bb8425756da8832abee66687dd091839b0a63f326c1884a938c4f681a4144",
+  "permission": {
+   "status": "granted in writing",
+   "condition": "full credit",
+   "recorded": "2026-12-27",
+   "link": "https://arboretum.harvard.edu"
+  }
  },
  "assessment": {
   "file": "data/raw/city/assessment_fy26_public.csv",
@@ -99,6 +151,28 @@
   "rows": 600,
   "bytes": 197244,
   "sha256": "b1da4ab80e03f3a61dc554aecc0556cd191377ed86892a363833cd552914e9a6"
+ },
+ "brookline_buildings": {
+  "file": "data/raw/outside/brookline_structures.json",
+  "url": "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
+  "licence": "MassGIS open data",
+  "credit": "MassGIS",
+  "downloaded": "2026-12-27",
+  "rows": 7169,
+  "bytes": 5092854,
+  "sha256": "e5fdfb83f44eeefed9febe9dadf869133a0735fc0f8106aad1da1b7a3698a967",
+  "note": "Roof outlines in Brookline, west and north of the map box"
+ },
+ "brookline_lidar": {
+  "file": "data/raw/outside/brookline_lidar.npy",
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/",
+  "licence": "Public domain (USGS)",
+  "credit": "USGS 3DEP",
+  "downloaded": "2026-12-27",
+  "rows": 8901554,
+  "bytes": 142424992,
+  "sha256": "c49d1ac8542d1d74de5d5e7519e5c7f6debb4d5d8ab6213e61ff5a89a646df33",
+  "note": "2021 point cloud, ground and building points for the Brookline strip"
  },
  "cad_driveways": {
   "file": "data/raw/city/cad_driveways.json",
@@ -724,7 +798,7 @@
   "file": "data/raw/osm/osm.json",
   "url": "https://overpass-api.de/api/interpreter",
   "licence": "ODbL 1.0",
-  "credit": "\u00a9 OpenStreetMap contributors",
+  "credit": "© OpenStreetMap contributors",
   "downloaded": "2026-12-27",
   "rows": 32403,
   "bytes": 24189983,
@@ -744,7 +818,7 @@
   "file": "data/raw/outside/osm_heights.json",
   "url": "https://overpass-api.de/api/interpreter",
   "licence": "ODbL 1.0",
-  "credit": "\u00a9 OpenStreetMap contributors",
+  "credit": "© OpenStreetMap contributors",
   "downloaded": "2026-12-27",
   "rows": 2395,
   "bytes": 2369726,

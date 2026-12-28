@@ -20,14 +20,14 @@
  {
   "check": "Terrain against lidar ground points: whole study area",
   "limit": "under 0.5 m at 200 random points",
-  "result": "197 of 200 under 0.5 m, median 0.02 m, largest 1.09 m",
+  "result": "198 of 200 under 0.5 m, median 0.02 m, largest 1.09 m",
   "ok": false
  },
  {
   "check": "Terrain against lidar ground points: the full-detail tiles, as sent to the browser",
   "limit": "under 0.5 m at 200 random points",
-  "result": "199 of 200 under 0.5 m, median 0.02 m, largest 0.76 m",
-  "ok": false
+  "result": "200 of 200 under 0.5 m, median 0.02 m, largest 0.31 m",
+  "ok": true
  },
  {
   "check": "Stations and bus stops against their GTFS position",
@@ -50,19 +50,19 @@
  {
   "check": "No gaps in walls or roofs: 24 views around every building, a hole of 0.2 m or more counts",
   "limit": "none",
-  "result": "0 faults in 12,794 buildings",
+  "result": "0 faults in 12,793 buildings",
   "ok": true
  },
  {
   "check": "Every chimney and rooftop unit is bedded in a roof and clears the roof beside it",
   "limit": "none unsupported",
-  "result": "0 faults in 13,284",
+  "result": "0 faults in 13,281",
   "ok": true
  },
  {
   "check": "Every cornice has a wall behind it, and every part touches its building",
   "limit": "none detached",
-  "result": "0 faults in 509,781 places tested",
+  "result": "0 faults in 509,454 places tested",
   "ok": true
  },
  {
@@ -74,13 +74,13 @@
  {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 356 files (125 MB)",
+  "result": "none in 367 files (127 MB)",
   "ok": true
  },
  {
   "check": "Trees drawn in the browser against trees in the area's data",
   "limit": "equal",
-  "result": "97,007 of 97,007, of which 74,933 found by lidar and 434 from OpenStreetMap",
+  "result": "93,072 of 93,072, of which 70,998 found by lidar and 434 from OpenStreetMap",
   "ok": true
  },
  {
@@ -92,19 +92,19 @@
  {
   "check": "No building floats: lowest wall edge against the ground beside it",
   "limit": "at most 0.5 m above ground",
-  "result": "0 of 12794 buildings float, highest gap 0.44 m (below zero means set into the ground)",
+  "result": "0 of 12793 buildings float, highest gap 0.44 m (below zero means set into the ground)",
   "ok": true
  },
  {
   "check": "No building sinks: stated ground level against the ground around it",
   "limit": "within 0.5 m",
-  "result": "0 of 12794 buildings are off, largest 0.41 m",
+  "result": "0 of 12793 buildings are off, largest 0.41 m",
   "ok": true
  },
  {
   "check": "Every wall stands on its own building",
   "limit": "none more than 0.4 m outside",
-  "result": "0 of 383,005 walls outside",
+  "result": "0 of 383,001 walls outside",
   "ok": true
  }
 ]
