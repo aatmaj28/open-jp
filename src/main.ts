@@ -49,6 +49,13 @@ function stand() {
   const dy = (hold === null ? Math.max(low, cam.position.y) : low - 1.2 + hold) - cam.position.y; cam.position.y += dy; ctl.target.y += dy;
 }
 
+/** On a phone an open card covers the lower half of the screen, so the picture moves up and what the visitor looks at stays in sight. */
+let lift = 0;
+function clear() {
+  const c = innerWidth <= 560 ? document.getElementById('card') : null, want = c && c.offsetHeight && !c.hidden ? Math.min(c.offsetHeight, innerHeight * .6) / 2 - 22 : 0; if (Math.abs(want - lift) < .5 && lift === want) return;
+  lift = Math.abs(want - lift) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches ? want : lift + (want - lift) * .16; if (lift) cam.setViewOffset(innerWidth, innerHeight, 0, lift, innerWidth, innerHeight); else cam.clearViewOffset();
+}
+
 /** Quality levels. scale: most pixels drawn per screen point. samples: edge smoothing. sm: close shadow map. lod: how far detailed trees reach. full: how far full tiles reach, in metres. */
 const LEVELS = { low: { mirror: .35, taps: 1, scale: .8, samples: 2, sm: 1536, lod: .45, full: 210, wide: 2048, ao: [2, 0, 0], blades: false }, medium: { mirror: .5, taps: 1, scale: 1, samples: 2, sm: 2048, lod: .7, full: 290, wide: 4096, ao: [2, 3, 3], blades: true }, high: { mirror: .5, taps: 4, scale: 1.75, samples: 4, sm: 3072, lod: .85, full: 350, wide: 4096, ao: [2, 3, 4], blades: true } } as const;
 type Level = keyof typeof LEVELS; const best = guess(q.get('chip') ?? chip(r.getContext() as WebGL2RenderingContext), matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900);
@@ -86,4 +93,4 @@ async function settle() { await rest; for (let i = 0; i < 4000; i++) { frame(0);
 app = face ? new App({ fall, sky: setSky, cam, ctl, canvas, r, post, scene, H, trees, far, stream, base, arboretum: !!(far.area as any).arboretum, level: () => level, view, paint }, when) : null; if (app) { app.layer.vehicles.near = reach; document.body.classList.add('ui'); if (q.has('live')) { app.setLive(true); if (q.get('live') === 'open') app.cards.panel(); } }
 const jp: any = { app, mirror, stars, fall, setSky, paint, get weather() { return weather; },  rails, quality, sun, view, setTime, trees, grass, cam, r, scene, post, H, U, frame, far, stream, settle, marks, THREE, get level() { return level; }, ready: true }; Object.assign(window, { jp });
 if (still) { await settle(); view(...V); await settle(); jp.done = true; }
-else { const pace = new Pace({ get: () => level, set: quality, shrink: k => { shrink = k; resize(); }, least: () => Math.min(1, 1 / Math.min(devicePixelRatio, LEVELS.high.scale)), ready: () => !!marks.all && stream.settled }, q.has('q'), best.top); jp.pace = pace; if (app) app.pace = pace; r.setAnimationLoop(t => { if (app?.tick(t)) hold = null; else { ctl.update(); if (!app?.layer.mode) stand(); } pace.begin(t); frame(t); }); }
+else { const pace = new Pace({ get: () => level, set: quality, shrink: k => { shrink = k; resize(); }, least: () => Math.min(1, 1 / Math.min(devicePixelRatio, LEVELS.high.scale)), ready: () => !!marks.all && stream.settled }, q.has('q'), best.top); jp.pace = pace; if (app) app.pace = pace; r.setAnimationLoop(t => { clear(); if (app?.tick(t)) hold = null; else { ctl.update(); if (!app?.layer.mode) stand(); } pace.begin(t); frame(t); }); }
