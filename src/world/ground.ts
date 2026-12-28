@@ -10,7 +10,7 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
  // Asphalt: aggregate, tyre wear, old patches and tar-sealed cracks.
  float age=m==1?.5:m==6?.62:m==7?.7:.8;vec3 base=mix(vec3(.058,.058,.060),vec3(.128,.125,.120),age*.75+(big-.5)*.5);
  float fa=fadeTo(.02,p);if(fa>.01)base*=mix(1.,.74+.52*(vn(p*95.)*.6+vn(p*210.)*.4),fa);base*=.93+.14*mid;
- if(m==1)sPlow=.30+.62*smoothstep(.5,1.6,dist)*smoothstep(.28,.60,vn(vec2(q.x*.12,q.y*2.6))*.55+vn(p*1.9)*.45);else if(m==6||m==4)sPlow=.45*smoothstep(.45,.7,mid);
+ if(m==1)sPlow=.30+.62*smoothstep(.5,1.6,dist)*smoothstep(.28,.60,vn(vec2(q.x*.12,q.y*2.6))*.55+vn(p*1.9)*.45);else if(m==6||m==4)sPlow=.20*smoothstep(.45,.7,mid);
  float seal=0.;
  if(m==1){float w=smoothstep(.9,2.,dist)*(1.-smoothstep(2.2,3.4,dist));base*=1.+.08*w;base*=mix(.80,1.,smoothstep(.0,.55,dist));base*=.96+.07*vn(vec2(q.x*.05,q.y*1.4));
   // Old trench repairs: a faint change of tone, with an edge that comes and goes.
@@ -35,10 +35,10 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
  // Brick laid across the walk in running bond.
  vec2 b=q/vec2(.205,.102);b.x+=.5*mod(floor(b.y),2.);vec2 i=floor(b);float r=h21(i),jj=max(grid(b.x,.03),grid(b.y,.055));vec3 c=mix(vec3(.235,.088,.060),vec3(.36,.155,.105),r);c=mix(c,vec3(.17,.085,.075),step(.86,h21(i+3.)));
  c*=.82+.3*big+.12*mid;c=mix(c,vec3(.215,.20,.175)*(.8+.3*mid),jj*.85);sAlb=mix(vec3(.265,.125,.09)*(.85+.3*big),c,fadeTo(.16,p));sRough=.84;float ff=fadeTo(.1,p);sN=normalize(sN+vec3((r-.5)*.10*ff,0.,(h21(i+9.)-.5)*.10*ff));
-}else if(m==5){sAlb=mix(vec3(.30,.27,.23),vec3(.42,.385,.33),vn(p*22.)*.6+big*.4);sRough=.95;
-}else if(m==8){sAlb=mix(vec3(.19,.105,.065),vec3(.27,.16,.10),vn(p*16.))*(.8+.4*big);sRough=.97;
+}else if(m==5){sHold=.45;sAlb=mix(vec3(.30,.27,.23),vec3(.42,.385,.33),vn(p*22.)*.6+big*.4);sRough=.95;
+}else if(m==8){sHold=.12;sAlb=mix(vec3(.19,.105,.065),vec3(.27,.16,.10),vn(p*16.))*(.8+.4*big);sRough=.97;
 }else if(m==16){ // the floor of the railway cut: ballast, grey-brown, with weeds along the edges
- float f=fadeTo(.09,p);vec3 st=mix(vec3(.12,.105,.092),vec3(.27,.245,.215),mix(.5,vn(p*15.)*.55+vn(p*37.)*.45,f))*(.78+.36*big);st=mix(st,vec3(.20,.185,.155),smoothstep(.45,.75,mid)*.4);float wd=smoothstep(.60,.80,vn(p*.55+3.)*.6+vn(p*2.7)*.4);sAlb=mix(st,mix(vec3(.17,.14,.075),vec3(.085,.115,.028),uGrass)*(.7+.6*vn(p*21.)),wd*.7);sRough=.96;if(f>.01)sN=normalize(sN+vec3((vn(p*33.)-.5)*.8*f,0.,(vn(p*33.+9.)-.5)*.8*f));
+ sHold=.08; float f=fadeTo(.09,p);vec3 st=mix(vec3(.12,.105,.092),vec3(.27,.245,.215),mix(.5,vn(p*15.)*.55+vn(p*37.)*.45,f))*(.78+.36*big);st=mix(st,vec3(.20,.185,.155),smoothstep(.45,.75,mid)*.4);float wd=smoothstep(.60,.80,vn(p*.55+3.)*.6+vn(p*2.7)*.4);sAlb=mix(st,mix(vec3(.17,.14,.075),vec3(.085,.115,.028),uGrass)*(.7+.6*vn(p*21.)),wd*.7);sRough=.96;if(f>.01)sN=normalize(sN+vec3((vn(p*33.)-.5)*.8*f,0.,(vn(p*33.+9.)-.5)*.8*f));
 }else if(m==10){sAlb=vec3(.02,.035,.04);sRough=.06;
 }else{
  // Lawn, field, planted yard or leaf litter. The infrared photograph says how green each spot is. It was taken in early spring, when resting lawns read low but bare paving reads close to zero, so the dividing line is low.
@@ -46,7 +46,7 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
  vec3 lush=mix(vec3(.056,.098,.016),vec3(.122,.165,.030),clump*.55+big*.45);lush=mix(lush,vec3(.19,.20,.07),smoothstep(.62,.9,vn(p*.45+11.))*.55);vec3 dorm=mix(vec3(.17,.145,.075),vec3(.255,.22,.125),clump*.5+big*.5);dorm=mix(dorm,vec3(.12,.135,.055),smoothstep(.35,.75,mid)*.65);
  vec3 grass=mix(dorm,lush,uGrass);vec3 dirt=mix(vec3(.105,.078,.052),vec3(.17,.132,.092),mid)*(.8+.4*vn(p*24.));vec3 litter=mix(vec3(.135,.088,.045),vec3(.24,.16,.085),vn(p*13.))*(.7+.5*vn(p*41.));
  float k=smoothstep(.13,.27,g);vec3 c=mix(mix(dirt,litter,smoothstep(.4,.7,big)*(1.-.5*uGrass)),grass,m==11?k*.35:k);c*=mix(1.,.62+.76*bl,fb);sAlb=c;sRough=.97;
- float ff=fadeTo(.05,p);if(ff>.01)sN=normalize(sN+vec3((vn(p*46.)-.5)*.75*ff,0.,(vn(p*46.+7.)-.5)*.75*ff));sPorous=.7;
+ float ff=fadeTo(.05,p);if(ff>.01)sN=normalize(sN+vec3((vn(p*46.)-.5)*.75*ff,0.,(vn(p*46.+7.)-.5)*.75*ff));sPorous=.7;sHold=.06;
 }`;
 
 export const groundMat = surface(new THREE.MeshStandardMaterial({ roughness: 0.95 }), {

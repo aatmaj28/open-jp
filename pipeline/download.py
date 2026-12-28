@@ -1,7 +1,7 @@
 """Download every source into data/raw. Cached files are kept; --force fetches again.
 
 usage: python pipeline/download.py [group ...] [--force]
-groups: city, models, ground, terrain, imagery, osm, arboretum, transit, state
+groups: city, models, ground, terrain, imagery, osm, arboretum, transit, sky, state
 Groups are independent, so several can run at the same time. The lidar has its own script, lidar.py.
 """
 import concurrent.futures as cf, csv, io, json, sys, time, zipfile
@@ -262,6 +262,8 @@ GROUPS = {
     lambda: fetch("gtfs", "https://cdn.mbta.com/MBTA_GTFS.zip", "transit/gtfs.zip", "MassDOT Developers License", credit="MBTA"),
     lambda: fetch("bluebikes", "https://gbfs.lyft.com/gbfs/2.3/bos/en/station_information.json", "transit/bluebikes.json",
                   "Bluebikes data licence", credit="Bluebikes", count=lambda p: len(json.loads(p.read_text())["data"]["stations"]))],
+ "sky": lambda: [lambda: fetch("stars", "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz", "stars/bsc5.gz", "Public domain", note="Yale Bright Star Catalogue, 5th revised edition", credit="Hoffleit and Warren, Yale Bright Star Catalogue",
+                             count=lambda p: sum(1 for _ in __import__("gzip").open(p)))],
  "state": lambda: [lambda: arcgis("state_buildings",
     "https://services1.arcgis.com/hGdibHYSPO59RG1h/arcgis/rest/services/Building_Structures/FeatureServer/0",
     "state/structures.json", "MassGIS open data", credit="MassGIS", grid=5)],

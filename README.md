@@ -13,7 +13,8 @@ Jamaica Plain and Mission Hill in Boston as a 3D world in the browser, made from
 - **MassGIS**: building outlines outside Boston, and aerial photographs used only for measuring.
 - **MBTA and MassDOT**: stops, stations, routes and live vehicles.
 - **Bluebikes**: docks and live bike counts.
-- **National Weather Service** and **[Open-Meteo](https://open-meteo.com)**: weather.
+- **[National Weather Service](https://www.weather.gov)** and **[Open-Meteo](https://open-meteo.com)** (CC BY 4.0): weather.
+- **Yale Bright Star Catalogue**: the stars. Planets, sun and moon come from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT).
 
 [DATA_REPORT.md](DATA_REPORT.md) lists every file with its link, date and licence. [DECISIONS.md](DECISIONS.md) says what was estimated and lists every reference photo. No photo is in the site or in this repository.
 
@@ -27,6 +28,18 @@ npm run preview -- --port 5181
 ```
 
 To open it on a phone on the same wifi, build it, then run `npx vite preview --host --port 5181` and open the "Network" address it prints.
+
+## Live trains, buses, bikes and weather
+
+Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather services directly from the visitor's browser. No key and no server are needed.
+
+- It sends one request for all vehicles every 10 seconds and never more than 18 MBTA requests a minute. The MBTA allows 20 without a key.
+- It stops asking when the tab is hidden or another time is chosen.
+- Real vehicles are shown only in live time. Nothing on the road moves otherwise.
+
+**With an MBTA key (optional).** A key must never be in browser code, so it goes in a small proxy, [proxy/worker.js](proxy/worker.js), on a host that runs fetch handlers. Store the key there as the secret `MBTA_API_KEY`, then build with `VITE_MBTA_PROXY=https://your-proxy.example/ npm run build`.
+
+**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds, including a feed that fails, and checks what the page does. `node tools/proxy.mjs` checks that the proxy never gives the key away.
 
 ## The Arboretum layer
 
@@ -45,7 +58,7 @@ The scripts in [pipeline/](pipeline/) run in this order. The first download is a
 
 ```
 download.py  lidar.py  terrain.py  models.py  footprints.py  roofs.py  imagery.py  attributes.py
-rails.py  area.py  groundplan.py  ground.py  trees.py  shells.py all
+rails.py  transit.py  stars.py  area.py  groundplan.py  ground.py  trees.py  shells.py all
 walls.py  walls.py join  props.py all  street.py all
 node tools/solid.mjs --fix
 tiles.py  far.py  node tools/far.mjs  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py

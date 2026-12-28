@@ -1,0 +1,132 @@
+[
+ {
+  "check": "Going live starts all four feeds",
+  "ok": true,
+  "result": "29 vehicles on the map, feeds ok, ok, ok, ok"
+ },
+ {
+  "check": "Vehicles move without jumps",
+  "ok": true,
+  "result": "3002 frames, 7067 m driven in all, largest step beyond 45 m a second: 0.01 m (O-548D5D5F)"
+ },
+ {
+  "check": "Vehicles do not roll backwards",
+  "ok": true,
+  "result": "largest 0.23 m in one frame"
+ },
+ {
+  "check": "Vehicles are drawn where they were reported",
+  "ok": true,
+  "result": "median 23.6 m to the nearest report before or after that moment, 90% within 48.0 m, 266 samples"
+ },
+ {
+  "check": "A vehicle card gives route, destination and next stop",
+  "ok": true,
+  "result": "× / Bus 15 to Fields Corner / Bus number 1818 / FollowSit inside / Next stop / At Ruggles now / On board"
+ },
+ {
+  "check": "Following keeps the vehicle in view",
+  "ok": true,
+  "result": "24 m away"
+ },
+ {
+  "check": "Riding puts the visitor inside the vehicle",
+  "ok": true,
+  "result": "true"
+ },
+ {
+  "check": "Escape gets off",
+  "ok": true,
+  "result": "yes"
+ },
+ {
+  "check": "Riding goes on underground",
+  "ok": true,
+  "result": "train O-548D6184"
+ },
+ {
+  "check": "A station card lists live arrivals in plain words",
+  "ok": true,
+  "result": "Forest Hills: Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan / Show it on the map / now / Orange Line to Oak Grove / Show it on the map"
+ },
+ {
+  "check": "A dock card counts bikes, electric bikes and empty docks",
+  "ok": true,
+  "result": "× / Roxbury Crossing T Stop - Columbus Ave at Tremont St / Bluebikes dock / Bikes / 7 / Electric bikes / 2 / Empty docks"
+ },
+ {
+  "check": "Never more than 20 questions a minute to the MBTA",
+  "ok": true,
+  "result": "most in any minute: 12, also while opening 25 stops in 9 seconds"
+ },
+ {
+  "check": "Vehicles are asked for in one call",
+  "ok": true,
+  "result": "15 calls"
+ },
+ {
+  "check": "A hidden tab asks for nothing, and starts again when shown",
+  "ok": true,
+  "result": "0 questions in 14 s hidden, 4 within 2 s of coming back"
+ },
+ {
+  "check": "Choosing another time hides the real vehicles and stops asking",
+  "ok": true,
+  "result": "0 vehicles, button says \"Go live\""
+ },
+ {
+  "check": "No errors on the page",
+  "ok": true,
+  "result": "none"
+ },
+ {
+  "check": "A position older than 90 seconds is faded and says so",
+  "ok": true,
+  "result": "11 of 29 old, drawn at 42%. \"Its position is old: last heard 8 minutes ago. It is drawn faded where it was then.\""
+ },
+ {
+  "check": "With the MBTA feed down, the page says so and the rest works",
+  "ok": true,
+  "result": "The MBTA feed is not answering. The rest of the map still works."
+ },
+ {
+  "check": "It recovers by itself",
+  "ok": true,
+  "result": "29 on the map. Updated 5 seconds ago."
+ },
+ {
+  "check": "When the feed stops later, it says when it was last heard",
+  "ok": true,
+  "result": "The MBTA feed is not answering. Last heard at 11:35 PM. The rest of the map still works."
+ },
+ {
+  "check": "No errors with a feed down",
+  "ok": true,
+  "result": "none"
+ },
+ {
+  "check": "Rain falls and wets the streets",
+  "ok": true,
+  "result": "11:35 PM in Boston Heavy Rain, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM"
+ },
+ {
+  "check": "Snow falls and lies on the ground",
+  "ok": true,
+  "result": "11:35 PM in Boston Light Snow, 27 °F (-3 °C). Wind 9 mph from the northeast. About 5 in of snow lies on the ground. From Logan Airport, 11:35 PM. Snow depth from the Open-Meteo model"
+ },
+ {
+  "check": "Fog hides distance",
+  "ok": true,
+  "result": "11:35 PM in Boston Fog, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM (extinction 0.0085 a metre)"
+ },
+ {
+  "check": "Open-Meteo answers when the airport does not",
+  "ok": true,
+  "result": "11:35 PM in Boston Cloudy, 34 °F (1 °C). Wind 4 mph from the north. From the Open-Meteo forecast model, 11:30 PM"
+ },
+ {
+  "check": "With no weather source, the page says so",
+  "ok": true,
+  "result": "11:35 PM in Boston No weather source is answering, so the sky is a plain one. Asking again shortly. Trains and buses"
+ }
+]

@@ -16,6 +16,11 @@ for k, vs in group.items():
     if k == "lidar": size = sum(f.stat().st_size for f in (RAW / "lidar").glob("*.bin")) / 1e6
     L.append(f"| {k}{f' ({len(vs)} tiles)' if len(vs) > 1 else ''} | {rows or '':,} | {size:,.1f} MB | {vs[0]['downloaded']} | {vs[0]['licence']} | {vs[0].get('note', '')} |"
              if rows else f"| {k}{f' ({len(vs)} tiles)' if len(vs) > 1 else ''} | | {size:,.1f} MB | {vs[0]['downloaded']} | {vs[0]['licence']} | {vs[0].get('note', '')} |")
+L += ["", "### Read live, never stored", "", "The visitor's browser asks these while the page is live, and stops when the tab is hidden or another time is chosen.", "", "| Feed | Used for | How often | Terms |", "|---|---|---|---|",
+      "| [MBTA V3 API](https://api-v3.mbta.com) | Trains, buses, alerts, arrivals | Vehicles every 10 s in one request, alerts once a minute, arrivals only when a stop or vehicle card is open. At most 18 requests a minute, no key | MassDOT developers licence agreement |",
+      "| [Bluebikes GBFS](https://gbfs.lyft.com/gbfs/2.3/bos/en/gbfs.json) | Bikes and empty docks | Once a minute | Bluebikes data licence agreement |",
+      "| [National Weather Service](https://api.weather.gov), station KBOS | Cloud, rain, snow, fog, wind, temperature | Every 10 minutes | Public domain |",
+      "| [Open-Meteo](https://open-meteo.com) | Snow depth, and all weather when KBOS does not answer | Every 10 minutes | CC BY 4.0 |"]
 notes = ROOT / "data" / "notes.md"
 if notes.exists(): L += ["", notes.read_text().strip()]
 g = ROOT / "data" / "hidden_gaps.json"
@@ -26,6 +31,11 @@ c = ROOT / "data" / "checks.json"
 if c.exists():
     L += ["", "## Accuracy checks", "", "| Check | Limit | Result | Passed |", "|---|---|---|---|"]
     for r in json.loads(c.read_text()): L.append(f"| {r['check']} | {r['limit']} | {r['result']} | { {True: 'yes', False: '**no**', None: 'so far'}[r['ok']] } |")
+v = ROOT / "data" / "live_checks.json"
+if v.exists():
+    R = json.loads(v.read_text()); R = R["checks"] if isinstance(R, dict) else R
+    L += ["", "## Checks of the live layer", "", "Run by `tools/live.mjs` with 12 minutes of real MBTA, Bluebikes and weather answers recorded on the night of December 27, 2026, so the result can be repeated. Rain, snow, fog and failing feeds are made up for the test only.", "", "| Check | Result | Passed |", "|---|---|---|"]
+    for r in R: L.append(f"| {r['check']} | {str(r['result']).replace('|', '/')[:220]} | {'yes' if r['ok'] else '**no**'} |")
 # The same sources in plain words, for the About panel.
 WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets, sidewalks, trees, lamps, poles, hydrants, signals, addresses and property records. The names and postal addresses of owners are left out", "https://data.boston.gov"),
         ("Boston Planning Department", ("model_BOS_D_6", "groundplan_BOS_D_6"), "3D building models and the ground plan", "https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download"),
@@ -34,9 +44,13 @@ WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets, sidew
         ("Arnold Arboretum of Harvard University", ("arboretum_plants",), "Plants, paths and boundary, used with written permission", "https://arboretum.harvard.edu"),
         ("MassGIS", ("state_buildings",), "Building outlines outside Boston, and aerial photographs used only for measuring", "https://www.mass.gov/orgs/massgis-bureau-of-geographic-information"),
         ("MBTA and MassDOT", ("gtfs",), "Stops, stations, routes and live vehicles", "https://www.mbta.com/developers"),
-        ("Bluebikes", ("bluebikes",), "Bike docks and live bike counts", "https://bluebikes.com/system-data")]
+        ("Bluebikes", ("bluebikes",), "Bike docks and live bike counts", "https://bluebikes.com/system-data"),
+        ("Yale Bright Star Catalogue", ("stars",), "Where the stars stand and how bright they are. The moon and planets are worked out with astronomy-engine", "http://tdc-www.harvard.edu/catalogs/bsc5.html")]
+# Read by the visitor's browser while the page is live. Nothing of these is stored in the site.
+LIVE = [("National Weather Service", "Weather now, measured at Logan Airport", "Public domain (US government)", "https://www.weather.gov/documentation/services-web-api"),
+        ("Open-Meteo", "Snow depth, and the weather when the airport does not answer", "CC BY 4.0", "https://open-meteo.com")]
 SHORT = {"arboretum_plants": "Copyright Harvard, shown by permission with full credit"}
-out = [dict(name=n, what=w, licence=SHORT.get(ks[0], m[ks[0]]["licence"]), link=u, date=f"{datetime.date.fromisoformat(m[ks[0]]['downloaded']):%B %-d, %Y}") for n, ks, w, u in WHAT if ks[0] in m and (CFG["arboretum"] or "arboretum" not in ks[0])]
+out = [dict(name=n, what=w, licence=SHORT.get(ks[0], m[ks[0]]["licence"]), link=u, date=f"{datetime.date.fromisoformat(m[ks[0]]['downloaded']):%B %-d, %Y}") for n, ks, w, u in WHAT if ks[0] in m and (CFG["arboretum"] or "arboretum" not in ks[0])] + [dict(name=n, what=w, licence=l, link=u) for n, w, l, u in LIVE]
 (ROOT / "public/data/sources.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 (ROOT / "DATA_REPORT.md").write_text("\n".join(L) + "\n")
 print("DATA_REPORT.md written,", len(m), "manifest rows")

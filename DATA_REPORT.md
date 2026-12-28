@@ -1,6 +1,6 @@
 # Data report
 
-Generated December 27, 2026 by `pipeline/report.py`.
+Generated December 28, 2026 by `pipeline/report.py`.
 
 ## Sources
 
@@ -57,6 +57,7 @@ Generated December 27, 2026 by `pipeline/report.py`.
 | sidewalk_centerline | | 15.4 MB | 2026-12-27 | PDDL 1.0 |  |
 | sidewalk_inventory | 3,023 | 10.8 MB | 2026-12-27 | PDDL 1.0 |  |
 | signals | 95 | 0.0 MB | 2026-12-27 | PDDL 1.0 |  |
+| stars | 9,110 | 0.6 MB | 2026-12-27 | Public domain | Yale Bright Star Catalogue, 5th revised edition |
 | state_buildings | 15,126 | 16.8 MB | 2026-12-27 | MassGIS open data |  |
 | streetlights | 9,874 | 2.0 MB | 2026-12-27 | PDDL 1.0 |  |
 | streets_managed | 10,861 | 18.2 MB | 2026-12-27 | PDDL 1.0 |  |
@@ -65,6 +66,17 @@ Generated December 27, 2026 by `pipeline/report.py`.
 | trees | 55,227 | 32.6 MB | 2026-12-27 | PDDL 1.0 |  |
 | utility_poles | 3,216 | 0.4 MB | 2026-12-27 | PDDL 1.0 | Poles without a street light |
 | zoning | 1,639 | 8.1 MB | 2026-12-27 | PDDL 1.0 |  |
+
+### Read live, never stored
+
+The visitor's browser asks these while the page is live, and stops when the tab is hidden or another time is chosen.
+
+| Feed | Used for | How often | Terms |
+|---|---|---|---|
+| [MBTA V3 API](https://api-v3.mbta.com) | Trains, buses, alerts, arrivals | Vehicles every 10 s in one request, alerts once a minute, arrivals only when a stop or vehicle card is open. At most 18 requests a minute, no key | MassDOT developers licence agreement |
+| [Bluebikes GBFS](https://gbfs.lyft.com/gbfs/2.3/bos/en/gbfs.json) | Bikes and empty docks | Once a minute | Bluebikes data licence agreement |
+| [National Weather Service](https://api.weather.gov), station KBOS | Cloud, rain, snow, fog, wind, temperature | Every 10 minutes | Public domain |
+| [Open-Meteo](https://open-meteo.com) | Snow depth, and all weather when KBOS does not answer | Every 10 minutes | CC BY 4.0 |
 
 ## What did not work as described, and what was used instead
 
@@ -93,34 +105,44 @@ Generated December 27, 2026 by `pipeline/report.py`.
 - **Landmarks** are modelled from openly licensed photographs and the lidar survey. Sides that no photograph shows are estimated.
 - **Garden and retaining walls:** 7,240 were rebuilt to follow the ground. 1,936 have a height read from the lidar. The rest stand half a metre above the higher side, which is an estimate.
 - **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs. Two spots are not right: the tunnel mouth north of Green Street sits slightly over the Orange Line tracks, and the outermost track at the Forest Hills platforms dips under its gravel.
+- **The live layer:**
+  - Vehicles are shown 20 seconds late, so that they move between two reported places. A reported position can itself be off by several meters.
+  - The feed does not give the length or the track of a commuter train, so both are estimated.
+  - Arrivals and positions are the MBTA's own and can be wrong or missing. The card says when a position is old.
+  - Weather is measured at Logan Airport, about 10 km away, so a local shower can be missed. Puddles and plowed lanes are a general pattern.
+  - Ice on the ponds is an estimate. No source reports it.
+  - It was tested with late evening service. Rush hour has not been tested yet.
 - **Two Arboretum close-ups are over budget at High:** the rhododendrons and Hemlock Hill, at about 18.6 ms against a budget of 16.7 ms.
 
 ## Speed over the whole area
 
-Milliseconds a frame while walking, at 1440×900. The budget is 16.7 ms (60 frames a second). Lower is better.
+Milliseconds a frame while walking, at 1440×900, with the live layer running. The budget is 16.7 ms (60 frames a second). Lower is better. "Vehicles" counts the buses and train cars drawn in that view. They come from feeds recorded on the night of December 27, 2026.
 
-| View | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
-|---|---:|---:|---:|---:|---:|
-| High above Forest Hills, looking north | 7.9 | 6.7 | 5.4 | 15 | 12 |
-| Jamaica Pond at dusk | 8.5 | 8.1 | 6.9 | 19 | 16 |
-| Monument Square | 8.3 | 7.1 | 5.4 | 16 | 12 |
-| Street of three deckers, Mission Hill | 10.9 | 9.4 | 6.6 | 22 | 15 |
-| Mission Church | 10.7 | 8.9 | 5.4 | 20 | 12 |
-| Downtown from the top of Mission Hill | 9.1 | 7.2 | 4.9 | 17 | 11 |
-| Hyde Square in October | 10.2 | 8.3 | 5.2 | 19 | 12 |
-| Above Forest Hills | 9.6 | 7.1 | 5.5 | 16 | 13 |
-| Orange Line corridor | 9.9 | 8.1 | 5.2 | 19 | 12 |
-| Arboretum in October | 15.3 | 11.7 | 6.9 | 27 | 16 |
-| Centre Street, rainy night | 8.5 | 7.2 | 5 | 17 | 12 |
-| Monument Square, snow | 9.6 | 7.9 | 5 | 18 | 12 |
-| Garden under large trees (block view) | 10.3 | 8.6 | 5.2 | 20 | 12 |
-| Above Centre Street (block view) | 12.9 | 10.8 | 6.4 | 25 | 15 |
+| View | Vehicles | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
+|---|---:|---:|---:|---:|---:|---:|
+| High above Forest Hills, looking north | 34 | 8.1 | 7.2 | 6.1 | 17 | 14 |
+| Jamaica Pond at dusk | 29 | 8.7 | 8 | 7 | 18 | 16 |
+| Monument Square | 0 | 8.5 | 7.5 | 5.7 | 17 | 13 |
+| Street of three deckers, Mission Hill | 15 | 11.2 | 9.8 | 7.1 | 23 | 16 |
+| Mission Church | 8 | 11 | 9.3 | 5.9 | 21 | 14 |
+| Downtown from the top of Mission Hill | 24 | 9.3 | 7.4 | 5.4 | 17 | 12 |
+| Hyde Square in October | 32 | 10.6 | 8.8 | 5.5 | 20 | 13 |
+| Above Forest Hills | 44 | 10 | 7.4 | 5.9 | 17 | 14 |
+| Orange Line corridor | 9 | 10.1 | 8.3 | 5.5 | 19 | 13 |
+| Arboretum in October | 40 | 15.5 | 11.9 | 7.3 | 27 | 17 |
+| Centre Street, rain falling at night | 35 | 8.8 | 7.6 | 5.2 | 17 | 12 |
+| Monument Square, snow falling | 0 | 9.6 | 8 | 5.3 | 18 | 12 |
+| Following an Orange Line train | 37 | 11.3 | 8.8 | 5.4 | 20 | 12 |
+| Sitting inside a bus | 25 | 8.5 | 7.1 | 4.6 | 16 | 11 |
+| Garden under large trees (block view) | 0 | 10.3 | 8.5 | 5.1 | 20 | 12 |
+| Above Centre Street (block view) | 0 | 12.8 | 10.8 | 6.4 | 25 | 15 |
 
-**The first three columns were measured on an Apple M5, on mains power, at the end of phase 5. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 5 of the 12 fixed views are within budget on an M1 at Medium, and 12 of 12 at Low. That is why an M1 starts at Low. No phone has been tested either.
+**The High, Medium and Low columns were measured on an Apple M5, on mains power, at the end of phase 6. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 1 of the 12 fixed views is within budget on an M1 at Medium, and 11 of 12 at Low. The one that misses at Low is the Arboretum in October, at an estimated 16.8 ms. That is why an M1 starts at Low. No phone has been tested either.
 
-- On the M5, every view in the table is within budget at all three levels. The Arboretum in October took 25.8 ms at High in phase 4.
-- The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on a level that ran smoothly in the test.
-- **Movement:** walking and flying across 168 tile changes at Medium took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
+- On the M5, every view in the table is within budget at all three levels. The live layer, falling rain and snow add at most 0.7 ms a frame compared with phase 5.
+- At a weekday rush hour there are more vehicles than in this night recording. That has not been measured yet.
+- The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on the expected level in the test.
+- **Movement:** walking and flying across 168 tile changes at Medium, with live vehicles moving, took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
 
 ## First visit
 
@@ -128,7 +150,7 @@ Measured with an empty cache through a server limited to the stated speed, backg
 
 | Connection | First view | Street around you in full detail | Whole map |
 |---|---|---|---|
-| 50 Mbit/s | 0.9 s, 3.8 MB | 3.0 s, 12.3 MB | 5.7 s, 28.1 MB |
+| 50 Mbit/s | 0.9 s, 3.9 MB | 3.0 s, 12.4 MB | 5.7 s, 28.2 MB |
 | 10 Mbit/s (phase 4) | 3.1 s, 3.6 MB | 10.6 s, 12.7 MB | 21.8 s, 26.4 MB |
 
 The budget is a first view within 3 s and under 15 MB. The built site is 132 MB, and its largest file is under 1.3 MB.
@@ -191,9 +213,42 @@ In these 35 buildings a hole in the walls or roof is covered by giving the surfa
 | Every chimney and rooftop unit is bedded in a roof and clears the roof beside it | none unsupported | 0 faults in 13,281 | yes |
 | Every cornice has a wall behind it, and every part touches its building | none detached | 0 faults in 509,454 places tested | yes |
 | 20 random addresses, 10 in each neighborhood, land on the right building | 20 of 20 | 20 of 20. All 10,579 addresses: 99.4% | yes |
-| No owner names, mailing addresses, emails or keys in the built site | none | mailing field in sources.json: mailing | **no** |
+| No owner names, mailing addresses, emails or keys in the built site | none | none in 368 files (127 MB) | yes |
 | Trees drawn in the browser against trees in the area's data | equal | 93,072 of 93,072, of which 70,998 found by lidar and 434 from OpenStreetMap | yes |
 | The built site opens without errors | none | none | yes |
 | No building floats: lowest wall edge against the ground beside it | at most 0.5 m above ground | 0 of 12793 buildings float, highest gap 0.44 m (below zero means set into the ground) | yes |
 | No building sinks: stated ground level against the ground around it | within 0.5 m | 0 of 12793 buildings are off, largest 0.41 m | yes |
 | Every wall stands on its own building | none more than 0.4 m outside | 0 of 383,001 walls outside | yes |
+
+## Checks of the live layer
+
+Run by `tools/live.mjs` with 12 minutes of real MBTA, Bluebikes and weather answers recorded on the night of December 27, 2026, so the result can be repeated. Rain, snow, fog and failing feeds are made up for the test only.
+
+| Check | Result | Passed |
+|---|---|---|
+| Going live starts all four feeds | 29 vehicles on the map, feeds ok, ok, ok, ok | yes |
+| Vehicles move without jumps | 3002 frames, 7067 m driven in all, largest step beyond 45 m a second: 0.01 m (O-548D5D5F) | yes |
+| Vehicles do not roll backwards | largest 0.23 m in one frame | yes |
+| Vehicles are drawn where they were reported | median 23.6 m to the nearest report before or after that moment, 90% within 48.0 m, 266 samples | yes |
+| A vehicle card gives route, destination and next stop | × / Bus 15 to Fields Corner / Bus number 1818 / FollowSit inside / Next stop / At Ruggles now / On board | yes |
+| Following keeps the vehicle in view | 24 m away | yes |
+| Riding puts the visitor inside the vehicle | true | yes |
+| Escape gets off | yes | yes |
+| Riding goes on underground | train O-548D6184 | yes |
+| A station card lists live arrivals in plain words | Forest Hills: Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan / Show it on the map / now / Orange Line to Oak Grove / Show it on the map | yes |
+| A dock card counts bikes, electric bikes and empty docks | × / Roxbury Crossing T Stop - Columbus Ave at Tremont St / Bluebikes dock / Bikes / 7 / Electric bikes / 2 / Empty docks | yes |
+| Never more than 20 questions a minute to the MBTA | most in any minute: 12, also while opening 25 stops in 9 seconds | yes |
+| Vehicles are asked for in one call | 15 calls | yes |
+| A hidden tab asks for nothing, and starts again when shown | 0 questions in 14 s hidden, 4 within 2 s of coming back | yes |
+| Choosing another time hides the real vehicles and stops asking | 0 vehicles, button says "Go live" | yes |
+| No errors on the page | none | yes |
+| A position older than 90 seconds is faded and says so | 11 of 29 old, drawn at 42%. "Its position is old: last heard 8 minutes ago. It is drawn faded where it was then." | yes |
+| With the MBTA feed down, the page says so and the rest works | The MBTA feed is not answering. The rest of the map still works. | yes |
+| It recovers by itself | 29 on the map. Updated 5 seconds ago. | yes |
+| When the feed stops later, it says when it was last heard | The MBTA feed is not answering. Last heard at 11:35 PM. The rest of the map still works. | yes |
+| No errors with a feed down | none | yes |
+| Rain falls and wets the streets | 11:35 PM in Boston Heavy Rain, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM | yes |
+| Snow falls and lies on the ground | 11:35 PM in Boston Light Snow, 27 °F (-3 °C). Wind 9 mph from the northeast. About 5 in of snow lies on the ground. From Logan Airport, 11:35 PM. Snow depth from the Open-Meteo model | yes |
+| Fog hides distance | 11:35 PM in Boston Fog, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM (extinction 0.0085 a metre) | yes |
+| Open-Meteo answers when the airport does not | 11:35 PM in Boston Cloudy, 34 °F (1 °C). Wind 4 mph from the north. From the Open-Meteo forecast model, 11:30 PM | yes |
+| With no weather source, the page says so | 11:35 PM in Boston No weather source is answering, so the sky is a plain one. Asking again shortly. Trains and buses | yes |

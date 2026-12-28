@@ -1,0 +1,7 @@
+// Checks the MBTA proxy without a key and without going online. usage: node tools/proxy.mjs
+import worker from '../proxy/worker.js';
+const seen = []; globalThis.fetch = async (u, o) => { seen.push({ u: String(u), h: o.headers }); return new Response('{"data":[]}', { status: 200, headers: { 'x-api-key': 'leak' } }); };
+const env = { MBTA_API_KEY: 'secret-for-test', ALLOW: 'https://site.example' }, get = (p, o = {}) => worker.fetch(new Request('https://proxy.example' + p, { headers: { origin: 'https://site.example' }, ...o }), env); let bad = 0; const ok = (n, t) => { if (!t) bad++; console.log(t ? 'ok  ' : 'FAIL', n); };
+let r = await get('/vehicles?filter[route]=39&include=trip&api_key=mine'); ok('A live feed is passed on', r.status === 200 && seen[0].u.startsWith('https://api-v3.mbta.com/vehicles?filter')); ok('The key goes to the MBTA in a header only', seen[0].h['x-api-key'] === env.MBTA_API_KEY && !seen[0].u.includes('secret')); ok('A key from the browser is dropped', !seen[0].u.includes('api_key'));
+ok('The answer never carries the key', !JSON.stringify([...r.headers]).match(/secret|leak/) && !(await r.text()).includes('secret')); ok('Other addresses are refused', (await get('/facilities')).status === 404 && (await get('/../vehicles/../x')).status === 404); ok('Writing is refused', (await get('/vehicles', { method: 'POST' })).status === 405); ok('Other sites are refused', (await get('/vehicles', { headers: { origin: 'https://else.example' } })).status === 403);
+process.exitCode = bad ? 1 : 0;

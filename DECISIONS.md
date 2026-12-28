@@ -227,6 +227,41 @@ Most of the building details come from the colour photographs taken since 1985. 
 - At High, the page first gives up some sharpness, down to one pixel per point, before it leaves that level.
 - Visitors can choose a level themselves under Layers.
 
+## Live trains, buses, bikes and weather (phase 6)
+
+### What is real and what is drawn
+
+- **Real:** which vehicles are running, their route, destination, number, position, next stops, how full they are, alerts, bikes and docks, the weather report, and the places of the sun, moon, planets and stars.
+- **Drawn:** the shape of every vehicle, what a dock looks like, the tunnel walls, and how the weather looks. Each card says so.
+- **Vehicles are shown only in live time.** At any other hour or season nothing moves on the roads or rails, because there is no record to show. No simulated traffic was added.
+- **Nobody is shown on board.** The card gives the MBTA's own words for how full a vehicle is.
+
+### Movement
+
+- **Every vehicle is shown 20 seconds late.** Reports come about every 10 seconds. Drawing a little in the past means the page moves a vehicle between two places it was really reported at, instead of guessing ahead. The card says so.
+- Vehicles follow the MBTA's own route shape, or the surveyed track for trains. A bus more than 45 m from its route, or a train more than 90 m, is shown where it was reported instead.
+- After a late report a vehicle catches up at no more than 22 m a second above its own speed, so it does not jump. Two buses that would overlap at a stop are moved apart along the road.
+- A position older than 90 seconds is faded and the card says when it was last heard. After 10 minutes the vehicle is taken off the map.
+- A train that is underground is hidden from the street. A visitor who sits inside goes on through a plain dark tunnel.
+
+### Estimated
+
+- The commuter rail feed does not say how long a train is or which track it is on. Six coaches with the engine at the outbound end are drawn, on the track that fits its direction.
+- Vehicle sizes come from Wikipedia, read December 27, 2026. Colors come from openly licensed photographs, listed below. **No operator logos are drawn.**
+- Ice on the ponds: no source reports it. Ice is drawn in January and February when snow lies and it is below freezing.
+- Rain and snow strength follow the words of the report, such as "Light Rain". Puddles, wet streets and plowed lanes are a general pattern, not a record of one street.
+- Snow depth comes from the Open-Meteo model for this neighborhood, because the airport report does not give it.
+
+### Weather sources
+
+- Logan Airport (KBOS) is the nearest official station, about 10 km away. When it does not answer or its report is old, the Open-Meteo model is used and the card names it. With neither, the page shows a plain sky and says so.
+
+### No key in the page
+
+- The page works without an MBTA key. `proxy/worker.js` is there for a busier site. It keeps the key on the server and passes on only the four feeds the page uses.
+
+## Reference photos for phases 5 and 6
+
 ### Photos opened in phase 5
 
 <!-- photos: written by pipeline/photolist.py -->

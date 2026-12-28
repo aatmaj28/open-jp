@@ -798,7 +798,7 @@
   "file": "data/raw/osm/osm.json",
   "url": "https://overpass-api.de/api/interpreter",
   "licence": "ODbL 1.0",
-  "credit": "© OpenStreetMap contributors",
+  "credit": "\u00a9 OpenStreetMap contributors",
   "downloaded": "2026-12-27",
   "rows": 32403,
   "bytes": 24189983,
@@ -818,7 +818,7 @@
   "file": "data/raw/outside/osm_heights.json",
   "url": "https://overpass-api.de/api/interpreter",
   "licence": "ODbL 1.0",
-  "credit": "© OpenStreetMap contributors",
+  "credit": "\u00a9 OpenStreetMap contributors",
   "downloaded": "2026-12-27",
   "rows": 2395,
   "bytes": 2369726,
@@ -912,6 +912,17 @@
   "rows": 95,
   "bytes": 19254,
   "sha256": "bba5eb55148fbf8db82c22e60fb8f69ad61298e118af3c8e70a48f6939c69c45"
+ },
+ "stars": {
+  "file": "data/raw/stars/bsc5.gz",
+  "url": "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz",
+  "licence": "Public domain",
+  "credit": "Hoffleit and Warren, Yale Bright Star Catalogue",
+  "downloaded": "2026-12-27",
+  "rows": 9110,
+  "bytes": 590228,
+  "sha256": "0471ced07fc241e625613baa689b2fa5f4b59fd733f731003e57d2d436036cdb",
+  "note": "Yale Bright Star Catalogue, 5th revised edition"
  },
  "state_buildings": {
   "file": "data/raw/state/structures.json",

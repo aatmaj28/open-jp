@@ -1,8 +1,8 @@
 // Flies and walks across tile borders in the normal page, so full tiles load and drop on the way, and reports how even the frames are.
-// usage: node tools/fly.mjs [--level=medium] [--url=http://localhost:5178/]
-import { chromium } from 'playwright';
+// usage: node tools/fly.mjs [--level=medium] [--url=http://localhost:5178/] [--live]  (--live: with recorded trains and buses running)
+import { chromium } from 'playwright'; import { replay } from './replay.mjs';
 const a = process.argv.slice(2), opt = Object.fromEntries(a.map(x => [x.slice(2).split('=')[0], x.split('=').slice(1).join('=')])), b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), err = []; p.on('pageerror', e => err.push(e.message));
-await p.goto(`${opt.url ?? 'http://localhost:5178/'}?q=${opt.level ?? 'medium'}&v=-215,-650,1.7,20,2`); await p.waitForFunction(() => window.jp?.stream?.settled && window.jp.far.counts.outer > 0, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+if ('live' in opt) await replay(p, 'night', { from: 60 }); await p.goto(`${opt.url ?? 'http://localhost:5178/'}?${'live' in opt ? 'live=1&' : ''}q=${opt.level ?? 'medium'}&v=-215,-650,1.7,20,2`); await p.waitForFunction(() => window.jp?.stream?.settled && window.jp.far.counts.outer > 0, null, { timeout: 60000 }); await p.waitForTimeout(1500);
 for (const [name, from, to, h, speed] of [['walk Centre St', [-215, -560], [-60, -150], 1.7, 6], ['low flight', [-215, -560], [400, 900], 60, 45], ['high flight', [0, -2000], [600, 1900], 280, 160]]) console.log(name.padEnd(15), JSON.stringify(await p.evaluate(async ([A, B, h, v]) => {
   const j = window.jp, L = Math.hypot(B[0] - A[0], B[1] - A[1]), head = Math.atan2(B[0] - A[0], B[1] - A[1]) * 180 / Math.PI, T = L / v * 1000, f = [], v0 = j.stream.version; j.view(...A, h, head, h > 10 ? -14 : 2); await new Promise(o => setTimeout(o, 1500)); let last = 0, t0 = 0, worst = 0;
   await new Promise(ok => { const s = t => { if (!t0) t0 = last = t; const k = (t - t0) / T; if (t > last) f.push(t - last); last = t; if (k >= 1) return ok(0); j.view(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, h, head, h > 10 ? -14 : 2); requestAnimationFrame(s); }; requestAnimationFrame(s); });

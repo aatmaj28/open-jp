@@ -25,34 +25,44 @@
 - **Landmarks** are modelled from openly licensed photographs and the lidar survey. Sides that no photograph shows are estimated.
 - **Garden and retaining walls:** 7,240 were rebuilt to follow the ground. 1,936 have a height read from the lidar. The rest stand half a metre above the higher side, which is an estimate.
 - **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs. Two spots are not right: the tunnel mouth north of Green Street sits slightly over the Orange Line tracks, and the outermost track at the Forest Hills platforms dips under its gravel.
+- **The live layer:**
+  - Vehicles are shown 20 seconds late, so that they move between two reported places. A reported position can itself be off by several meters.
+  - The feed does not give the length or the track of a commuter train, so both are estimated.
+  - Arrivals and positions are the MBTA's own and can be wrong or missing. The card says when a position is old.
+  - Weather is measured at Logan Airport, about 10 km away, so a local shower can be missed. Puddles and plowed lanes are a general pattern.
+  - Ice on the ponds is an estimate. No source reports it.
+  - It was tested with late evening service. Rush hour has not been tested yet.
 - **Two Arboretum close-ups are over budget at High:** the rhododendrons and Hemlock Hill, at about 18.6 ms against a budget of 16.7 ms.
 
 ## Speed over the whole area
 
-Milliseconds a frame while walking, at 1440×900. The budget is 16.7 ms (60 frames a second). Lower is better.
+Milliseconds a frame while walking, at 1440×900, with the live layer running. The budget is 16.7 ms (60 frames a second). Lower is better. "Vehicles" counts the buses and train cars drawn in that view. They come from feeds recorded on the night of December 27, 2026.
 
-| View | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
-|---|---:|---:|---:|---:|---:|
-| High above Forest Hills, looking north | 7.9 | 6.7 | 5.4 | 15 | 12 |
-| Jamaica Pond at dusk | 8.5 | 8.1 | 6.9 | 19 | 16 |
-| Monument Square | 8.3 | 7.1 | 5.4 | 16 | 12 |
-| Street of three deckers, Mission Hill | 10.9 | 9.4 | 6.6 | 22 | 15 |
-| Mission Church | 10.7 | 8.9 | 5.4 | 20 | 12 |
-| Downtown from the top of Mission Hill | 9.1 | 7.2 | 4.9 | 17 | 11 |
-| Hyde Square in October | 10.2 | 8.3 | 5.2 | 19 | 12 |
-| Above Forest Hills | 9.6 | 7.1 | 5.5 | 16 | 13 |
-| Orange Line corridor | 9.9 | 8.1 | 5.2 | 19 | 12 |
-| Arboretum in October | 15.3 | 11.7 | 6.9 | 27 | 16 |
-| Centre Street, rainy night | 8.5 | 7.2 | 5 | 17 | 12 |
-| Monument Square, snow | 9.6 | 7.9 | 5 | 18 | 12 |
-| Garden under large trees (block view) | 10.3 | 8.6 | 5.2 | 20 | 12 |
-| Above Centre Street (block view) | 12.9 | 10.8 | 6.4 | 25 | 15 |
+| View | Vehicles | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
+|---|---:|---:|---:|---:|---:|---:|
+| High above Forest Hills, looking north | 34 | 8.1 | 7.2 | 6.1 | 17 | 14 |
+| Jamaica Pond at dusk | 29 | 8.7 | 8 | 7 | 18 | 16 |
+| Monument Square | 0 | 8.5 | 7.5 | 5.7 | 17 | 13 |
+| Street of three deckers, Mission Hill | 15 | 11.2 | 9.8 | 7.1 | 23 | 16 |
+| Mission Church | 8 | 11 | 9.3 | 5.9 | 21 | 14 |
+| Downtown from the top of Mission Hill | 24 | 9.3 | 7.4 | 5.4 | 17 | 12 |
+| Hyde Square in October | 32 | 10.6 | 8.8 | 5.5 | 20 | 13 |
+| Above Forest Hills | 44 | 10 | 7.4 | 5.9 | 17 | 14 |
+| Orange Line corridor | 9 | 10.1 | 8.3 | 5.5 | 19 | 13 |
+| Arboretum in October | 40 | 15.5 | 11.9 | 7.3 | 27 | 17 |
+| Centre Street, rain falling at night | 35 | 8.8 | 7.6 | 5.2 | 17 | 12 |
+| Monument Square, snow falling | 0 | 9.6 | 8 | 5.3 | 18 | 12 |
+| Following an Orange Line train | 37 | 11.3 | 8.8 | 5.4 | 20 | 12 |
+| Sitting inside a bus | 25 | 8.5 | 7.1 | 4.6 | 16 | 11 |
+| Garden under large trees (block view) | 0 | 10.3 | 8.5 | 5.1 | 20 | 12 |
+| Above Centre Street (block view) | 0 | 12.8 | 10.8 | 6.4 | 25 | 15 |
 
-**The first three columns were measured on an Apple M5, on mains power, at the end of phase 5. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 5 of the 12 fixed views are within budget on an M1 at Medium, and 12 of 12 at Low. That is why an M1 starts at Low. No phone has been tested either.
+**The High, Medium and Low columns were measured on an Apple M5, on mains power, at the end of phase 6. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 1 of the 12 fixed views is within budget on an M1 at Medium, and 11 of 12 at Low. The one that misses at Low is the Arboretum in October, at an estimated 16.8 ms. That is why an M1 starts at Low. No phone has been tested either.
 
-- On the M5, every view in the table is within budget at all three levels. The Arboretum in October took 25.8 ms at High in phase 4.
-- The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on a level that ran smoothly in the test.
-- **Movement:** walking and flying across 168 tile changes at Medium took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
+- On the M5, every view in the table is within budget at all three levels. The live layer, falling rain and snow add at most 0.7 ms a frame compared with phase 5.
+- At a weekday rush hour there are more vehicles than in this night recording. That has not been measured yet.
+- The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on the expected level in the test.
+- **Movement:** walking and flying across 168 tile changes at Medium, with live vehicles moving, took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
 
 ## First visit
 
@@ -60,7 +70,7 @@ Measured with an empty cache through a server limited to the stated speed, backg
 
 | Connection | First view | Street around you in full detail | Whole map |
 |---|---|---|---|
-| 50 Mbit/s | 0.9 s, 3.8 MB | 3.0 s, 12.3 MB | 5.7 s, 28.1 MB |
+| 50 Mbit/s | 0.9 s, 3.9 MB | 3.0 s, 12.4 MB | 5.7 s, 28.2 MB |
 | 10 Mbit/s (phase 4) | 3.1 s, 3.6 MB | 10.6 s, 12.7 MB | 21.8 s, 26.4 MB |
 
 The budget is a first view within 3 s and under 15 MB. The built site is 132 MB, and its largest file is under 1.3 MB.
