@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import type { App } from '../app';
 import type { Heights } from '../world/ground';
 import type { Fall } from '../world/fall';
-import { alerts, docks, Source, vehicles, weather, type Alert, type Dock, type Report, type Weather } from './feed';
-import { Fleet, type Kind, type Live as Moving } from './motion';
+import { alerts, docks, every, pace, Source, vehicles, weather, type Alert, type Dock, type Report, type Weather } from './feed';
+import { DELAY, Fleet, type Kind, type Live as Moving } from './motion';
 import { Net, type Stop } from './routes';
 import { Vehicles } from './vehicles';
 
@@ -18,12 +18,14 @@ export class LiveLayer {
   net = new Net(); fleet!: Fleet; vehicles = new Vehicles(); on = false; shown = true; mode: Mode | null = null; chosen: string | null = null; near = .3; private ready: Promise<void> | null = null; feeds!: { move: Source<Report[]>; alert: Source<Alert[]>; dock: Source<Dock[]>; sky: Source<Weather> }; changed: (() => void)[] = []; private pins = document.createElement('div'); private pin = new Map<string, HTMLElement>(); private at = new THREE.Vector3(); private start = 0; private from = new THREE.Vector3(); private fromQ = new THREE.Quaternion(); private look = { yaw: 0, pitch: -.05 }; private tube: THREE.Mesh; private route: string[] = [];
   constructor(private app: App, private w: { cam: THREE.PerspectiveCamera; ctl: any; canvas: HTMLCanvasElement; scene: THREE.Scene; H: Heights; far: { blocked(a: THREE.Vector3, b: THREE.Vector3): boolean }; base: string; fall: Fall; sky(w: Weather | null): void }) {
     w.scene.add(this.vehicles.group); this.pins.id = 'pins'; this.pins.setAttribute('aria-hidden', 'true'); document.body.append(this.pins); const ask = () => this.route, tell = () => { for (const f of this.changed) f(); };
-    this.feeds = { move: new Source('Trains and buses', 10000, s => vehicles(ask(), s), s => { if (s.state === 'ok' && s.data) this.fleet.take(s.data, s.at); tell(); }), alert: new Source('Service alerts', 60000, s => alerts(ask(), s), tell), dock: new Source('Bikes', 60000, s => docks(this.net.ll, s), tell), sky: new Source('Weather', 600000, s => weather(s), s => { if (s.data) w.sky(s.data); tell(); }) };
+    this.feeds = { move: new Source('Trains and buses', every, s => vehicles(ask(), s), s => { if (s.state === 'ok' && s.data) this.fleet.take(s.data, s.at); tell(); }), alert: new Source('Service alerts', () => pace.alerts, s => alerts(ask(), s), tell), dock: new Source('Bikes', 60000, s => docks(this.net.ll, s), tell), sky: new Source('Weather', 600000, s => weather(s), s => { if (s.data) w.sky(s.data); tell(); }) };
     this.tube = tunnel(); w.scene.add(this.tube); let last: PointerEvent | null = null; const c = w.canvas; c.addEventListener('pointerdown', e => { last = e; }); c.addEventListener('pointermove', e => { if (this.mode?.kind !== 'ride' || !last || !e.buttons) return; const k = w.cam.fov / innerHeight * Math.PI / 180; this.turn((e.clientX - last.clientX) * k, (e.clientY - last.clientY) * k); last = e; }); c.addEventListener('pointerup', () => last = null);
     c.addEventListener('keydown', e => { if (this.mode?.kind !== 'ride') return; const s = .09, k = ({ ArrowLeft: [s, 0], ArrowRight: [-s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] } as Record<string, number[]>)[e.key]; if (k) { this.turn(k[0], k[1]); e.preventDefault(); } });
   }
   private turn(x: number, y: number) { this.look.yaw += x; this.look.pitch = Math.max(-1.1, Math.min(1.1, this.look.pitch + y)); }
   private load() { return this.ready ??= this.net.load(this.w.base).then(() => { this.route = Object.keys(this.net.routes); this.fleet = new Fleet(this.net, this.net.ll, (x, y) => this.w.H.at(x, y)); }).catch(e => { this.ready = null; throw e; }); }
+  /** The lines and stops, for the map of routes. */
+  async routes() { await this.load(); return this.net; }
   trouble = '';
   async set(on: boolean) { this.on = on; if (!on) { this.leave(); this.choose(null); for (const f of Object.values(this.feeds)) f.stop(); if (this.fleet) { this.fleet.all.clear(); this.vehicles.update([], this.w.cam, 0); } this.w.sky(null); this.draw(); return; } this.trouble = ''; this.feeds.sky.start(); try { await this.load(); } catch { this.trouble = 'The list of routes could not be loaded.'; for (const f of this.changed) f(); return; } if (!this.on) return; for (const f of Object.values(this.feeds)) f.start(); for (const f of this.changed) f(); }
   /** Hide or show the vehicles without leaving live time. */
@@ -46,7 +48,7 @@ export class LiveLayer {
   }
   /** Runs before each frame. Returns true while the camera is being carried. */
   tick(): boolean {
-    if (!this.on || !this.fleet || !this.shown) return false; const now = Date.now(), { cam, ctl } = this.w, m = this.mode; this.fleet.update(now); this.vehicles.update(this.fleet.all.values(), cam, now, m?.kind === 'ride' ? m.id : null); this.draw(); this.tube.visible = false; if (!m) return false;
+    if (!this.on || !this.fleet || !this.shown) return false; const now = Date.now(), { cam, ctl } = this.w, m = this.mode; this.fleet.lag = Math.min(75, Math.max(DELAY, every() / 1000 + 10)); this.fleet.update(now); this.vehicles.update(this.fleet.all.values(), cam, now, m?.kind === 'ride' ? m.id : null); this.draw(); this.tube.visible = false; if (!m) return false;
     const v = this.get(m.id); if (!v || !v.shown) { this.leave(); this.app.lost(v ? 'It has left the area of the map.' : 'The MBTA no longer lists this vehicle.'); return false; }
     const T = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1700; this.start ||= now; const u = Math.min(1, (now - this.start) / T), e = u * u * (3 - 2 * u);
     if (m.kind === 'follow') {

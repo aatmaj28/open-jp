@@ -79,13 +79,14 @@ def main():
     fill = b.address.isna() & b.main; pa = a.sort_values("street_number_sort").groupby("parcel_id")
     b.loc[fill, "address"] = b[fill].gis_id.map(pa.full_address.first()); b.loc[fill, "street"] = b[fill].gis_id.map(pa.full_street_name.first())
     # The street each building faces: its own street by name, or else the nearest one.
-    st = geojson(RAW / "city/streets_sam.geojson", ["ST_NAME", "ST_TYPE"]) if True else None
-    st["n"] = [norm(f"{x} {y}") for x, y in zip(st.ST_NAME, st.ST_TYPE)]; st = st[st.geometry.notna()].reset_index(drop=True)
-    by = {k: shapely.unary_union(v.geometry.tolist()) for k, v in st.groupby("n")}; tree = st.sindex
+    st = geojson(RAW / "city/streets_sam.geojson", ["pre_dir", "st_name", "st_type", "suf_dir"])
+    st["n"] = [norm(" ".join(v for v in r[:4] if isinstance(v, str))) for r in st.itertuples(index=False)]; st = st[st.geometry.notna()].reset_index(drop=True); assert len(set(st.n)) > 1000, "street names were not read"
+    by = {k: shapely.unary_union(v.geometry.tolist()) for k, v in st.groupby("n")}; tree = st.sindex; own = 0
     face = np.full((len(b), 2), np.nan); front = np.full(len(b), np.nan)
     for i, (g, n) in enumerate(zip(b.geometry, b.street)):
         c = g.centroid; ln = by.get(norm(n)) if isinstance(n, str) else None
         if ln is None or ln.distance(c) > 90: k = tree.nearest(c, return_all=False)[1][0]; ln = st.geometry[k]
+        else: own += 1
         q = ln.interpolate(ln.project(c)) if ln.geom_type == "LineString" else shapely.ops.nearest_points(ln, c)[0]
         v = np.array([q.x - c.x, q.y - c.y]); d = np.hypot(*v)
         if d > .1: face[i] = v / d; front[i] = d

@@ -18,7 +18,7 @@ Z = lambda a: np.round(np.asarray(a, float), 3).tolist()
 
 
 def load():
-    G["b"] = gpd.read_parquet(WORK / "buildings.parquet"); G["roofs"] = pickle.load(open(WORK / "roofs.pkl", "rb")); G["dem"] = Dem()
+    G["b"] = gpd.read_parquet(WORK / "buildings.parquet"); G["roofs"] = pickle.load(open(WORK / "roofs.pkl", "rb")); G["dem"] = Dem(); G["raw"] = Dem("dem_raw")
     o = osm(); poi = o[(o.kind == "node") & o.tags.map(lambda t: "name" in t and any(k in t for k in ("shop", "amenity", "office", "craft", "healthcare")) and t.get("amenity") not in ("bicycle_rental", "car_sharing", "charging_station", "parking", "public_bookcase"))]
     G["poi"] = poi.reset_index(drop=True); G["osmb"] = o[o.tags.map(lambda t: "building" in t and "name" in t) & (o.geom_type != "Point")].reset_index(drop=True)
     G["roads"] = esri(RAW / "city/cad_roads.json", ["TYPE"])
@@ -390,7 +390,7 @@ def extras(b, foot, surf, P, beside=()):
 
 
 def one(b, P, near, near_top):
-    surf = [(k, [np.asarray(q, float) for q in r]) for k, r in G["roofs"][b.fid]["surfaces"]]; foot = b.geometry if b.geometry.geom_type == "Polygon" else max(b.geometry.geoms, key=lambda q: q.area); dem = G["dem"]
+    surf = [(k, [np.asarray(q, float) for q in r]) for k, r in G["roofs"][b.fid]["surfaces"]]; foot = b.geometry if b.geometry.geom_type == "Polygon" else max(b.geometry.geoms, key=lambda q: q.area); dem = G["dem"]; raw = G["raw"]
     f = np.array([b.fx, b.fy]); wood = b.wall in ("clapboard", "shingle", "stucco"); pitched = b.flat < .55; hg = float(b.gmin); surf = keep_above(surf, hg + 2.1) if b.height > 4 else surf
     foot = shapely.geometry.polygon.orient(shapely.make_valid(foot).simplify(.02) if foot.simplify(.02).geom_type == "Polygon" else foot, 1); foot = foot if foot.geom_type == "Polygon" else b.geometry
     inset = 0 if b["style"] in ("shed",) and b.area < 12 else (.32 if pitched else .3 if b["style"] in ("decker",) or (wood and b.height > 6) else 0)
@@ -442,7 +442,7 @@ def one(b, P, near, near_top):
             if not h: continue
             T = [[0., h[0], l, h[0]]]
         free = [x for q in T for x in thin(a, d, n, q)]
-        u = np.linspace(0, l, max(3, int(l / 1.2) + 2)); gg = np.array([dem(*(a + n * e + d * u[:, None]).T) for e in (.2, .5)]); z0 = min(hg, gg.min()) - .5; back = any(q.buffer(.13).contains(Point(mid + n * .1)) for q, _ in rings)
+        u = np.linspace(0, l, max(3, int(l / 1.2) + 2)); gg = np.array([dem(*(a + n * e + d * u[:, None]).T) for e in (.2, .5)]); rw = np.nanmin([raw(*(a + n * .2 + d * u[:, None]).T)]); z0 = min(hg, gg.min(), max(rw, gg.min() - 1.5)) - .5; back = any(q.buffer(.13).contains(Point(mid + n * .1)) for q, _ in rings)
         poly = [(0, z0), (l, z0)] + [pt for q in reversed(T) for pt in ((q[2], q[3]), (q[0], q[1]))]; block = -99.
         for t in (.2, .5, .8) if len(near) else ():
             block = max([block, *(near_top[i] for i in near.sindex.query(Point(a + d * l * t + n * 1.3), predicate="within"))])

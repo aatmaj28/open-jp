@@ -1,33 +1,39 @@
 // The live feeds. Everything is asked for from the browser without a key, and never more often than the MBTA allows: 20 requests a minute.
+import { Busy, Pace } from './pace';
 const MBTA = 'https://api-v3.mbta.com/', BIKES = 'https://gbfs.lyft.com/gbfs/2.3/bos/en/', KBOS = 'https://api.weather.gov/stations/KBOS/observations/latest', METEO = 'https://api.open-meteo.com/v1/forecast?latitude=42.31&longitude=-71.11&current=temperature_2m,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&hourly=snow_depth,visibility&forecast_hours=1&timezone=America/New_York';
 /** A site owner with an MBTA key puts the address of the small proxy in proxy/ here at build time. The key itself never reaches the page. */
-const PROXY: string = import.meta.env.VITE_MBTA_PROXY ?? '';
+const SITE: string = import.meta.env.VITE_MBTA_PROXY ?? '', PROXY = SITE && !SITE.endsWith('/') ? SITE + '/' : SITE;
 
 export type State = 'off' | 'wait' | 'ok' | 'down';
 /** One source that is asked again and again while the page is in view. */
 export class Source<T> {
   state: State = 'off'; data: T | null = null; /** When the last good answer came. */ at = 0; why = ''; private timer = 0; private run = 0; private busy = false; private miss = 0;
-  constructor(readonly name: string, private every: number, private ask: (stop: AbortSignal) => Promise<T>, private got: (s: Source<T>) => void) { document.addEventListener('visibilitychange', () => { if (this.state === 'off') return; clearTimeout(this.timer); if (!document.hidden) void this.next(); }); }
+  constructor(readonly name: string, private pause: number | (() => number), private ask: (stop: AbortSignal) => Promise<T>, private got: (s: Source<T>) => void) { document.addEventListener('visibilitychange', () => { if (this.state === 'off') return; clearTimeout(this.timer); if (!document.hidden) void this.next(); }); }
+  private get every() { return typeof this.pause === 'number' ? this.pause : this.pause(); }
   start() { if (this.state !== 'off') return; this.state = 'wait'; this.run++; void this.next(); }
   stop() { this.state = 'off'; this.run++; clearTimeout(this.timer); this.data = null; this.at = 0; this.miss = 0; }
   private async next() {
     if (this.busy || document.hidden || this.state === 'off') return; const age = Date.now() - this.at; if (this.at && age < this.every * .9) { this.timer = window.setTimeout(() => this.next(), this.every - age); return; }
-    this.busy = true; const me = this.run, c = new AbortController(), t0 = performance.now(), kill = setTimeout(() => c.abort(), 15000);
+    this.busy = true; let held = 0; const me = this.run, c = new AbortController(), t0 = performance.now(), kill = setTimeout(() => c.abort(), 15000);
     try { const d = await this.ask(c.signal); if (me === this.run) { this.data = d; this.at = Date.now(); this.state = 'ok'; this.why = ''; this.miss = 0; } }
-    catch (e) { if (me === this.run) { this.miss++; this.why = String((e as Error).message ?? e); if (this.miss > 1 || !this.at) this.state = 'down'; } }
+    catch (e) { if (e instanceof Busy) { held = e.wait; this.why = 'busy'; } else if (me === this.run) { this.miss++; this.why = String((e as Error).message ?? e); if (this.miss > 1 || !this.at) this.state = 'down'; } }
     finally { clearTimeout(kill); this.busy = false; }
-    if (me !== this.run) { if (this.state as State !== 'off') void this.next(); return; } this.got(this); if (this.state as State === 'off') return; clearTimeout(this.timer); this.timer = window.setTimeout(() => this.next(), Math.max(500, this.every * Math.min(6, 2 ** Math.max(0, this.miss - 1)) - (performance.now() - t0)));   // a feed in trouble is asked less and less often
+    if (me !== this.run) { if (this.state as State !== 'off') void this.next(); return; } this.got(this); if (this.state as State === 'off') return; clearTimeout(this.timer); this.timer = window.setTimeout(() => this.next(), held ? held + 50 : Math.max(500, this.every * Math.min(6, 2 ** Math.max(0, this.miss - 1)) - (performance.now() - t0)));   // a feed in trouble is asked less and less often
   }
 }
 async function json(u: string, stop?: AbortSignal) { const r = await fetch(u, { signal: stop, headers: { accept: 'application/json' } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }
 
-// The MBTA counts requests by the minute. Extra questions wait their turn, so the vehicles never have to.
-const asked: number[] = []; let blocked = 0;
-export function room(keep = 0) { const t = Date.now(); while (asked.length && asked[0] < t - 60000) asked.shift(); return t > blocked && asked.length < 18 - keep; }
-/** How many questions went to the MBTA in the last minute. */
-export const rate = () => { room(); return asked.length; };
-async function mbta(q: string, keep: number, stop?: AbortSignal) {
-  if (!room(keep)) throw new Error('waiting'); asked.push(Date.now()); const r = await fetch((PROXY || MBTA) + q, { signal: stop, headers: { accept: 'application/vnd.api+json' } }); if (r.status === 429) { blocked = Date.now() + 30000; throw new Error('too many requests'); } if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json();
+// Everyone on one wifi shares the MBTA's 20 questions a minute: see pace.ts. When they run out and this site has a proxy with a key, the proxy is asked for ten minutes instead. Otherwise it is left alone, so that a small one is enough.
+export const pace = new Pace(); let relief = 0, away = 0;
+/** The questions of this network are used up, and there is no proxy to help. */
+export const crowded = () => pace.crowd && Date.now() > relief;
+/** Time between two questions about vehicles, in milliseconds. */
+export const every = () => crowded() ? pace.every : 10000;
+async function mbta(q: string, keep: number, stop?: AbortSignal): Promise<any> {
+  const o = { signal: stop, headers: { accept: 'application/vnd.api+json' } };
+  if (Date.now() < relief) { try { const r = await fetch(PROXY + q, o); if (r.ok) return await r.json(); } catch (e) { if (stop?.aborted) throw e; } relief = 0; away = Date.now() + 3e5; }   // the proxy is in trouble: back to the MBTA itself
+  const w = pace.wait(keep); if (w) throw new Busy(w); pace.ask(); const r = await fetch(MBTA + q, o); if (r.ok) { pace.yes(); return r.json(); } if (r.status !== 429) throw new Error(`HTTP ${r.status}`);
+  pace.no(); if (PROXY && Date.now() > away) { relief = Date.now() + 6e5; return mbta(q, keep, stop); } throw new Busy(pace.wait());
 }
 
 export interface Report { id: string; route: string; dir: number; lat: number; lon: number; head: number | null; at: number; label: string; cars: string[]; status: string; stop: string | null; trip: string | null; shape: string | null; to: string; name: string; full: string | null }

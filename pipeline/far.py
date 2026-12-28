@@ -18,6 +18,9 @@ srgb = lambda c: np.where(c <= .0031308, 12.92 * c, 1.055 * np.clip(c, 0, None) 
 D = lambda v, t: np.diff(np.asarray(v).round().astype("i8"), prepend=0).astype(t)
 
 
+GENUS = json.loads((ROOT / "src/world/species.json").read_text())["genus"]      # group each recorded genus is colored as
+
+
 def paint(i, j):
     """One tile as 250 x 250 pixels of colour and greenness, north at the top."""
     a, m = read(TILES / f"g_{i}_{j}.bin"); n = 250 * SS; im = Image.new("L", (n, n), 15); d = ImageDraw.Draw(im); p = a["pos"].reshape(-1, 3)[:, :2] / 256 * SS; p = np.c_[p[:, 0], n - p[:, 1]]; I = a["idx"].reshape(-1, 3); mt = a["mat"][I[:, 0]]
@@ -38,11 +41,11 @@ def square(IJ):
     I, J = IJ; X0, Y0 = I * 1000, J * 1000; dem = Dem(); T = [(i, j) for (i, j) in grid() if i // 4 == I and j // 4 == J]; rgb = np.zeros((1000, 1000, 3)); al = np.zeros((1000, 1000)); tr, la = [], []
     for i, j in T:
         c, a = paint(i, j); y, x = (3 - (j - J * 4)) * 250, (i - I * 4) * 250; rgb[y:y + 250, x:x + 250] = c; al[y:y + 250, x:x + 250] = a
-        p = json.loads((TILES / f"p_{i}_{j}.json").read_text()); s = json.loads((TILES / f"s_{i}_{j}.json").read_text()); t = np.array([[*r[:9], (r[12] if r[8] else 255) if r[7] == 1 else r[5]] for r in p["trees"]], float).reshape(-1, 10); tr.append(t[np.argsort(t[:, 0])]); la.append(np.array([[*r[:3], r[5]] for r in s["lights"]], float).reshape(-1, 4))
+        p = json.loads((TILES / f"p_{i}_{j}.json").read_text()); s = json.loads((TILES / f"s_{i}_{j}.json").read_text()); kin = [GENUS.get((q[1] or "").split(" ")[0], 8) if q[1] else 0 for q in p["species"]] + [0]; t = np.array([[*r[:9], (r[12] if r[8] else 255) if r[7] == 1 else r[5], kin[r[9]]] for r in p["trees"]], float).reshape(-1, 11); tr.append(t[np.argsort(t[:, 0])]); la.append(np.array([[*r[:3], r[5]] for r in s["lights"]], float).reshape(-1, 4))
     im = Image.fromarray(np.dstack([srgb(rgb) * 255, 255 - (al * 235)]).round().astype("u1"), "RGBA"); im.save(SITE / "far" / f"c_{I}_{J}.webp", quality=80, alpha_quality=70, method=5)      # alpha: 255 hard ground, 20 full grass
     t, l = np.concatenate(tr), np.concatenate(la); gx, gy = np.meshgrid(X0 + np.arange(101) * 10, Y0 + np.arange(101) * 10); z = sum(dem(gx + a, gy + b) for a in (-2, 2) for b in (-2, 2)) / 4
     z -= 1.6 * shapely.contains_xy(ponds(), gx, gy)      # the bed, clear of the water surface
-    arr = dict(z=D((z.ravel() + 20) * 200, "<u2"), tx=D((t[:, 0] - X0) * 64, "<u2"), ty=D((t[:, 1] - Y0) * 64, "<u2"), tz=D((t[:, 2] + 20) * 200, "<u2"), th=(t[:, 3] * 5).round().clip(1, 255).astype("u1"), tg=t[:, 9].astype("u1"), tc=(t[:, 4] * 10).round().clip(2, 255).astype("u1"), tk=t[:, 5].astype("u1"), ts=t[:, 7].astype("u1"), lx=D((l[:, 0] - X0) * 64, "<u2"), ly=D((l[:, 1] - Y0) * 64, "<u2"), lz=D((l[:, 2] + 20) * 200, "<u2"), lk=l[:, 3].astype("u1"))
+    arr = dict(z=D((z.ravel() + 20) * 200, "<u2"), tx=D((t[:, 0] - X0) * 64, "<u2"), ty=D((t[:, 1] - Y0) * 64, "<u2"), tz=D((t[:, 2] + 20) * 200, "<u2"), th=(t[:, 3] * 5).round().clip(1, 255).astype("u1"), tg=t[:, 9].astype("u1"), tc=(t[:, 4] * 10).round().clip(2, 255).astype("u1"), tk=t[:, 5].astype("u1"), tr=t[:, 10].astype("u1"), ts=t[:, 7].astype("u1"), lx=D((l[:, 0] - X0) * 64, "<u2"), ly=D((l[:, 1] - Y0) * 64, "<u2"), lz=D((l[:, 2] + 20) * 200, "<u2"), lk=l[:, 3].astype("u1"))
     b = gzip.compress(blob(arr, dict(x0=X0, y0=Y0, tiles=[list(q) for q in T])), 9); (SITE / "far" / f"l_{I}_{J}.bin.gz").write_bytes(b); return IJ, len(t), len(l), len(b), (SITE / "far" / f"c_{I}_{J}.webp").stat().st_size
 
 

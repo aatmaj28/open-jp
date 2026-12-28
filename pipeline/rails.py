@@ -5,7 +5,7 @@ from the 2021 lidar. Rails, ties, the third rail and the shape of the frames are
 Writes data/work/cut.pkl for ground.py and public/data/rails.json for the site. usage: rails.py"""
 import json, pickle
 import numpy as np, shapely
-from scipy.ndimage import gaussian_filter, gaussian_filter1d, median_filter
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, maximum_filter1d, median_filter
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, substring, unary_union
@@ -34,6 +34,21 @@ class Cut:
         d, i = s.lt.query(np.c_[x, y]); return np.minimum(z, s.line[i, 2] - .03 + np.maximum(0, d - 1.8) * .7)      # nothing lies over a track
 
 
+def grade(lines, steepest=.035, reach=45):
+    """Even out the heights of the open heavy tracks. Beside a tunnel mouth the laser sees the deck above, not the track, so a track may
+    climb no faster than trains can there: each point within reach of a tunnel is held to the lowest height that any point joined to it by rail allows."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    L = [l for l in lines if l["kind"] != "green"]; at = np.cumsum([0] + [len(l["c"]) for l in L]); P = np.concatenate([l["c"] for l in L]); N = len(P); z = np.concatenate([np.full(len(l["c"]), 1e4) if l["tun"] else l["c"][:, 2] for l in L]); low = z.min(); I, J, W = [np.full(N, N)], [np.arange(N)], [z - low + 1e-6]
+    for l, k in zip(L, at): n = len(l["c"]); I.append(np.arange(k, k + n - 1)); J.append(np.arange(k + 1, k + n)); W.append(np.hypot(*np.diff(l["c"][:, :2], axis=0).T) * steepest + 1e-9)
+    e = np.array([k for a, b in zip(at, at[1:]) for k in (a, b - 1)])                          # where two pieces meet, end to end or end to side
+    for a, near in zip(e, cKDTree(P[:, :2]).query_ball_point(P[e, :2], 2.1)): j = np.array([k for k in near if k != a], int); I.append(np.full(len(j), a)); J.append(j); W.append(np.full(len(j), 1e-6))
+    I, J, W = map(np.concatenate, (I, J, W)); keep = W < 5e3; top = dijkstra(coo_matrix((W[keep], (I[keep], J[keep])), (N + 1, N + 1)).tocsr(), directed=False, indices=N)[:N] + low; near = cKDTree(np.concatenate([l["c"][:, :2] for l in L if l["tun"]])).query(P[:, :2])[0] < reach; top[~near] = 1e4; print("track points held down beside tunnels", int(((z - top > .25) & (z < 1e4)).sum()), "of", int((z < 1e4).sum()), "largest", round(float((z - top)[z < 1e4].max()), 1), "m")
+    for l, k in zip(L, at):
+        if l["tun"]: continue
+        n = len(l["c"]); q = l["c"][:, 2]; t = top[k:k + n]; q = np.where(q - t > .25, t, q); l["c"][:, 2] = gaussian_filter1d(median_filter(q, min(n, 15), mode="nearest"), 4, mode="nearest")
+
+
 def main():
     o = osm(); D = Dem("dem_raw"); full = unary_union([box(i * 250, j * 250, i * 250 + 250, j * 250 + 250) for (i, j), d in grid().items() if d]).buffer(1)
     T = []
@@ -50,10 +65,9 @@ def main():
             m = linemerge(unary_union([t["g"] for t in T if t["kind"] == kind and t["tun"] == tun])) if any(t["kind"] == kind and t["tun"] == tun for t in T) else None
             for g in ([] if m is None else getattr(m, "geoms", [m])):
                 n = max(2, int(round(g.length / 4)) + 1); c = shapely.get_coordinates(shapely.line_interpolate_point(g, np.linspace(0, g.length, n))); q = np.zeros(n)
-                if not tun:
-                    d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; q = np.median([D(c[:, 0] - d[:, 1] * s, c[:, 1] + d[:, 0] * s) for s in (-.8, -.3, 0, .3, .8)], 0)
-                    if kind != "green": q = gaussian_filter1d(median_filter(q, min(n, 15), mode="nearest"), 4, mode="nearest")
+                if not tun: d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; q = np.median([D(c[:, 0] - d[:, 1] * s, c[:, 1] + d[:, 0] * s) for s in (-.8, -.3, 0, .3, .8)], 0)
                 lines.append(dict(kind=kind, tun=tun, c=np.c_[c, q]))
+    grade(lines)
     ends = np.array([l["c"][e] for l in lines if not l["tun"] for e in (0, -1)]); et = cKDTree(ends[:, :2])
     for l in lines:                                               # in a tunnel: a straight run between the open ends
         if not l["tun"]: continue
@@ -74,13 +88,16 @@ def main():
             m = median_filter(w, min(len(w), 9), mode="nearest"); w = np.where(abs(w - m) > .6, m, w); w = np.where((m > 3.5) | (w < 3.5), w, 3.4)
             A, B = c[:, :2], c[:, :2] + np.c_[nx, ny] * w[:, None]; parts += [Polygon([A[i], A[i + 1], B[i + 1], B[i]]).buffer(.02) for i in range(len(c) - 1)]
     floor = unary_union([p for p in parts if p.is_valid]).buffer(1.2, join_style=2).buffer(-1.2, join_style=2); under = unary_union([LineString(l["c"][:, :2]).buffer(2.4) for l in lines if l["tun"] and l["kind"] != "green"])
-    floor = polys(floor.buffer(-.5).buffer(.5, join_style=2)).simplify(.12); floor = unary_union([Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 400]) for p in getattr(floor, "geoms", [floor]) if p.area > 30]); bed = np.concatenate(bed); bt = cKDTree(bed[:, :2])
+    floor = polys(floor.buffer(-.5).buffer(.5, join_style=2)).simplify(.12); floor = unary_union([Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 400]) for p in getattr(floor, "geoms", [floor]) if p.area > 30]); floor = polys(floor.union(floor.buffer(3.2, join_style=2).buffer(-3.2, join_style=2).intersection(unary_union([Point(p[:2]).buffer(9) for p in ends])))).buffer(0)      # no nicks in the wall between two mouths, as at the end of a platform
+    bed = np.concatenate(bed); bt = cKDTree(bed[:, :2])
     # The edge of the floor, with the height on each side of it.
     cut = Cut(floor, bed, np.zeros((1, 7)) + 1e9, []); edge, runs = [], []
     for p in getattr(floor, "geoms", [floor]):
         for r in (p.exterior, *p.interiors):
             r = LineString(r.coords).segmentize(1.0); q = np.asarray(r.coords)[:-1]; a, b = np.roll(q, 1, 0), np.roll(q, -1, 0); t = b - a; t /= np.linalg.norm(t, axis=1)[:, None] + 1e-9; n = np.c_[t[:, 1], -t[:, 0]]
-            io = shapely.contains(p, shapely.points(q + n * .2)); n[io] *= -1; lo = cut.level(q[:, 0], q[:, 1]); hi = np.max([D(q[:, 0] + n[:, 0] * s, q[:, 1] + n[:, 1] * s) for s in (2.2, 3.0)], 0); hi = gaussian_filter1d(median_filter(hi, 9, mode="wrap"), 1.5, mode="wrap")
+            io = shapely.contains(p, shapely.points(q + n * .2)); n[io] *= -1; lo = cut.level(q[:, 0], q[:, 1]); hi = np.nanmax([np.where(shapely.contains_xy(floor, q[:, 0] + n[:, 0] * s, q[:, 1] + n[:, 1] * s), -99., D(q[:, 0] + n[:, 0] * s, q[:, 1] + n[:, 1] * s)) for s in (2.2, 3.0)], 0); bad = hi < -90      # behind a narrow corner lies another part of the cut, not the ground above it
+            if bad.any() and not bad.all(): u = np.arange(len(q)); hi[bad] = np.interp(u[bad], u[~bad], hi[~bad], period=len(q))
+            hi = median_filter(hi, 9, mode="wrap"); hi = np.where(et.query(q)[0] < 9, maximum_filter1d(hi, 9, mode="wrap"), hi); hi = gaussian_filter1d(hi, 1.5, mode="wrap")
             wall = median_filter((hi - lo > 1.25).astype(float), 7, mode="wrap") > .5; e = np.c_[q, lo, np.zeros(len(q)), hi, np.zeros(len(q)), wall]; e[:, 3], e[:, 5] = n[:, 0], n[:, 1]; edge.append(e)
             k = np.nonzero(~wall)[0]; e2 = np.r_[e, e] if len(k) == 0 else np.roll(e, -k[0], 0); w2 = np.zeros(len(e2), bool) if len(k) == 0 else e2[:, 6] > 0
             if len(k) == 0: runs.append(np.r_[e, e[:1]]); continue
@@ -113,6 +130,19 @@ def main():
     for G in g:
         r = rings[G[0][0]]; s = substring(r, max(0, G[0][1] - 2.7), min(r.length, G[-1][1] + 2.7)).segmentize(2); q = np.asarray(s.coords); i = et2.query(q)[1]; h = min(6.2 if any(x[4] == "rail" for x in G) else 4.9, float(np.median(edge[i, 4] - edge[i, 2])) - .7)
         mouths.append([[round(float(v), 2) for v in (*p, cut.level(p[:1], p[1:2])[0], h, -edge[k, 3], -edge[k, 5])] for p, k in zip(q, i)])
+    # Where the tracks run under a building, the opening is in the wall of the building.
+    import geopandas as gpd
+    fp = gpd.read_parquet(WORK / "footprints.parquet"); mouths = [M for M in mouths if not len(fp.sindex.query(LineString([m[:2] for m in M]).centroid.buffer(.5), predicate="intersects"))]; at = cKDTree(np.array([m[:2] for M in mouths for m in M])); lone = []
+    for l in heavy:
+        for e, k in ((0, 1), (-1, -2)):
+            a = l["c"][e]; d = a[:2] - l["c"][k, :2]; d = d / np.linalg.norm(d)
+            if at.query(a[:2])[0] < 3 or not under.buffer(3).contains(Point(a[:2])): continue
+            ray = LineString([a[:2] - d * 14, a[:2] + d * 5]); x = [(ray.project(Point(p)), i) for i in fp.sindex.query(ray, predicate="intersects") for p in shapely.get_coordinates(fp.geometry.iloc[i].exterior.intersection(ray) if fp.geometry.iloc[i].geom_type == "Polygon" else fp.geometry.iloc[i].boundary.intersection(ray))]
+            if x: t, i = min(x); lone.append((i, np.array(ray.interpolate(t).coords[0]), d, a[2], l["kind"]))
+    for i in sorted({q[0] for q in lone}):
+        g = [q for q in lone if q[0] == i]; d = np.mean([q[2] for q in g], 0); d /= np.linalg.norm(d); v = np.array([-d[1], d[0]]); g.sort(key=lambda q: q[1] @ v); rows = [[g[0]]]
+        for q in g[1:]: (rows[-1].append(q) if (q[1] - rows[-1][-1][1]) @ v < 10.5 else rows.append([q]))
+        for r in rows: pts = [r[0][1] - v * 2.3 - d * .12, *[q[1] - d * .12 for q in r], r[-1][1] + v * 2.3 - d * .12]; zs = [r[0][3], *[q[3] for q in r], r[-1][3]]; mouths.append([[round(float(c), 2) for c in (*p, z, 4.7, -d[0], -d[1])] for p, z in zip(pts, zs)]); print("opening under a building", [round(float(c)) for c in pts[0]], len(r), "tracks")
     # Bridges that carry a street or path over the open cut.
     br = [(t, g) for t, g in zip(o.tags, o.geometry) if "highway" in t and t.get("bridge") == "yes" and g.geom_type == "LineString" and g.intersects(floor)]; roads = polys(unary_union(esri(RAW / "city/cad_roads.json", ["TYPE"]).geometry.values)); groups = []
     for t, g2 in br:
@@ -125,7 +155,7 @@ def main():
         a, b = np.asarray(main_.coords)[0], np.asarray(main_.coords)[-1]; u = (b - a) / np.linalg.norm(b - a); c = np.asarray(dk.exterior.coords) if dk.geom_type == "Polygon" else np.concatenate([np.asarray(p.exterior.coords) for p in dk.geoms]); s = (c - a) @ u; s0, s1 = s.min(), s.max(); v = np.array([-u[1], u[0]]); w = (c - a) @ v; mid = (w.min() + w.max()) / 2
         zs = [float(np.median([D(*(a + u * (e + k * f) + v * (mid + m)).reshape(2, 1))[0] for f in (2.5, 4) for m in (-3, 0, 3)])) for e, k in ((s0, -1), (s1, 1))]
         decks.append(dict(poly=dk, a=a, u=u, s=(s0, s1), z=zs, w=(w.min(), w.max()), road=polys(dk.intersection(roads)) if dk.intersection(roads).area > 40 else polys(dk.intersection(main_.buffer(4.2, cap_style=2)))))
-    cut.decks = decks; cut.line = np.concatenate([np.c_[shapely.get_coordinates(shapely.line_interpolate_point(LineString(l['c'][:, :2]), np.linspace(0, 1, 4 * len(l['c'])), normalized=True)), np.interp(np.linspace(0, 1, 4 * len(l['c'])), np.linspace(0, 1, len(l['c'])), l['c'][:, 2])] for l in heavy]); cut.lt = cKDTree(cut.line[:, :2])
+    cut.decks = decks; cut.line = np.concatenate([np.c_[shapely.get_coordinates(shapely.line_interpolate_point(LineString(l['c'][:, :2]), np.linspace(0, 1, 4 * len(l['c'])), normalized=True)), np.interp(np.linspace(0, 1, 4 * len(l['c'])), np.linspace(0, 1, len(l['c'])), l['c'][:, 2])] for l in heavy]); cut.lt = cKDTree(cut.line[:, :2]); cut.beds = unary_union([LineString(l['c'][:, :2]).buffer(1.85, cap_style=2) for l in heavy])
     # Island platforms: where the two Orange Line tracks draw apart and the laser finds a level top 0.95 to 1.55 m above the bed, or a canopy over it.
     ot = [l["c"] for l in lines if l["kind"] == "orange" and not l["tun"]]; plats = []; rails_ = [LineString(l["c"][:, :2]) for l in heavy if l["kind"] == "rail"]
     for i, c in enumerate(ot):

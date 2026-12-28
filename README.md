@@ -29,6 +29,16 @@ npm run preview -- --port 5181
 
 To open it on a phone on the same wifi, build it, then run `npx vite preview --host --port 5181` and open the "Network" address it prints.
 
+## What you can do
+
+- **Search** by address, street or place. It runs in the browser, so what you type is not sent anywhere.
+- **Walk** with W, A, S and D or a thumb stick. Walls, water, fences, parked cars and front steps behave as they should.
+- **Time**: drag through the day and the year, or go back to live.
+- **Layers**: color the map by year built, land use, zoning or tree species, and show lot lines, bike lanes, and train and bus routes.
+- **More**: share the exact view as a link, or take a picture.
+
+The address of the page always holds the view you see. `at` is meters east, meters north, height above sea level, compass direction and tilt. `t` is the time, `map` the coloring, `only` one color of it, and `show` and `hide` the layers that differ from the usual ones.
+
 ## Live trains, buses, bikes and weather
 
 Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather services directly from the visitor's browser. No key and no server are needed.
@@ -37,9 +47,9 @@ Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather servi
 - It stops asking when the tab is hidden or another time is chosen.
 - Real vehicles are shown only in live time. Nothing on the road moves otherwise.
 
-**With an MBTA key (optional).** A key must never be in browser code, so it goes in a small proxy, [proxy/worker.js](proxy/worker.js), on a host that runs fetch handlers. Store the key there as the secret `MBTA_API_KEY`, then build with `VITE_MBTA_PROXY=https://your-proxy.example/ npm run build`.
+**Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, there is a small caching proxy that holds a free MBTA key, because a key must never be in browser code. It is ready but not online: see [proxy/README.md](proxy/README.md).
 
-**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds, including a feed that fails, and checks what the page does. `node tools/proxy.mjs` checks that the proxy never gives the key away.
+**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/proxy.mjs` checks that the proxy never gives the key away.
 
 ## The Arboretum layer
 
@@ -61,7 +71,7 @@ download.py  lidar.py  terrain.py  models.py  footprints.py  roofs.py  imagery.p
 rails.py  transit.py  stars.py  area.py  groundplan.py  ground.py  trees.py  shells.py all
 walls.py  walls.py join  props.py all  street.py all
 node tools/solid.mjs --fix
-tiles.py  far.py  node tools/far.mjs  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
+tiles.py  far.py  node tools/far.mjs  homes.py  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
 node tools/solid.mjs  checks.py  report.py
 ```
 

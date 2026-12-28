@@ -219,7 +219,7 @@ Most of the building details come from the colour photographs taken since 1985. 
 
 - Phase 4 closed gaps by drawing the surfaces around them from both sides. That hides a gap without correcting the shape. Counted again with nothing hidden, 71 buildings had one, not 67.
 - 36 were corrected properly: missing backs of gables, open ends of roofs, wall tops behind cornices, and parapets that stopped short. That covers all landmarks and everything on Centre Street, South Street, Hyde Square and Brigham Circle.
-- 35 ordinary houses elsewhere are still only hidden. `DATA_REPORT.md` lists each one by address.
+- 36 ordinary houses elsewhere are still only hidden. `DATA_REPORT.md` lists each one by address.
 
 ### Quality levels
 
@@ -259,6 +259,37 @@ Most of the building details come from the colour photographs taken since 1985. 
 ### No key in the page
 
 - The page works without an MBTA key. `proxy/worker.js` is there for a busier site. It keeps the key on the server and passes on only the four feeds the page uses.
+- The MBTA counts by internet address and by whole minute, and a page cannot read how much is left. So each page slows down when it is refused (to 60% of its speed, at least once a minute), waits for the next minute, and speeds up again a little after each quiet minute. The numbers come from `tools/share.mjs`, which runs this code for up to 40 people at once.
+- The page asks the MBTA first and the proxy only when its network is full. Asking the proxy first would use up a free plan with visitors who do not need it.
+- When updates come less often, vehicles are drawn further behind the clock (up to 75 seconds), so they still move and do not stop and jump. The card says how far behind.
+
+## Interface, colored maps and walking (phase 7)
+
+### Fixed from phase 5
+- **Houses facing the wrong street.** The street in each address was read from field names that do not exist in the City file, so every house faced its nearest street. The names are right now, and the pipeline stops if fewer than 1,000 are read. All houses were rebuilt.
+- **Tunnel mouths and Forest Hills.** Mouths now sit at the height of the track, and the gravel no longer covers the outermost rails.
+- **Dots of light in the trees.** The step that lays down depth covered more of each leaf than the step that colors it, so pale things behind trees showed through as dots. Both now agree.
+- **Speed of plant close-ups at High.** Distant shadows are cast by every second leaf, thick woods use the finest shape for the nearest 60 trees only, and corner shading takes 8 samples instead of 12. The rhododendrons went from 17.2 to 15.5 ms and Hemlock Hill from 17.8 to 16.2 ms.
+- **A white line across shop windows.** A ray exactly level with the eye divided by zero. It showed at some screen heights only.
+
+### Low quality
+Low is what an M1 laptop and many phones start with, so it was compared side by side with High. It now has soft shade where walls meet the ground, blades of grass nearby, finer trees farther out, and wires that are never thinner than a pixel. Trees drawn as pictures have a lit and a shaded side at every level.
+
+### Colored maps
+- On a colored map the light is fixed, from the northwest and without haze, whatever the hour. Otherwise the same year would look different at noon and at night.
+- Trees are hidden, except on the tree map, which shows only trees with a recorded name.
+- **Year built** runs from dark blue to light yellow, so older is always darker. The lightest color has little contrast with white paper, so each color can also be pressed in the list to see it alone.
+- **Land use, zoning and tree colors** were tested for red, green and blue color blindness. Every pair can be told apart, and the names are always beside the colors.
+- The colors of MBTA lines are used only for transit.
+
+### Search
+Everything it needs is one file of 103 KB, read when search is opened. No address or name leaves the browser. It forgives one or two wrong letters.
+
+### Walking
+Walls, steps and porches are read from the shapes that are drawn, so what can be seen is what can be felt. Eye height is 1.65 m. A walker cannot enter buildings or water, drop more than 1.6 m, or step up more than 55 cm.
+
+### Links
+A link holds the camera to the centimeter, the time to the minute, and the layers. It holds nothing about the visitor. A broken link opens the map at the start.
 
 ## Reference photos for phases 5 and 6
 

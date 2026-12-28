@@ -62,7 +62,7 @@
  {
   "check": "Every cornice has a wall behind it, and every part touches its building",
   "limit": "none detached",
-  "result": "0 faults in 509,454 places tested",
+  "result": "0 faults in 509,379 places tested",
   "ok": true
  },
  {
@@ -74,13 +74,13 @@
  {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 368 files (127 MB)",
+  "result": "none in 373 files (129 MB)",
   "ok": true
  },
  {
   "check": "Trees drawn in the browser against trees in the area's data",
   "limit": "equal",
-  "result": "93,072 of 93,072, of which 70,998 found by lidar and 434 from OpenStreetMap",
+  "result": "93,075 of 93,075, of which 71,001 found by lidar and 434 from OpenStreetMap",
   "ok": true
  },
  {
@@ -92,7 +92,7 @@
  {
   "check": "No building floats: lowest wall edge against the ground beside it",
   "limit": "at most 0.5 m above ground",
-  "result": "0 of 12793 buildings float, highest gap 0.44 m (below zero means set into the ground)",
+  "result": "0 of 12793 buildings float, highest gap -0.25 m (below zero means set into the ground)",
   "ok": true
  },
  {
@@ -104,7 +104,7 @@
  {
   "check": "Every wall stands on its own building",
   "limit": "none more than 0.4 m outside",
-  "result": "0 of 383,001 walls outside",
+  "result": "0 of 383,171 walls outside",
   "ok": true
  }
 ]

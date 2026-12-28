@@ -1,0 +1,21 @@
+// Records the real feeds for the tests: the same questions the page asks, no oftener, without a key.
+// usage: node tools/record.mjs out.json.gz [minutes]      then: node tools/record.mjs --cut in.json.gz tools/recorded/rush.json.gz [minutes]  (keeps the busiest stretch)
+import fs from 'node:fs'; import zlib from 'node:zlib';
+const A = process.argv.slice(2), rd = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(f))), wr = (f, d) => fs.writeFileSync(f, zlib.gzipSync(JSON.stringify(d), { level: 9 }));
+if (A[0] === '--cut') {
+  const d = rd(A[1]), min = Number(A[3] ?? 12), n = Math.round(min * 6), c = d.vehicles.map(v => v.j.data.length); let best = 0, at = 0; for (let i = 0; i + n <= c.length; i++) { const s = c.slice(i, i + n).reduce((a, b) => a + b, 0); if (s > best) { best = s; at = i; } }
+  const v = d.vehicles.slice(at, at + n), t0 = v[0].t, t1 = v.at(-1).t, P = {}; for (const [k, l] of Object.entries(d.predictions)) { const q = l.filter(p => p.t > t0 - 9e4 && p.t < t1 + 9e4); if (q.length) P[k] = q; }
+  const near = l => l.reduce((a, b) => Math.abs(b.t - t0) < Math.abs(a.t - t0) ? b : a).j; wr(A[2], { start: t0 - 500, vehicles: v, predictions: P, alerts: near(d.alertsAll), status: near(d.statusAll), info: d.info, kbos: near(d.kbosAll), meteo: near(d.meteoAll) }); console.log(`from ${new Date(t0).toLocaleTimeString()} to ${new Date(t1).toLocaleTimeString()}, ${Math.min(...v.map(x => x.j.data.length))} to ${Math.max(...v.map(x => x.j.data.length))} vehicles, ${(fs.statSync(A[2]).size / 1024).toFixed(0)} KB`); process.exit();
+}
+const out = A[0], end = Date.now() + Number(A[1] ?? 20) * 6e4, routes = Object.keys(JSON.parse(fs.readFileSync(new URL('../public/data/transit.json', import.meta.url))).routes), M = 'https://api-v3.mbta.com/', wait = ms => new Promise(r => setTimeout(r, ms));
+const get = async u => { const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }, miss = []; const go = async (u, l) => { try { l.push({ t: Date.now(), j: await get(u) }); } catch (e) { miss.push([Date.now(), u.slice(0, 60), String(e.message)]); console.log(new Date().toLocaleTimeString(), 'missed', u.slice(24, 60), e.message); } };
+const d = { start: Date.now(), vehicles: [], predictions: {}, alertsAll: [], statusAll: [], kbosAll: [], meteoAll: [], info: await get('https://gbfs.lyft.com/gbfs/2.3/bos/en/station_information.json'), miss }, stops = ['place-forhl', 'place-jaksn', 'place-hsmnl', 'place-rcmnl', 'place-brmnl', 'place-grnst', 'place-sbmnl'];
+const box = JSON.parse(fs.readFileSync(new URL('../public/data/transit.json', import.meta.url))).stops.filter(s => /^\d+$/.test(s.id) && s.r.length > 2).slice(0, 3).map(s => s.id); stops.push(...box);
+for (let k = 0; Date.now() < end; k++) {
+  const t = Date.now(); await go(`${M}vehicles?filter[route]=${routes.join(',')}&include=trip&fields[vehicle]=bearing,latitude,longitude,label,current_status,updated_at,direction_id,occupancy_status,carriages&fields[trip]=headsign,name`, d.vehicles);
+  if (k % 3 === 1) { const s = stops[(k - 1) / 3 % stops.length]; await go(`${M}predictions?filter[stop]=${s}&include=trip&fields[trip]=headsign&sort=time&page[limit]=60`, d.predictions[s] ??= []); }
+  if (k % 30 === 0) { await go(`${M}alerts?filter[route]=${routes.join(',')}&filter[activity]=BOARD,EXIT,RIDE&filter[datetime]=NOW&fields[alert]=header,effect,severity,informed_entity,url`, d.alertsAll); await go('https://gbfs.lyft.com/gbfs/2.3/bos/en/station_status.json', d.statusAll); await go('https://api.weather.gov/stations/KBOS/observations/latest', d.kbosAll); await go('https://api.open-meteo.com/v1/forecast?latitude=42.31&longitude=-71.11&current=temperature_2m,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&hourly=snow_depth,visibility&forecast_hours=1&timezone=America/New_York', d.meteoAll); }
+  if (k % 30 === 5) { wr(out, d); console.log(new Date().toLocaleTimeString(), d.vehicles.at(-1)?.j.data.length, 'vehicles', d.vehicles.length, 'snapshots', (fs.statSync(out).size / 1e6).toFixed(1), 'MB'); }
+  await wait(Math.max(200, 10000 - (Date.now() - t)));
+}
+wr(out, d); console.log('done', d.vehicles.length, 'snapshots', miss.length, 'missed');

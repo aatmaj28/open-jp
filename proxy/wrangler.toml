@@ -1,0 +1,9 @@
+# Settings for Cloudflare Workers. Nothing here is secret: the key is stored with "npx wrangler secret put MBTA_API_KEY".
+name = "jp-mbta"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# The address of the site, without a path. Change this before putting the proxy online.
+ALLOW = "https://example.org"

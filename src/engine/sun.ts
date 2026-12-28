@@ -10,3 +10,6 @@ export function season(date: Date) {
   const d = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
   return { leaf: ss(d, 108, 138) * (1 - ss(d, 292, 324)), autumn: ss(d, 268, 302), bloom: ss(d, 104, 118) * (1 - ss(d, 138, 150)), grass: .12 + .88 * ss(d, 85, 125) * (1 - ss(d, 310, 345)) };
 }
+
+/** Minute of the day when the evening sun stands about seven degrees high. */
+export function golden(day: Date) { const d = new Date(day); for (let m = 13 * 60; m < 21 * 60; m += 5) { d.setHours(0, m); if (bodyDir(d).y < .12) return m; } return 1140; }

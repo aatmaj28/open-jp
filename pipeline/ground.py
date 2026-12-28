@@ -114,7 +114,11 @@ def build(ij):
     fine = dict(granite=5, road=5, concrete=5, brick=5, drive=5, parking=5)
     def span(d, v): s = np.clip(((v - d["a"]) @ d["u"] - d["s"][0]) / (d["s"][1] - d["s"][0]), 0, 1); return d["z"][0] + (d["z"][1] - d["z"][0]) * s
     top = [(k, polys(g.intersection(b)), d) for d in decks for k, g in (("road", d["road"]), ("concrete", polys(d["poly"].difference(d["road"]))))]      # bridges: a flat run from bank to bank
-    for k, g, d in [(k, g, None) for k, g in reg.items()] + [q for q in top if not q[1].is_empty]:
+    parts = []
+    for k, g in reg.items():                          # the gravel is cut along every track, so no triangle spans two tracks at different heights
+        bed = polys(g.intersection(cut.beds)) if k == "ballast" else Polygon()
+        parts += [(k, q, None) for q in ((bed, polys(g.difference(bed))) if not bed.is_empty else (g,)) if not q.is_empty]
+    for k, g, d in parts + [q for q in top if not q[1].is_empty]:
         v, t = drape(g, fine.get(k, 5), x0, y0)
         if not len(v): continue
         z = lift(v, k) if d is None else span(d, v) + (DOWN if k == "road" else UP)

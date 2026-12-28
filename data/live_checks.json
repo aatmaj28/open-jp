@@ -7,17 +7,17 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "3002 frames, 7067 m driven in all, largest step beyond 45 m a second: 0.01 m (O-548D5D5F)"
+  "result": "3002 frames, 7330 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.23 m in one frame"
+  "result": "largest 0.02 m in one frame"
  },
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 23.6 m to the nearest report before or after that moment, 90% within 48.0 m, 266 samples"
+  "result": "median 17.6 m to the nearest report before or after that moment, 90% within 45.0 m, 652 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -27,7 +27,7 @@
  {
   "check": "Following keeps the vehicle in view",
   "ok": true,
-  "result": "24 m away"
+  "result": "26 m away"
  },
  {
   "check": "Riding puts the visitor inside the vehicle",
@@ -67,7 +67,7 @@
  {
   "check": "A hidden tab asks for nothing, and starts again when shown",
   "ok": true,
-  "result": "0 questions in 14 s hidden, 4 within 2 s of coming back"
+  "result": "0 questions in 14 s hidden, 2 within 2 s of coming back"
  },
  {
   "check": "Choosing another time hides the real vehicles and stops asking",
@@ -80,9 +80,89 @@
   "result": "none"
  },
  {
+  "check": "Rush hour: going live starts all four feeds",
+  "ok": true,
+  "result": "86 vehicles on the map, feeds ok, ok, ok, ok"
+ },
+ {
+  "check": "Rush hour: vehicles move without jumps",
+  "ok": true,
+  "result": "3001 frames, 17900 m driven in all, largest step beyond 45 m a second: 0.04 m (G-10004)"
+ },
+ {
+  "check": "Rush hour: vehicles do not roll backwards",
+  "ok": true,
+  "result": "largest 0.04 m in one frame"
+ },
+ {
+  "check": "Rush hour: vehicles are drawn where they were reported",
+  "ok": true,
+  "result": "median 10.4 m to the nearest report before or after that moment, 90% within 41.5 m, 1859 samples"
+ },
+ {
+  "check": "Rush hour: a vehicle card gives route, destination and next stop",
+  "ok": true,
+  "result": "× / Bus 8 to Kenmore / Bus number 1833 / FollowSit inside / Next stop / At Ruggles St @ Huntington Ave now / On board"
+ },
+ {
+  "check": "Rush hour: following keeps the vehicle in view",
+  "ok": true,
+  "result": "26 m away"
+ },
+ {
+  "check": "Rush hour: riding puts the visitor inside the vehicle",
+  "ok": true,
+  "result": "true"
+ },
+ {
+  "check": "Rush hour: escape gets off",
+  "ok": true,
+  "result": "yes"
+ },
+ {
+  "check": "Rush hour: riding goes on underground",
+  "ok": true,
+  "result": "train O-548D6550"
+ },
+ {
+  "check": "Rush hour: a station card lists live arrivals in plain words",
+  "ok": true,
+  "result": "Forest Hills: Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 21 to Forest Hills / Show it on the map / now / Bus 34 to Forest Hills / Show it on the map"
+ },
+ {
+  "check": "Rush hour: a dock card counts bikes, electric bikes and empty docks",
+  "ok": true,
+  "result": "× / Walnut Ave at Humboldt Ave / Bluebikes dock / Bikes / 8 / Electric bikes / 2 / Empty docks"
+ },
+ {
+  "check": "Rush hour: never more than 20 questions a minute to the MBTA",
+  "ok": true,
+  "result": "most in any minute: 12, also while opening 25 stops in 9 seconds"
+ },
+ {
+  "check": "Rush hour: vehicles are asked for in one call",
+  "ok": true,
+  "result": "15 calls"
+ },
+ {
+  "check": "Rush hour: a hidden tab asks for nothing, and starts again when shown",
+  "ok": true,
+  "result": "0 questions in 14 s hidden, 5 within 2 s of coming back"
+ },
+ {
+  "check": "Rush hour: choosing another time hides the real vehicles and stops asking",
+  "ok": true,
+  "result": "0 vehicles, button says \"Go live\""
+ },
+ {
+  "check": "Rush hour: no errors on the page",
+  "ok": true,
+  "result": "none"
+ },
+ {
   "check": "A position older than 90 seconds is faded and says so",
   "ok": true,
-  "result": "11 of 29 old, drawn at 42%. \"Its position is old: last heard 8 minutes ago. It is drawn faded where it was then.\""
+  "result": "14 of 29 old, drawn at 42%. \"Its position is old: last heard 8 minutes ago. It is drawn faded where it was then.\""
  },
  {
   "check": "With the MBTA feed down, the page says so and the rest works",
@@ -92,7 +172,7 @@
  {
   "check": "It recovers by itself",
   "ok": true,
-  "result": "29 on the map. Updated 5 seconds ago."
+  "result": "29 on the map. Updated 3 seconds ago."
  },
  {
   "check": "When the feed stops later, it says when it was last heard",
@@ -103,6 +183,46 @@
   "check": "No errors with a feed down",
   "ok": true,
   "result": "none"
+ },
+ {
+  "check": "On a crowded wifi the vehicles keep coming, less often, and the page says why",
+  "ok": true,
+  "result": "27 vehicles, shown 24 s behind. 29 on the map. Updated 0 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 15 seconds."
+ },
+ {
+  "check": "It does not press on when refused",
+  "ok": true,
+  "result": "1 refusals in 150 seconds, 14 questions in all, most in any minute 7"
+ },
+ {
+  "check": "A stop card opened at a full moment says when arrivals will come",
+  "ok": true,
+  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are lookin"
+ },
+ {
+  "check": "With nothing left for this page, vehicles fade where they were last heard and the reason stays",
+  "ok": true,
+  "result": "29 of 29 faded. 29 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 60 seconds."
+ },
+ {
+  "check": "When the others leave, it recovers by itself",
+  "ok": true,
+  "result": "32 vehicles again after 1 s"
+ },
+ {
+  "check": "No errors on a crowded wifi",
+  "ok": true,
+  "result": "none"
+ },
+ {
+  "check": "With the proxy, a crowded wifi is not noticed",
+  "ok": true,
+  "result": "29 vehicles, 2 questions to the MBTA by the page, 4 by the proxy"
+ },
+ {
+  "check": "When the proxy stops, the page asks the MBTA itself again",
+  "ok": true,
+  "result": "26 vehicles"
  },
  {
   "check": "Rain falls and wets the streets",

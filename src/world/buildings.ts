@@ -4,7 +4,7 @@ import { materials, surface } from '../engine/shared';
 import type { SignSpec } from './buildgen';
 
 export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }), {
-  key: 'shell', vpars: 'attribute vec4 aC;attribute float aB;flat varying float vK;varying vec3 vC;flat varying float vB;', vmain: 'vK=aC.w*255.;vC=aC.rgb;vB=aB;', pars: 'flat varying float vK;varying vec3 vC;flat varying float vB;',
+  key: 'shell', ink: 'ink(inkOf(vI0),1.);', vpost: 'if(aB<-776.&&aB>-778.){float d=distance(wp0.xyz,cameraPosition),r=-777.-aB,m=max(r,.55*d*uPix*(1.-smoothstep(90.,170.,d)));wp0.xyz+=vWN*(m-r);vC=mix(vec3(.62,.66,.70),vC,.25+.75*r/m);}', vpars: 'uniform float uPix;attribute vec4 aC;attribute float aB,aI;flat varying float vK;varying vec3 vC;flat varying float vB;flat varying highp float vI0;', vmain: 'vK=aC.w*255.;vC=aC.rgb;vB=aB;vI0=aI;', pars: 'flat varying float vK;varying vec3 vC;flat varying float vB;flat varying highp float vI0;',
   surf: `int k=int(vK+.5);vec3 c=pow(vC,vec3(2.2));vec3 n=sN;vec2 t=normalize(vec2(n.z,-n.x)+1e-5);float u=dot(vW.xz,t),v=vW.y;vec2 p=vec2(u,v);sPorous=abs(n.y)>.5?.6:.35;float up=n.y;
  if(k<=6&&v<vB&&up<.5){k=30;}
  float big=fbm(vec2(u*.35+t.x*7.,v*.3)),streak=fbm(vec2(u*3.1,v*.22+t.y*5.));
@@ -50,7 +50,7 @@ shellMat.side = THREE.FrontSide;
 const uLit = { value: .45 };
 export const windowsLit = uLit;
 export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06, envMapIntensity: 1 }), {
-  key: 'glass', vpars: 'attribute vec4 aUV;attribute vec4 aS;attribute vec4 aC;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', vmain: 'vU=aUV;vS=aS;vC=aC.rgb;', pars: 'uniform float uLit;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', noWeather: true,
+  key: 'glass', ink: 'ink(inkOf(vI0),.62);', vpars: 'attribute float aI;flat varying highp float vI0;attribute vec4 aUV;attribute vec4 aS;attribute vec4 aC;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', vmain: 'vI0=aI;vU=aUV;vS=aS;vC=aC.rgb;', pars: 'flat varying highp float vI0;uniform float uLit;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', noWeather: true,
   surf: `float kd=vS.x,sd=vS.y,shop=vS.z;vec2 p=vU.xy,s=vU.zw;vec3 n=sN,t=vec3(n.z,0,-n.x);float pix=max(fwidth(p.x),fwidth(p.y));
  float fr=0.;float e=kd>4.5&&kd<6.5?.045:kd>5.5?.02:.052;vec2 b=min(p,s-p);fr=1.-smoothstep(e-pix*.5,e+pix*.5,min(b.x,b.y));float mid=s.y*.5;bool sash=kd<2.5||kd>11.5;vec3 fcol=pow(vC,vec3(2.2));
  if(sash){float r=abs(p.y-mid);fr=max(fr,1.-smoothstep(.026-pix*.5,.026+pix*.5,r));float mw=.0125,cov=clamp(mw*2./pix,0.,1.);float nx=kd>1.5?3.:kd>.5?2.:0.,ny=kd>1.5?2.:0.;if(nx>0.){vec2 q=vec2((p.x-e)/(s.x-2.*e)*nx,mod(p.y,mid)/mid*max(ny,1.));vec2 w=vec2((s.x-2.*e)/nx,mid/max(ny,1.));float lx=abs(fract(q.x-.5)-.5)*w.x,ly=ny>0.?abs(fract(q.y-.5)-.5)*w.y:9.;fr=max(fr,(1.-smoothstep(mw-pix*.5,mw+pix*.5,min(lx,ly)))*cov);}}
@@ -67,7 +67,7 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
  // The upper sash sits a little proud of the lower one.
  float shade=1.;if(sash){float below=mid-p.y;shade*=mix(.62,1.,smoothstep(0.,.07,below))*step(0.,below)+step(below,0.);}shade*=mix(.55,1.,smoothstep(e,e+.10,s.y-p.y))*mix(.75,1.,smoothstep(e,e+.05,b.x));
  // A room behind the glass, found by following the line of sight.
- vec3 V=normalize(vW-cameraPosition);vec3 d=vec3(dot(V,t),V.y,-dot(V,n));d.z=max(d.z,.04);bool big=kd>4.5&&kd<6.5;float r1=h11(sd*913.),r2=h11(sd*577.),r3=h11(sd*271.),r4=h11(sd*1291.);float D=big?4.5+4.*r4:3.6;float along=dot(vW,t);vec2 rs=big?vec2(5.5,3.1):vec2(3.4,2.65);vec2 o=big?vec2(mod(along+sd*3.,rs.x),p.y+.5):vec2(p.x+rs.x*.5-s.x*.5+(sd-.5),p.y+.75);
+ vec3 V=normalize(vW-cameraPosition);vec3 d=vec3(dot(V,t),V.y,-dot(V,n));d.z=max(d.z,.04);d.xy+=vec2(d.x<0.?-1e-4:1e-4,d.y<0.?-1e-4:1e-4);bool big=kd>4.5&&kd<6.5;float r1=h11(sd*913.),r2=h11(sd*577.),r3=h11(sd*271.),r4=h11(sd*1291.);float D=big?4.5+4.*r4:3.6;float along=dot(vW,t);vec2 rs=big?vec2(5.5,3.1):vec2(3.4,2.65);vec2 o=big?vec2(mod(along+sd*3.,rs.x),p.y+.5):vec2(p.x+rs.x*.5-s.x*.5+(sd-.5),p.y+.75);
  vec2 tw=vec2((d.x>0.?rs.x-o.x:-o.x)/(abs(d.x)<1e-4?1e-4:d.x),(d.y>0.?rs.y-o.y:-o.y)/(abs(d.y)<1e-4?1e-4:d.y));float tz=D/d.z,tt=min(min(tw.x,tw.y),tz);if(big)tt=min(tw.y,tz);vec3 h=vec3(o,0.)+d*tt;
  vec3 sk=skyAt(normalize(vec3(n.x,.45,n.z)));float day=1.-uNight,cv=0.;vec3 room,cur,cc;vec2 g=p/s;
  if(!big){
@@ -124,10 +124,10 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
 });
 glassMat.userData.uniforms = { uLit };
 
-const G = (o: any, list: [string, number, boolean][]) => (l: any) => { const g = new THREE.BufferGeometry(); for (const [n, k, q] of list) g.setAttribute(n, o.attr[n] ??= new THREE.BufferAttribute(o[{ position: 'p', normal: 'n', aC: 'c', aB: 'b', aUV: 'uv', aS: 's' }[n]!], k, q)); g.setIndex(new THREE.BufferAttribute(l.i, 1)); const b = new THREE.Box3(new THREE.Vector3(l.b[0], l.b[1], l.b[2]), new THREE.Vector3(l.b[3], l.b[4], l.b[5])); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); return g; };
-/** Meshes for the square cells a worker cut a tile into. All cells of a tile share one vertex buffer. */
-export function cellMeshes(o: any, glass = false) {
-  o.attr ??= {}; const mk = G(o, glass ? [['position', 3, false], ['normal', 3, false], ['aUV', 4, false], ['aS', 4, false], ['aC', 4, true]] : [['position', 3, false], ['normal', 4, true], ['aC', 4, true], ['aB', 1, false]]);
+const G = (o: any, list: [string, number, boolean][]) => (l: any) => { const g = new THREE.BufferGeometry(); for (const [n, k, q] of list) g.setAttribute(n, o.attr[n] ??= new THREE.BufferAttribute(o[{ position: 'p', normal: 'n', aC: 'c', aB: 'b', aUV: 'uv', aS: 's' }[n]!], k, q)); if (o.attr.aI) g.setAttribute('aI', o.attr.aI); g.setIndex(new THREE.BufferAttribute(l.i, 1)); const b = new THREE.Box3(new THREE.Vector3(l.b[0], l.b[1], l.b[2]), new THREE.Vector3(l.b[3], l.b[4], l.b[5])); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); return g; };
+/** Meshes for the square cells a worker cut a tile into. All cells of a tile share one vertex buffer. first: number of the tile's first building, so each vertex knows whose it is. */
+export function cellMeshes(o: any, glass = false, first = -1) {
+  o.attr ??= {}; if (first >= 0 && o.id && !o.attr.aI) o.attr.aI = new THREE.BufferAttribute(Float32Array.from(o.id as Uint16Array, v => v + first + 1), 1); const mk = G(o, glass ? [['position', 3, false], ['normal', 3, false], ['aUV', 4, false], ['aS', 4, false], ['aC', 4, true]] : [['position', 3, false], ['normal', 4, true], ['aC', 4, true], ['aB', 1, false]]);
   return (o.cells as any[]).map(l => { const m = new THREE.Mesh(mk(l), glass ? glassMat : shellMat); m.castShadow = !glass; m.receiveShadow = true; m.userData.id = o.id; return m; });
 }
 

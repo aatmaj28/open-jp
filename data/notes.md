@@ -24,15 +24,17 @@
 - **Beyond the map box** the world is simplified: buildings are plain blocks and trees are a texture. The Brookline side of Jamaica Pond and the Riverway has 5,144 plain buildings from MassGIS outlines with heights from the 2021 lidar, marked as lower detail. Other towns outside Boston are still mostly empty, because no height source was found for them.
 - **Landmarks** are modelled from openly licensed photographs and the lidar survey. Sides that no photograph shows are estimated.
 - **Garden and retaining walls:** 7,240 were rebuilt to follow the ground. 1,936 have a height read from the lidar. The rest stand half a metre above the higher side, which is an estimate.
-- **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs. Two spots are not right: the tunnel mouth north of Green Street sits slightly over the Orange Line tracks, and the outermost track at the Forest Hills platforms dips under its gravel.
+- **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs.
 - **The live layer:**
   - Vehicles are shown 20 seconds late, so that they move between two reported places. A reported position can itself be off by several meters.
   - The feed does not give the length or the track of a commuter train, so both are estimated.
   - Arrivals and positions are the MBTA's own and can be wrong or missing. The card says when a position is old.
   - Weather is measured at Logan Airport, about 10 km away, so a local shower can be missed. Puddles and plowed lanes are a general pattern.
   - Ice on the ponds is an estimate. No source reports it.
-  - It was tested with late evening service. Rush hour has not been tested yet.
-- **Two Arboretum close-ups are over budget at High:** the rhododendrons and Hemlock Hill, at about 18.6 ms against a budget of 16.7 ms.
+  - It was tested with one night and one weekday rush hour, Monday, December 28, 2026. That day ran the regular weekday schedule, with the buses that serve schools left out.
+- **Property records are only as good as the City's.** Many older years that end in 0 are estimates, and the card says so. 2,041 buildings have no recorded year and stay white on the colored map. A height read from the laser survey is given for every building, and the number of stories is estimated from it where the record has none, except for public and church buildings.
+- **Addresses:** search knows 15,008 addresses. 99.5% stand on a building in the map. The rest lead to the lot.
+- **Snow and rain** can only be seen in live view, when they are really there.
 
 ## Speed over the whole area
 

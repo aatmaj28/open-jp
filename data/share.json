@@ -1,0 +1,140 @@
+{
+ "limit": 20,
+ "rows": [
+  {
+   "people": 1,
+   "typical": 10,
+   "slow": 10,
+   "unlucky": 10,
+   "faded": 0,
+   "first": 0,
+   "refused": 0
+  },
+  {
+   "people": 2,
+   "typical": 10,
+   "slow": 10,
+   "unlucky": 10,
+   "faded": 0,
+   "first": 0,
+   "refused": 0
+  },
+  {
+   "people": 3,
+   "typical": 10,
+   "slow": 16,
+   "unlucky": 14,
+   "faded": 0,
+   "first": 0,
+   "refused": 1
+  },
+  {
+   "people": 4,
+   "typical": 13,
+   "slow": 24,
+   "unlucky": 25,
+   "faded": 0.1,
+   "first": 0,
+   "refused": 4
+  },
+  {
+   "people": 5,
+   "typical": 16,
+   "slow": 31,
+   "unlucky": 34,
+   "faded": 0.4,
+   "first": 2,
+   "refused": 7
+  },
+  {
+   "people": 6,
+   "typical": 19,
+   "slow": 39,
+   "unlucky": 36,
+   "faded": 0.4,
+   "first": 16,
+   "refused": 10
+  },
+  {
+   "people": 8,
+   "typical": 27,
+   "slow": 53,
+   "unlucky": 50,
+   "faded": 1,
+   "first": 29,
+   "refused": 15
+  },
+  {
+   "people": 10,
+   "typical": 37,
+   "slow": 71,
+   "unlucky": 58,
+   "faded": 1.3,
+   "first": 31,
+   "refused": 20
+  },
+  {
+   "people": 12,
+   "typical": 50,
+   "slow": 79,
+   "unlucky": 78,
+   "faded": 2,
+   "first": 38,
+   "refused": 26
+  },
+  {
+   "people": 15,
+   "typical": 58,
+   "slow": 115,
+   "unlucky": 90,
+   "faded": 6.3,
+   "first": 83,
+   "refused": 34
+  },
+  {
+   "people": 18,
+   "typical": 68,
+   "slow": 122,
+   "unlucky": 138,
+   "faded": 16.9,
+   "first": 86,
+   "refused": 43
+  },
+  {
+   "people": 20,
+   "typical": 75,
+   "slow": 175,
+   "unlucky": 164,
+   "faded": 23.9,
+   "first": 89,
+   "refused": 48
+  },
+  {
+   "people": 25,
+   "typical": 119,
+   "slow": 182,
+   "unlucky": 225,
+   "faded": 34.5,
+   "first": 113,
+   "refused": 55
+  },
+  {
+   "people": 30,
+   "typical": 120,
+   "slow": 239,
+   "unlucky": 900,
+   "faded": 39.8,
+   "first": 197,
+   "refused": 60
+  },
+  {
+   "people": 40,
+   "typical": 120,
+   "slow": 241,
+   "unlucky": 1800,
+   "faded": 43.8,
+   "first": 459,
+   "refused": 66
+  }
+ ]
+}

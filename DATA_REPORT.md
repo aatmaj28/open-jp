@@ -104,15 +104,17 @@ The visitor's browser asks these while the page is live, and stops when the tab 
 - **Beyond the map box** the world is simplified: buildings are plain blocks and trees are a texture. The Brookline side of Jamaica Pond and the Riverway has 5,144 plain buildings from MassGIS outlines with heights from the 2021 lidar, marked as lower detail. Other towns outside Boston are still mostly empty, because no height source was found for them.
 - **Landmarks** are modelled from openly licensed photographs and the lidar survey. Sides that no photograph shows are estimated.
 - **Garden and retaining walls:** 7,240 were rebuilt to follow the ground. 1,936 have a height read from the lidar. The rest stand half a metre above the higher side, which is an estimate.
-- **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs. Two spots are not right: the tunnel mouth north of Green Street sits slightly over the Orange Line tracks, and the outermost track at the Forest Hills platforms dips under its gravel.
+- **The railway:** tracks, the Southwest Corridor cut, platforms and wire frames are built from records and laser points. Wires, ties and the third rail are drawn from photographs.
 - **The live layer:**
   - Vehicles are shown 20 seconds late, so that they move between two reported places. A reported position can itself be off by several meters.
   - The feed does not give the length or the track of a commuter train, so both are estimated.
   - Arrivals and positions are the MBTA's own and can be wrong or missing. The card says when a position is old.
   - Weather is measured at Logan Airport, about 10 km away, so a local shower can be missed. Puddles and plowed lanes are a general pattern.
   - Ice on the ponds is an estimate. No source reports it.
-  - It was tested with late evening service. Rush hour has not been tested yet.
-- **Two Arboretum close-ups are over budget at High:** the rhododendrons and Hemlock Hill, at about 18.6 ms against a budget of 16.7 ms.
+  - It was tested with one night and one weekday rush hour, Monday, December 28, 2026. That day ran the regular weekday schedule, with the buses that serve schools left out.
+- **Property records are only as good as the City's.** Many older years that end in 0 are estimates, and the card says so. 2,041 buildings have no recorded year and stay white on the colored map. A height read from the laser survey is given for every building, and the number of stories is estimated from it where the record has none, except for public and church buildings.
+- **Addresses:** search knows 15,008 addresses. 99.5% stand on a building in the map. The rest lead to the lot.
+- **Snow and rain** can only be seen in live view, when they are really there.
 
 ## Speed over the whole area
 
@@ -157,12 +159,12 @@ The budget is a first view within 3 s and under 15 MB. The built site is 132 MB,
 
 ## Buildings whose gaps are hidden, not corrected
 
-In these 35 buildings a hole in the walls or roof is covered by giving the surface behind it a second side. The shape itself is still wrong there. The size is that of the largest hole seen from any of 24 directions.
+In these 36 buildings a hole in the walls or roof is covered by giving the surface behind it a second side. The shape itself is still wrong there. The size is that of the largest hole seen from any of 24 directions.
 
 | Address | Largest hole | City building number | Tile |
 |---|---:|---:|---|
-| 88R Lambert Ave | 7.54 m² | 11226 | 6,5 |
-| 454-460 Huntington Ave | 6.78 m² | 2435 | 6,10 |
+| 88R Lambert Ave | 7.36 m² | 11226 | 6,5 |
+| 454-460 Huntington Ave | 6.76 m² | 2435 | 6,10 |
 | 455 Forest Hills St | 1.77 m² | 24874 | 0,-7 |
 | 63 Pontiac St | 0.87 m² | 8887 | 3,7 |
 | 30 Sheridan St | 0.86 m² | 7052 | 1,2 |
@@ -172,22 +174,23 @@ In these 35 buildings a hole in the walls or roof is covered by giving the surfa
 | 54 Marmion St | 0.45 m² | 4600 | 3,-1 |
 | 555 Parker St | 0.36 m² | 30775 | 5,9 |
 | no address, outside Boston | 0.22 m² | 32779 | -3,9 |
-| no address, outside Boston | 0.17 m² | 32857 | -3,9 |
 | 4014 Washington St | 0.13 m² | 15543 | -4,-11 |
+| no address, outside Boston | 0.11 m² | 32857 | -3,9 |
 | 88 Day St | 0.09 m² | 7672 | 1,3 |
 | no address, outside Boston | 0.08 m² | 31512 | -7,9 |
-| 71R Spring Park Ave | 0.07 m² | 5452 | 1,0 |
+| 785 Parker St | 0.08 m² | 8675 | 4,6 |
 | 111 Francis St | 0.06 m² | 33106 | 0,10 |
-| 785 Parker St | 0.06 m² | 8675 | 4,6 |
 | 4 Belmore Ter | 0.05 m² | 6355 | 0,1 |
 | 8 Greenley Pl | 0.05 m² | 23684 | 2,-2 |
 | 49 Aldworth St | 0.04 m² | 16948 | -3,-2 |
-| 43 Allandale St | 0.04 m² | 31057 | -6,-6 |
-| 724 Parker St | 0.04 m² | 8889 | 4,7 |
 | 24 Primrose St | 0.03 m² | 15191 | -6,-11 |
+| 43 Allandale St | 0.03 m² | 31057 | -6,-6 |
+| 724 Parker St | 0.03 m² | 8889 | 4,7 |
 | 1-3 Achorn Cir | 0.02 m² | 23103 | -2,-4 |
 | 321 Pond St | 0.02 m² | 17039 | -6,-2 |
+| 3060 Washington St | 0.02 m² | 5394 | 4,0 |
 | 165 Highland St | 0.02 m² | 7860 | 6,4 |
+| 11 Morton St | 0.01 m² | 24875 | -1,-7 |
 | 3 Wenham St | 0.01 m² | 20884 | -2,-9 |
 | 33 Bynner St | 0.01 m² | 7618 | 0,3 |
 | 68 Paul Gore St | 0.01 m² | 6509 | 1,2 |
@@ -211,27 +214,27 @@ In these 35 buildings a hole in the walls or roof is covered by giving the surfa
 | Listed trees on the map against valid records in the mapped area | equal | City 5,349 of 5,349, Arboretum 16,291 of 16,291 | yes |
 | No gaps in walls or roofs: 24 views around every building, a hole of 0.2 m or more counts | none | 0 faults in 12,793 buildings | yes |
 | Every chimney and rooftop unit is bedded in a roof and clears the roof beside it | none unsupported | 0 faults in 13,281 | yes |
-| Every cornice has a wall behind it, and every part touches its building | none detached | 0 faults in 509,454 places tested | yes |
+| Every cornice has a wall behind it, and every part touches its building | none detached | 0 faults in 509,379 places tested | yes |
 | 20 random addresses, 10 in each neighborhood, land on the right building | 20 of 20 | 20 of 20. All 10,579 addresses: 99.4% | yes |
-| No owner names, mailing addresses, emails or keys in the built site | none | none in 368 files (127 MB) | yes |
-| Trees drawn in the browser against trees in the area's data | equal | 93,072 of 93,072, of which 70,998 found by lidar and 434 from OpenStreetMap | yes |
+| No owner names, mailing addresses, emails or keys in the built site | none | none in 373 files (129 MB) | yes |
+| Trees drawn in the browser against trees in the area's data | equal | 93,075 of 93,075, of which 71,001 found by lidar and 434 from OpenStreetMap | yes |
 | The built site opens without errors | none | none | yes |
-| No building floats: lowest wall edge against the ground beside it | at most 0.5 m above ground | 0 of 12793 buildings float, highest gap 0.44 m (below zero means set into the ground) | yes |
+| No building floats: lowest wall edge against the ground beside it | at most 0.5 m above ground | 0 of 12793 buildings float, highest gap -0.25 m (below zero means set into the ground) | yes |
 | No building sinks: stated ground level against the ground around it | within 0.5 m | 0 of 12793 buildings are off, largest 0.41 m | yes |
-| Every wall stands on its own building | none more than 0.4 m outside | 0 of 383,001 walls outside | yes |
+| Every wall stands on its own building | none more than 0.4 m outside | 0 of 383,171 walls outside | yes |
 
 ## Checks of the live layer
 
-Run by `tools/live.mjs` with 12 minutes of real MBTA, Bluebikes and weather answers recorded on the night of December 27, 2026, so the result can be repeated. Rain, snow, fog and failing feeds are made up for the test only.
+Run by `tools/live.mjs` with real MBTA, Bluebikes and weather answers, so the result can be repeated: 12 minutes from the night of December 27, 2026, and 12 minutes from the rush hour of Monday, December 28, 2026, 7:46 to 7:58 am. Rain, snow, fog and failing feeds are made up for the test only.
 
 | Check | Result | Passed |
 |---|---|---|
 | Going live starts all four feeds | 29 vehicles on the map, feeds ok, ok, ok, ok | yes |
-| Vehicles move without jumps | 3002 frames, 7067 m driven in all, largest step beyond 45 m a second: 0.01 m (O-548D5D5F) | yes |
-| Vehicles do not roll backwards | largest 0.23 m in one frame | yes |
-| Vehicles are drawn where they were reported | median 23.6 m to the nearest report before or after that moment, 90% within 48.0 m, 266 samples | yes |
+| Vehicles move without jumps | 3002 frames, 7330 m driven in all, largest step beyond 45 m a second: 0.00 m | yes |
+| Vehicles do not roll backwards | largest 0.02 m in one frame | yes |
+| Vehicles are drawn where they were reported | median 17.6 m to the nearest report before or after that moment, 90% within 45.0 m, 652 samples | yes |
 | A vehicle card gives route, destination and next stop | × / Bus 15 to Fields Corner / Bus number 1818 / FollowSit inside / Next stop / At Ruggles now / On board | yes |
-| Following keeps the vehicle in view | 24 m away | yes |
+| Following keeps the vehicle in view | 26 m away | yes |
 | Riding puts the visitor inside the vehicle | true | yes |
 | Escape gets off | yes | yes |
 | Riding goes on underground | train O-548D6184 | yes |
@@ -239,14 +242,38 @@ Run by `tools/live.mjs` with 12 minutes of real MBTA, Bluebikes and weather answ
 | A dock card counts bikes, electric bikes and empty docks | × / Roxbury Crossing T Stop - Columbus Ave at Tremont St / Bluebikes dock / Bikes / 7 / Electric bikes / 2 / Empty docks | yes |
 | Never more than 20 questions a minute to the MBTA | most in any minute: 12, also while opening 25 stops in 9 seconds | yes |
 | Vehicles are asked for in one call | 15 calls | yes |
-| A hidden tab asks for nothing, and starts again when shown | 0 questions in 14 s hidden, 4 within 2 s of coming back | yes |
+| A hidden tab asks for nothing, and starts again when shown | 0 questions in 14 s hidden, 2 within 2 s of coming back | yes |
 | Choosing another time hides the real vehicles and stops asking | 0 vehicles, button says "Go live" | yes |
 | No errors on the page | none | yes |
-| A position older than 90 seconds is faded and says so | 11 of 29 old, drawn at 42%. "Its position is old: last heard 8 minutes ago. It is drawn faded where it was then." | yes |
+| Rush hour: going live starts all four feeds | 86 vehicles on the map, feeds ok, ok, ok, ok | yes |
+| Rush hour: vehicles move without jumps | 3001 frames, 17900 m driven in all, largest step beyond 45 m a second: 0.04 m (G-10004) | yes |
+| Rush hour: vehicles do not roll backwards | largest 0.04 m in one frame | yes |
+| Rush hour: vehicles are drawn where they were reported | median 10.4 m to the nearest report before or after that moment, 90% within 41.5 m, 1859 samples | yes |
+| Rush hour: a vehicle card gives route, destination and next stop | × / Bus 8 to Kenmore / Bus number 1833 / FollowSit inside / Next stop / At Ruggles St @ Huntington Ave now / On board | yes |
+| Rush hour: following keeps the vehicle in view | 26 m away | yes |
+| Rush hour: riding puts the visitor inside the vehicle | true | yes |
+| Rush hour: escape gets off | yes | yes |
+| Rush hour: riding goes on underground | train O-548D6550 | yes |
+| Rush hour: a station card lists live arrivals in plain words | Forest Hills: Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 21 to Forest Hills / Show it on the map / now / Bus 34 to Forest Hills / Show it on the map | yes |
+| Rush hour: a dock card counts bikes, electric bikes and empty docks | × / Walnut Ave at Humboldt Ave / Bluebikes dock / Bikes / 8 / Electric bikes / 2 / Empty docks | yes |
+| Rush hour: never more than 20 questions a minute to the MBTA | most in any minute: 12, also while opening 25 stops in 9 seconds | yes |
+| Rush hour: vehicles are asked for in one call | 15 calls | yes |
+| Rush hour: a hidden tab asks for nothing, and starts again when shown | 0 questions in 14 s hidden, 5 within 2 s of coming back | yes |
+| Rush hour: choosing another time hides the real vehicles and stops asking | 0 vehicles, button says "Go live" | yes |
+| Rush hour: no errors on the page | none | yes |
+| A position older than 90 seconds is faded and says so | 14 of 29 old, drawn at 42%. "Its position is old: last heard 8 minutes ago. It is drawn faded where it was then." | yes |
 | With the MBTA feed down, the page says so and the rest works | The MBTA feed is not answering. The rest of the map still works. | yes |
-| It recovers by itself | 29 on the map. Updated 5 seconds ago. | yes |
+| It recovers by itself | 29 on the map. Updated 3 seconds ago. | yes |
 | When the feed stops later, it says when it was last heard | The MBTA feed is not answering. Last heard at 11:35 PM. The rest of the map still works. | yes |
 | No errors with a feed down | none | yes |
+| On a crowded wifi the vehicles keep coming, less often, and the page says why | 27 vehicles, shown 24 s behind. 29 on the map. Updated 0 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, th | yes |
+| It does not press on when refused | 1 refusals in 150 seconds, 14 questions in all, most in any minute 7 | yes |
+| A stop card opened at a full moment says when arrivals will come | Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are lookin | yes |
+| With nothing left for this page, vehicles fade where they were last heard and the reason stays | 29 of 29 faded. 29 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated a | yes |
+| When the others leave, it recovers by itself | 32 vehicles again after 1 s | yes |
+| No errors on a crowded wifi | none | yes |
+| With the proxy, a crowded wifi is not noticed | 29 vehicles, 2 questions to the MBTA by the page, 4 by the proxy | yes |
+| When the proxy stops, the page asks the MBTA itself again | 26 vehicles | yes |
 | Rain falls and wets the streets | 11:35 PM in Boston Heavy Rain, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM | yes |
 | Snow falls and lies on the ground | 11:35 PM in Boston Light Snow, 27 °F (-3 °C). Wind 9 mph from the northeast. About 5 in of snow lies on the ground. From Logan Airport, 11:35 PM. Snow depth from the Open-Meteo model | yes |
 | Fog hides distance | 11:35 PM in Boston Fog, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM (extinction 0.0085 a metre) | yes |

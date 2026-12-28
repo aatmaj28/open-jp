@@ -34,7 +34,7 @@ if c.exists():
 v = ROOT / "data" / "live_checks.json"
 if v.exists():
     R = json.loads(v.read_text()); R = R["checks"] if isinstance(R, dict) else R
-    L += ["", "## Checks of the live layer", "", "Run by `tools/live.mjs` with 12 minutes of real MBTA, Bluebikes and weather answers recorded on the night of December 27, 2026, so the result can be repeated. Rain, snow, fog and failing feeds are made up for the test only.", "", "| Check | Result | Passed |", "|---|---|---|"]
+    L += ["", "## Checks of the live layer", "", "Run by `tools/live.mjs` with real MBTA, Bluebikes and weather answers, so the result can be repeated: 12 minutes from the night of December 27, 2026, and 12 minutes from the rush hour of Monday, December 28, 2026, 7:46 to 7:58 am. Rain, snow, fog and failing feeds are made up for the test only.", "", "| Check | Result | Passed |", "|---|---|---|"]
     for r in R: L.append(f"| {r['check']} | {str(r['result']).replace('|', '/')[:220]} | {'yes' if r['ok'] else '**no**'} |")
 # The same sources in plain words, for the About panel.
 WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets, sidewalks, trees, lamps, poles, hydrants, signals, addresses and property records. The names and postal addresses of owners are left out", "https://data.boston.gov"),

@@ -19,7 +19,9 @@ export const U = {
   uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uRain: { value: 0 }, uIce: { value: 0 }, uBlow: { value: 1 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 },
   uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampF: { value: black as THREE.Texture }, uLampFBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
   // Which tiles stand in full detail, how far full trees reach, and where the viewer is.
-  uMask: { value: black as THREE.Texture }, uMeshR: { value: new THREE.Vector2(0, 0) }, uEye: { value: new THREE.Vector3() }, uMs: { value: 4 },      // uMs: samples per pixel
+  uMask: { value: black as THREE.Texture }, uMeshR: { value: new THREE.Vector2(0, 0) }, uEye: { value: new THREE.Vector3() }, uMs: { value: 4 }, uPix: { value: .001 },      // uMs: samples per pixel
+  // Colored maps: one texel of ink for every building, and how far the world has turned to paper, from 0 to 1.
+  uInk: { value: black as THREE.Texture }, uPaper: { value: 0 },
   // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
   uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },
 };
@@ -50,9 +52,14 @@ vec3 haze(vec3 c,vec3 w){vec3 v=w-cameraPosition;float L=length(v);vec3 d=v/max(
  float b=uHaze.y,h0=max(cameraPosition.y-uHaze.z,0.),k=b*d.y*L;float od=uHaze.x*exp(-b*h0)*L*(abs(k)<1e-3?1.:(1.-exp(-k))/k);
  float f=1.-exp(-od);vec3 s=skyAt(normalize(vec3(d.x,max(d.y,.035)+.02,d.z)));return mix(c,s,clamp(f*uHaze.w,0.,1.));}`;
 
-export interface Surface { key: string; pars?: string; vpars?: string; vmain?: string; surf: string; vpost?: string; light?: string; noWeather?: boolean; cheap?: boolean; /** Snow also clings to sloping sides, as on branches. */ cling?: boolean }
+export interface Surface { key: string; pars?: string; vpars?: string; vmain?: string; surf: string; vpost?: string; light?: string; noWeather?: boolean; cheap?: boolean; /** Snow also clings to sloping sides, as on branches. */ cling?: boolean; /** On a colored map: what a building or tree of this kind is painted with, given as ink(number). Everything else turns to paper. */ ink?: string }
 
 export const materials: THREE.Material[] = [];
+
+// Paper keeps the lie of the land and lets go of most color. ink() paints on it.
+const PAPER = `void paper(){float y=dot(sAlb,vec3(.3,.6,.1));vec3 c=mix(vec3(1.,.985,.95),sAlb/max(y,.01),.14)*min(.88,.52+.70*sqrt(y));sAlb=mix(sAlb,c,uPaper);sEmi*=1.-uPaper;sMetal*=1.-uPaper;sRough=mix(sRough,.95,uPaper);sN=normalize(mix(sN,gN0,uPaper*.8));sAO=mix(sAO,1.,uPaper*.5);}
+void ink(vec4 c,float k){if(c.a<.5){paper();return;}float y=dot(sAlb,vec3(.3,.6,.1));sAlb=mix(sAlb,pow(c.rgb,vec3(2.45))*.60*k*clamp(.88+y*.6,.88,1.1),uPaper);sEmi*=1.-uPaper;sMetal*=1.-uPaper;sRough=mix(sRough,.9,uPaper);sN=normalize(mix(sN,gN0,uPaper*.6));sAO=mix(sAO,1.,uPaper*.5);}
+vec4 inkOf(float id){int i=int(id+.5)-1;return i<0?vec4(0):texelFetch(uInk,ivec2(i&127,i>>7),0);}`;
 
 // Sunlight also passes through thin things such as leaves and awnings, using the same shadow test as the front.
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getSunShadow', '( directLight.visible && receiveShadow && ( sTrans > 0. || dot( geometryNormal, directLight.direction ) > 0. ) ) ? getSunShadow').replace(/(getSunShadow[\s\S]*?RE_Direct\([^;]*;)/, `$1
@@ -93,12 +100,13 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
       .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
 ${HERE}
 ${BYTES}
 ${HAZE}\n${FAST}
-vec3 sAlb,sN,sEmi;float sRough,sMetal,sAO,sPorous,sTrans,sPlow,sHold;
+vec3 sAlb,sN,sEmi,gN0;float sRough,sMetal,sAO,sPorous,sTrans,sPlow,sHold;
 ${s.pars ?? ''}
+${PAPER}
 // Rings where raindrops land.
 vec2 rings(vec2 p){vec2 g=vec2(0);for(int i=0;i<2;i++){vec2 q=p*(i==0?3.1:4.7)+float(i)*17.3,c=floor(q),o=(h22(c)-.5)*.5,e=q-c-.5-o;float t=fract(uTime*1.3+h21(c+3.)),r=length(e),k=r-t*.42;g+=e/max(r,.02)*sin(k*70.)*smoothstep(.07,0.,abs(k))*(1.-t);}return g;}
 void surf(){${s.surf}}
@@ -113,11 +121,12 @@ vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<
 #ifdef DOUBLE_SIDED
  sN*=gl_FrontFacing?1.:-1.;
 #endif
- vec3 gN=sN;surf();
+ vec3 gN=sN;gN0=sN;surf();
 ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
  if(uWet>.001){float wetA=uWet*mix(.55,1.,up)*step(sPlow,1.5);float pd0=.62+.26*(1.-sHold),pud=uWet*smoothstep(pd0,pd0+.10,vn(vW.xz*.22)+.18*vn(vW.xz*1.3))*smoothstep(.985,.999,gN.y)*sPorous;float hd=max(sHold,pud);
  sAlb*=mix(1.,.55,wetA*sPorous);sRough=mix(sRough,mix(.44,.04,pud),wetA*.85*mix(.22,1.,hd));sN=normalize(mix(sN,gN,pud));if(uRain>.01&&up>.97&&wetA>0.){float L=distance(vW,cameraPosition);if(L<15.)sN=normalize(sN+vec3(rings(vW.xz),0.).xzy*uRain*(.07+.22*pud)*hd*smoothstep(15.,4.,L));}sHold=hd*step(sPlow,1.5)*smoothstep(.90,.96,gN.y);}
  if(uSnow>.001){float sn=max(0.,1.-sPlow)*uSnow*smoothstep(${s.cling ? '-.05,.45' : '.45,.75'},gN.y+(vn(vW.xz*1.7)-.5)*.25);sHold*=1.-.94*sn;sAlb=mix(sAlb,vec3(.86,.89,.94),sn);sRough=mix(sRough,.75,sn);sN=normalize(mix(sN,gN,sn*.85));sMetal*=1.-sn;}`}
+ if(uPaper>.001){${s.ink ?? 'paper();'}}
  diffuseColor.rgb=sAlb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sRough,.03,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=sMetal;')
@@ -133,7 +142,7 @@ ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
 #elif defined(BAKE)
  gl_FragColor=vec4(sN*.5+.5,diffuseColor.a);
 #else
- gl_FragColor.rgb=haze(gl_FragColor.rgb,vW);
+ if(uPaper<.5)gl_FragColor.rgb=haze(gl_FragColor.rgb,vW);
 #ifdef OPAQUE
  gl_FragColor.a=sHold; // how much rain lies on it, for the reflections in post.ts
 #endif
