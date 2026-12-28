@@ -1,9 +1,9 @@
-"""Trees, shrubs, street furniture and surveyed walls for each tile. usage: props.py hero | i j ..."""
+"""Trees, shrubs, street furniture and surveyed walls for each tile. usage: props.py all | detail | hero | i j ..."""
 import csv, io, json, pickle, sys, zipfile, zlib
 import geopandas as gpd, numpy as np, pandas as pd, shapely
 from shapely.geometry import LineString, Point, box
 from geo import *
-from ground import HERO, OUT
+from area import TILES as OUT, targets
 from terrain import Dem
 from viz import cloud
 import imagery as im
@@ -30,8 +30,19 @@ def stops():
     return rows
 
 
+def stations(dem):
+    """Every rapid transit station in the box, at its GTFS position, with the platforms that belong to it."""
+    r = list(csv.DictReader(io.StringIO(zipfile.ZipFile(RAW / "transit/gtfs.zip").read("stops.txt").decode("utf-8-sig")))); kids = {}
+    for s in r:
+        if s.get("vehicle_type") in ("0", "1", "2") and s["location_type"] in ("0", ""): kids.setdefault(s["parent_station"] or s["stop_id"], set()).add(int(s["vehicle_type"]))
+    out = []
+    for s in r:
+        if s["stop_id"] in kids and s["stop_lon"] and WEST < float(s["stop_lon"]) < EAST and SOUTH < float(s["stop_lat"]) < NORTH: x, y = map(float, ll(float(s["stop_lon"]), float(s["stop_lat"]))); out.append(dict(id=s["stop_id"], name=s["stop_name"], x=round(x, 2), y=round(y, 2), z=round(float(dem([x], [y])[0]), 2), modes=sorted(kids[s["stop_id"]])))
+    (ROOT / "public/data/stations.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False)); print(len(out), "stations:", ", ".join(s["name"] for s in out)); return out
+
+
 def main(T):
-    dem = Dem(); t = pd.read_parquet(WORK / "trees.parquet"); I = np.load(WORK / "imagery.npy", mmap_mode="r"); o = osm(); nodes = o[o.kind == "node"]
+    dem = Dem(); stations(dem); t = pd.read_parquet(WORK / "trees.parquet"); I = np.load(WORK / "imagery.npy", mmap_mode="r"); o = osm(); nodes = o[o.kind == "node"]
     c = ((t.x - im.X0) / .5).astype(int).clip(3, I.shape[2] - 4).values; r = ((t.y - im.Y0) / .5).astype(int).clip(3, I.shape[1] - 4).values
     nd = np.mean([(I[3, r + a, c + b].astype(float) - I[0, r + a, c + b]) / (I[3, r + a, c + b].astype(float) + I[0, r + a, c + b] + 1) for a in (-2, 0, 2) for b in (-2, 0, 2)], 0); t["nd"] = nd
     rng = lambda s: zlib.crc32(s.encode()) / 2**32
@@ -55,6 +66,7 @@ def main(T):
     mon = np.nonzero((t.src == "lidar").values & (np.hypot(t.x + 276.2, t.y + 605.1) < 3.4).values)[0]; edge = np.union1d(edge, mon)
     t = t.drop(t.index[edge]).reset_index(drop=True); (WORK / "tree_edges.json").write_text(json.dumps(dict(dropped=len(edge), kept=len(t)))); print("lidar trees that were building edges", len(edge), "trees kept", len(t))
     roads = esri(RAW / "city/cad_roads.json", ["TYPE"]); swk = gpd.read_parquet(WORK / "groundplan.parquet"); swk = swk[swk.layer.isin(["Sidewalk", "Driveway", "Parking"])].reset_index(drop=True)
+    memorials = [shapely.Point(-276.2, -605.1).buffer(5.5), *[(g if g.geom_type in ('Polygon', 'MultiPolygon') else g.centroid).buffer(2.5) for g, t in zip(o.geometry, o.tags) if t.get('historic') in ('monument', 'memorial')]]
     for i, j in T:
         x0, y0 = i * 250, j * 250; b = box(x0, y0, x0 + 250, y0 + 250); inn = lambda x, y: (x >= x0) & (x < x0 + 250) & (y >= y0) & (y < y0 + 250); out = {}
         q = t[inn(t.x, t.y)]; names = sorted({s for s in q.common.dropna()}) ; ix = {n: k for k, n in enumerate(names)}
@@ -73,13 +85,13 @@ def main(T):
             for p in getattr(h, "geoms", [h]):
                 if p.geom_type == "LineString" and p.length > .5: p = p.segmentize(3); v = np.asarray(p.coords)[:, :2]; fe.append([a["barrier"], a.get("fence_type") or a.get("material") or "", np.c_[v, dem(v[:, 0], v[:, 1])].round(2).ravel().tolist()])
         out["fences"] = fe
-        # Shrubs and hedges: patches of low vegetation in the lidar, away from paving.
+        # Shrubs and hedges: patches of low vegetation in the lidar, away from paving and from monuments, whose stone returns look the same.
         P, A = cloud(x0, y0, x0 + 250, y0 + 250); m = (A[:, 0] == 3); P = P[m]; h = P[:, 2] - dem(P[:, 0], P[:, 1]); P, h = P[(h > .5) & (h < 2.4)], h[(h > .5) & (h < 2.4)]
         s = 1.1; n = int(250 / s) + 1; k = ((P[:, 1] - y0) / s).astype(int) * n + ((P[:, 0] - x0) / s).astype(int); cnt = np.bincount(k, minlength=n * n); top = np.zeros(n * n); np.maximum.at(top, k, h); sx = np.bincount(k, P[:, 0], n * n); sy = np.bincount(k, P[:, 1], n * n)
-        g = np.nonzero(cnt >= 5)[0]; X, Y = sx[g] / cnt[g], sy[g] / cnt[g]; pts = shapely.points(X, Y); no = shapely.unary_union([*bld.geometry.iloc[bld.sindex.query(b)].buffer(.25), *roads.geometry.iloc[roads.sindex.query(b)].buffer(.3), *swk.geometry.iloc[swk.sindex.query(b)].buffer(.1)]); shapely.prepare(no); ok = ~shapely.contains(no, pts)
+        g = np.nonzero(cnt >= 5)[0]; X, Y = sx[g] / cnt[g], sy[g] / cnt[g]; pts = shapely.points(X, Y); no = shapely.unary_union([*bld.geometry.iloc[bld.sindex.query(b)].buffer(.25), *roads.geometry.iloc[roads.sindex.query(b)].buffer(.3), *swk.geometry.iloc[swk.sindex.query(b)].buffer(.1), *memorials]); shapely.prepare(no); ok = ~shapely.contains(no, pts)
         out["shrubs"] = np.c_[X[ok], Y[ok], dem(X[ok], Y[ok]), top[g][ok]].round(2).tolist()
         p = OUT / f"p_{i}_{j}.json"; p.write_text(json.dumps(out, separators=(",", ":"))); print(f"tile {i},{j}", {k: len(v) for k, v in out.items() if k != "species"}, f"{p.stat().st_size/1e3:.0f} KB")
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; main(HERO if a in ([], ["hero"]) else [(int(a[k]), int(a[k + 1])) for k in range(0, len(a), 2)])
+    main(targets(sys.argv[1:]))

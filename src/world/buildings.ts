@@ -1,10 +1,10 @@
 // Materials and meshes for buildings: siding, masonry, roofing, glass with rooms behind it, and shop signs.
 import * as THREE from 'three';
-import { surface } from '../engine/shared';
+import { materials, surface } from '../engine/shared';
 import type { SignSpec } from './buildgen';
 
 export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }), {
-  key: 'shell', vpars: 'attribute vec4 aC;attribute float aB;flat varying float vK;varying vec3 vC;varying float vB;', vmain: 'vK=aC.w*255.;vC=aC.rgb;vB=aB;', pars: 'flat varying float vK;varying vec3 vC;varying float vB;',
+  key: 'shell', vpars: 'attribute vec4 aC;attribute float aB;flat varying float vK;varying vec3 vC;flat varying float vB;', vmain: 'vK=aC.w*255.;vC=aC.rgb;vB=aB;', pars: 'flat varying float vK;varying vec3 vC;flat varying float vB;',
   surf: `int k=int(vK+.5);vec3 c=pow(vC,vec3(2.2));vec3 n=sN;vec2 t=normalize(vec2(n.z,-n.x)+1e-5);float u=dot(vW.xz,t),v=vW.y;vec2 p=vec2(u,v);sPorous=abs(n.y)>.5?.6:.35;float up=n.y;
  if(k<=6&&v<vB&&up<.5){k=30;}
  float big=fbm(vec2(u*.35+t.x*7.,v*.3)),streak=fbm(vec2(u*3.1,v*.22+t.y*5.));
@@ -124,25 +124,18 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
 });
 glassMat.userData.uniforms = { uLit };
 
-/** Split a big mesh into square cells that share one vertex buffer, so cells out of view cost nothing. */
-export function cells(o: any, mat: THREE.Material, make: (o: any, m: THREE.Material) => THREE.Mesh | null, size: number) {
-  const whole = make(o, mat); if (!whole) return []; const by = new Map<string, number[]>(), P = o.p as Float32Array, I = o.i as Uint32Array; for (let t = 0; t < I.length; t += 3) { const v = I[t] * 3, k = `${Math.floor(P[v] / size)},${Math.floor(P[v + 2] / size)}`; let l = by.get(k); if (!l) by.set(k, l = []); l.push(I[t], I[t + 1], I[t + 2]); }
-  return [...by.values()].map(l => { const g = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(whole.geometry.attributes)) g.setAttribute(n, a); g.setIndex(new THREE.BufferAttribute(new Uint32Array(l), 1)); const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) b.expandByPoint(v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(g, mat); m.castShadow = whole.castShadow; m.receiveShadow = true; m.userData = whole.userData; return m; });
+const G = (o: any, list: [string, number, boolean][]) => (l: any) => { const g = new THREE.BufferGeometry(); for (const [n, k, q] of list) g.setAttribute(n, o.attr[n] ??= new THREE.BufferAttribute(o[{ position: 'p', normal: 'n', aC: 'c', aB: 'b', aUV: 'uv', aS: 's' }[n]!], k, q)); g.setIndex(new THREE.BufferAttribute(l.i, 1)); const b = new THREE.Box3(new THREE.Vector3(l.b[0], l.b[1], l.b[2]), new THREE.Vector3(l.b[3], l.b[4], l.b[5])); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); return g; };
+/** Meshes for the square cells a worker cut a tile into. All cells of a tile share one vertex buffer. */
+export function cellMeshes(o: any, glass = false) {
+  o.attr ??= {}; const mk = G(o, glass ? [['position', 3, false], ['normal', 3, false], ['aUV', 4, false], ['aS', 4, false], ['aC', 4, true]] : [['position', 3, false], ['normal', 4, true], ['aC', 4, true], ['aB', 1, false]]);
+  return (o.cells as any[]).map(l => { const m = new THREE.Mesh(mk(l), glass ? glassMat : shellMat); m.castShadow = !glass; m.receiveShadow = true; m.userData.id = o.id; return m; });
 }
 
-export function meshFrom(o: any, mat: THREE.Material, cast = true) {
-  if (!o.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(o.n, 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(o.c, 4, true)); g.setAttribute('aB', new THREE.BufferAttribute(o.b, 1)); g.setIndex(new THREE.BufferAttribute(o.i, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; m.userData.id = o.id; return m;
-}
-export function glassFrom(o: any) {
-  if (!o.i.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(o.n, 3)); g.setAttribute('aUV', new THREE.BufferAttribute(o.uv, 4)); g.setAttribute('aS', new THREE.BufferAttribute(o.s, 4)); g.setAttribute('aC', new THREE.BufferAttribute(o.c, 4, true)); g.setIndex(new THREE.BufferAttribute(o.i, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, glassMat); m.receiveShadow = true; m.userData.id = o.id; return m;
-}
-
-const signTex: THREE.CanvasTexture[] = [];
 /** Shop names from OpenStreetMap in plain lettering. The lettering style is illustrative, and no logos are drawn. */
 export function signMesh(list: SignSpec[]) {
   if (!list.length) return null; const W = 2048, rowH = 96, c = document.createElement('canvas'); c.width = W; const scale = 150; let x = 0, y = 0; const at: number[][] = []; for (const s of list) { const w = Math.min(W, Math.round(s.w * scale)), h = Math.min(rowH, Math.round(s.h * scale)); if (x + w > W) { x = 0; y += rowH + 4; } at.push([x, y, w, h]); x += w + 4; } c.height = Math.pow(2, Math.ceil(Math.log2(y + rowH + 4))); const g = c.getContext('2d')!; const F = ['600 {}px "Gill Sans","Avenir Next",sans-serif', '700 {}px Georgia,"Times New Roman",serif', '600 {}px "Avenir Next","Helvetica Neue",Arial,sans-serif', 'italic 600 {}px Georgia,serif', '700 {}px Futura,"Trebuchet MS",sans-serif'];
   const p: number[] = [], n: number[] = [], uv: number[] = [], i: number[] = [], gl: number[] = []; list.forEach((s, k) => { const [a, b, w, h] = at[k]; g.fillStyle = `rgb(${s.bg.map(Math.round)})`; g.fillRect(a, b, w, h); g.strokeStyle = `rgba(${s.fg.map(Math.round)},.35)`; g.lineWidth = 2; if (s.font % 2) g.strokeRect(a + 6, b + 6, w - 12, h - 12); g.fillStyle = `rgb(${s.fg.map(Math.round)})`; g.textAlign = 'center'; g.textBaseline = 'middle'; let z = h * .62; do { g.font = F[s.font].replace('{}', String(Math.round(z))); z *= .95; } while (g.measureText(s.t).width > w * .9 && z > 10); g.fillText(s.t, a + w / 2, b + h / 2 + 2);
     const q = p.length / 3, H = c.height; for (const [e, f] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) { p.push(s.p[0] + s.d[0] * e * s.w, s.p[2] + f * s.h, -(s.p[1] + s.d[1] * e * s.w)); n.push(s.n[0], 0, -s.n[1]); gl.push(s.glow ?? 1); uv.push((a + (e + .5) * w) / W, 1 - (b + (.5 - f) * h) / H); } i.push(q, q + 1, q + 2, q, q + 2, q + 3); });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; signTex.push(t); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute('aG', new THREE.Float32BufferAttribute(gl, 1)); G.setIndex(i);
-  const m = surface(new THREE.MeshStandardMaterial({ map: t }), { key: 'sign', vpars: 'attribute float aG;varying vec2 vQ;varying float vG;', vmain: 'vQ=uv;vG=aG;', pars: 'uniform sampler2D uSign;varying vec2 vQ;varying float vG;', surf: 'vec3 c=texture2D(uSign,vQ).rgb;sAlb=c*.86;sRough=.5;sEmi=c*uNight*.42*vG;' }); m.userData.uniforms = { uSign: { value: t } }; const M = new THREE.Mesh(G, m); M.receiveShadow = true; return M;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setAttribute('aG', new THREE.Float32BufferAttribute(gl, 1)); G.setIndex(i);
+  const m = surface(new THREE.MeshStandardMaterial({ map: t }), { key: 'sign', vpars: 'attribute float aG;varying vec2 vQ;varying float vG;', vmain: 'vQ=uv;vG=aG;', pars: 'uniform sampler2D uSign;varying vec2 vQ;varying float vG;', surf: 'vec3 c=texture2D(uSign,vQ).rgb;sAlb=c*.86;sRough=.5;sEmi=c*uNight*.42*vG;' }); m.userData.uniforms = { uSign: { value: t } }; m.userData.own = () => { t.dispose(); materials.splice(materials.indexOf(m), 1); }; const M = new THREE.Mesh(G, m); M.receiveShadow = true; return M;
 }

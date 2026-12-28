@@ -19,7 +19,7 @@ Choices made while building Open JP, with the reason for each.
 
 ## Pipeline (phase 2)
 
-- **Only the block is exported for now.** Nine 250 m tiles around Monument Square. The rest waits for review of the block.
+- **Only the block was exported at first.** Nine 250 m tiles around Monument Square, until the block had been reviewed.
 - **City 3D models are used as a check, not as the visible shape**, because most are flat 2011 extrusions. Roofs are rebuilt from the 2021 lidar instead. Retaining walls do come from the City models.
 - **Three-decker porches and bays are read from the footprint.** The slanted side is taken as the bay and the square corner as the porch. Where the porch has its own lower roof in the lidar, it is measured. Each porch records which way it was found.
 - **Lidar trees on building edges are dropped** (5,651 across the study area). They were roof edges, not trees. Listed trees are never dropped.
@@ -149,3 +149,27 @@ Most of the building details come from the colour photographs taken since 1985. 
 - **Centre Street shops:** shopfront design, sign colours, awnings and interiors. The bus photographs show parts of the street but not enough to match each shop.
 - **Three deckers and other houses:** porch details, trim and any paint colour not in the City's records. The photographs show the general type, not each house.
 - **Mapillary was not used.** It needs a free access token, even to show whether it covers these streets. Put it in `.env` as `MAPILLARY_TOKEN=...`. That file is ignored by git.
+
+## The whole area (phase 4)
+
+- **Three levels of detail.**
+  1. *Full tiles* of 250 m stand near the viewer: 262 tiles covering Jamaica Plain, Mission Hill, the Arboretum and Jamaica Pond, plus a 250 m margin.
+  2. *A light version of everything* in the map box is always loaded: 12,870 buildings with their recorded walls and roofs, about 97,000 trees, the land and the ponds. Each light tile hides when its full tile is ready.
+  3. *A ring beyond the box* reaches about 6 km further, so the world has no edge and downtown can be seen.
+- **Distant trees are pictures of our own trees.** They are taken when the page opens and again when the season changes, from four heights, with the direction every part faces, so they catch the light like the full ones. No photographs are used.
+- **Distant shadows** come from one wide shadow map that is redrawn only when the sun moves.
+- **Quality picks itself from the frames that reach the screen.** The page starts at Medium. After six smooth seconds it tries High once and goes back if that is too slow. After three slow seconds it steps down, and lowers the resolution last. The graphics chip has its own timer, but a chip with little to do slows itself down, and that made the page drop to Low while it was running perfectly.
+- **The ring beyond the box is simplified on purpose.** Land height is from the USGS 3DEP model and land cover from NLCD 2021. Boston buildings come from the City's building parts, with 73 taller ones outside Boston from OpenStreetMap. Other buildings outside Boston are left out because no height source was found for them. Trees there are a texture, not single trees: the share of ground they cover is the share measured for the same cover class inside the map.
+- **The Arboretum outline is OpenStreetMap's**, because the official boundary layer downloads without shapes.
+- **Rings in the City ground plan were being filled in.** The plan draws the path round a pond as two outlines, one inside the other. Both were filled, which paved the shore of Jamaica Pond, whole courtyards and much of Forest Hills Cemetery. Outlines inside another outline are now holes. Most of the larger holes read as planted ground in the infrared photograph.
+- **Lawns were too often drawn as bare soil.** The photograph was taken in early spring, when resting grass gives a weak signal. The dividing line now sits just above the reading of plain paving.
+- **Round corner towers get real cones.** The roof tool only fits flat planes and bent these roofs into twisted caps. On 62 houses the laser points fall away evenly from a peak, so a cone is built there with the measured peak and eave. Towers without that pattern were left as they were.
+- **Pond levels are measured once per pond**, so the water is flat across tile borders.
+- **At night from the air the exposure is longer**, as it would be on a camera. Street lamps stand at their recorded positions.
+- **Files are stored compressed and unpacked by the page**, so the site is the same size on any host.
+- **Surfaces that can be seen from behind get a second side.** Testing every building on the map, not only the block, found 67 buildings with a gap. Most are places where two parts of a house meet at an odd angle and leave the back of a wall in view. `tools/solid.mjs --fix` lists those surfaces, and the page draws them from both sides. This closes what the viewer sees, but it does not correct the shape underneath. The largest ones were also looked at by eye.
+- **Station names and positions** are 15 points from the MBTA's own schedule file, kept in `public/data/stations.json`.
+- **Bare trees far away are drawn partly see-through** and lit as whole crowns. Drawn solid, they looked like clumps of dead leaves. At Low, where there is no edge smoothing, each twig pixel is either drawn or left out in a fixed pattern.
+- **Wall panels overlap by 4 mm.** Stored positions are rounded to a millimetre, which let dotted lines of light through the joints of curved walls.
+- **Each vertex carries as little as possible.** three.js sent every position and direction twice for shadows. Reusing the first copy, and packing colours into single numbers, saved 1.5 to 2.3 ms a frame with no visible change.
+- **The street around the viewer loads before distant squares.** Six nearby squares come first, then the full tiles, then the rest.

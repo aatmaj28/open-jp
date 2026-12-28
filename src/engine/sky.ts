@@ -11,7 +11,7 @@ vec3 dens(vec3 p){float h=max(length(p)-RE,0.);return vec3(exp(-h/8000.),exp(-h/
 vec3 sunT(vec3 p,vec3 s,float bm){float b=dot(p,s),c=dot(p,p)-RE*RE;if(b<0.&&b*b-c>0.)return vec3(0);float L=hit(p,s,RA)/8.;vec3 o=vec3(0);for(int i=0;i<8;i++)o+=dens(p+s*L*(float(i)+.5))*L;return exp(-(BR*o.x+bm*1.1*o.y+BO*o.z));}
 vec3 scatter(vec3 d,vec3 s,float bm){vec3 o=vec3(0,RE+60.,0);float g0=dot(o,d);float gr=g0*g0-dot(o,o)+RE*RE;float L=(g0<0.&&gr>0.)?-g0-sqrt(gr):hit(o,d,RA);L/=28.;
  float m=dot(d,s),pr=.0597*(1.+m*m),g=.78,pm=.1194*(1.-g*g)*(1.+m*m)/((2.+g*g)*pow(1.+g*g-2.*g*m,1.5));vec3 od=vec3(0),c=vec3(0);
- for(int i=0;i<28;i++){vec3 p=o+d*L*(float(i)+.5),q=dens(p)*L;od+=q*.5;vec3 T=exp(-(BR*od.x+bm*1.1*od.y+BO*od.z)),S=sunT(p,s,bm);c+=T*(S*(BR*q.x*pr+bm*q.y*pm)+(BR*q.x+bm*q.y)*.028*mix(vec3(.55,.7,1.),S,.6)*smoothstep(-.18,.12,s.y));od+=q*.5;}return c*20.;}`;
+ for(int i=0;i<28;i++){vec3 p=o+d*L*(float(i)+.5),q=dens(p)*L;od+=q*.5;vec3 T=exp(-(BR*od.x+bm*1.1*od.y+BO*od.z)),S=sunT(p,s,bm);c+=T*(S*(BR*q.x*pr+bm*q.y*pm)+(BR*q.x+bm*q.y)*.060*mix(vec3(.34,.62,1.12),S,.30)*smoothstep(-.18,.12,s.y));od+=q*.5;}return c*20.;}`;
 
 const bakeMat = new THREE.ShaderMaterial({
   uniforms: { sun: { value: new THREE.Vector3() }, night: U.uNight, cloud: { value: 0.3 }, mie: { value: 4.5e-6 }, ground: { value: new THREE.Color(0.2, 0.2, 0.18) } },
@@ -20,7 +20,7 @@ const bakeMat = new THREE.ShaderMaterial({
 void main(){float a=(u.x-.5)*6.2831853,b=(u.y-.5)*3.14159265;vec3 d=vec3(cos(b)*cos(a),sin(b),cos(b)*sin(a));vec3 q=normalize(vec3(d.x,max(d.y,.004),d.z));
  vec3 c=scatter(q,sun,mie);float day=smoothstep(-.12,.1,sun.y);
  float g=dot(c,vec3(.3,.5,.2));c=mix(c,vec3(g)*vec3(.98,1.,1.04),cloud*.72);
- c+=night*(vec3(.0034,.0052,.0115)*(1.-.45*q.y)+vec3(.020,.013,.0075)*exp(-q.y*7.)*.5);
+ c+=night*(vec3(.0046,.0068,.0142)*(1.-.45*q.y)+vec3(.024,.0165,.0105)*exp(-q.y*6.)*.75);
  if(d.y<0.){vec3 e=scatter(normalize(vec3(d.x,.35,d.z)),sun,mie);vec3 T=sunT(vec3(0,RE+60.,0),sun,mie);vec3 lit=ground*(e*.9+T*max(sun.y,0.)*20./3.1416)+night*vec3(.004,.004,.005);c=mix(c,lit,smoothstep(0.,-.06,d.y));}
  gl_FragColor=vec4(c,1.);}`, depthTest: false, depthWrite: false,
 });

@@ -1,0 +1,5 @@
+// Watches which quality level the page picks for itself in a few views. usage: node tools/auto.mjs [--url=http://localhost:5178/]
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+const url = process.argv.find(x => x.startsWith('--url='))?.slice(6) ?? 'http://localhost:5178/', cams = JSON.parse(readFileSync(new URL('../cameras.json', import.meta.url))), b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'] });
+for (const n of ['monument', 'arboretum']) { const p = await b.newPage({ viewport: { width: 1440, height: 900 } }), c = cams[n]; await p.goto(`${url}?${process.env.MORE ?? ""}&v=${c.v.join()}&t=${c.t}`); await p.waitForFunction(() => window.jp?.marks?.all, null, { timeout: 60000 }); const o = []; for (let i = 0; i < 11; i++) { await p.waitForTimeout(1600); o.push(await p.evaluate(() => [window.jp.level, +window.jp.pace.between.toFixed(1)].join(' '))); } console.log(n, o.join(' | ')); await p.close(); }
+await b.close();

@@ -8,12 +8,18 @@ function noiseTex(n: number, octaves: number) {
   for (let o = 0, amp = .5; o < octaves; o++, amp *= .5) { const m = base << o, g = Float32Array.from({ length: m * m }, rnd), k = m / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x * k, v = y * k, i = Math.floor(u), j = Math.floor(v), f = u - i, h = v - j, e = f * f * (3 - 2 * f), w = h * h * (3 - 2 * h), i1 = (i + 1) % m, j1 = (j + 1) % m; a[y * n + x] += (octaves > 1 ? amp : 1) * ((g[j * m + i] * (1 - e) + g[j * m + i1] * e) * (1 - w) + (g[j1 * m + i] * (1 - e) + g[j1 * m + i1] * e) * w); } }
   const q = Uint16Array.from(a, v => THREE.DataUtils.toHalfFloat(v)), t = new THREE.DataTexture(q, n, n, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
+/** Without edge smoothing a leaf pixel is either drawn or not. This picks which, fixed to the leaf so it does not crawl. */
+export const GRIT = 'uniform float uMs;float grit(vec2 t,float lod,float s){t=floor(t/exp2(max(0.,floor(lod+.5))));return fract(sin(dot(t,vec2(12.9898,78.233))+s*37.)*43758.5453);}';
 export const U = {
   uNoise: { value: noiseTex(256, 1) as THREE.Texture }, uFbm: { value: noiseTex(512, 4) as THREE.Texture },
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uSky: { value: black as THREE.Texture }, uHaze: { value: new THREE.Vector4(0.00022, 0.012, 0, 1) }, // density, falloff per metre, base height, strength
   uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 },
-  uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
+  uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampF: { value: black as THREE.Texture }, uLampFBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
+  // Which tiles stand in full detail, how far full trees reach, and where the viewer is.
+  uMask: { value: black as THREE.Texture }, uMeshR: { value: new THREE.Vector2(0, 0) }, uEye: { value: new THREE.Vector3() }, uMs: { value: 4 },      // uMs: samples per pixel
+  // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
+  uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },
 };
 export type Shared = typeof U;
 
@@ -46,24 +52,33 @@ export const materials: THREE.Material[] = [];
 
 // Sunlight also passes through thin things such as leaves and awnings, using the same shadow test as the front.
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getSunShadow', '( directLight.visible && receiveShadow && ( sTrans > 0. || dot( geometryNormal, directLight.direction ) > 0. ) ) ? getSunShadow').replace(/(getSunShadow[\s\S]*?RE_Direct\([^;]*;)/, `$1
- reflectedLight.directDiffuse+=sTrans*directLight.color*sAlb*RECIPROCAL_PI*(.35+.65*saturate(-dot(geometryNormal,directLight.direction)))*(1.+1.6*pow(saturate(-dot(geometryViewDir,directLight.direction)),4.));`);
+ reflectedLight.directDiffuse+=sTrans*directLight.color*sAlb*RECIPROCAL_PI*(.35+.65*saturate(-dot(geometryNormal,directLight.direction)))*(1.+1.6*pow(saturate(-dot(geometryViewDir,directLight.direction)),4.));`).replace(/(getSunShadow[^;]*;)/, '$1\n directLight.color*=farSun(vViewPosition.z);');
 
+// three.js sends each vertex's place and direction along a second time for shadows. Ours are the same, so they are used instead: with millions of vertices that saves about 2 ms a frame.
+const lean = (t: string) => t.replace('varying vec4 vSunShadowWorldPosition;', '').replace('varying vec3 vSunShadowWorldNormal;', '').replace('vSunShadowWorldPosition.xyz', 'vW').replace('vSunShadowWorldNormal', 'normalize( vWN )').replace('vSunShadowWorldPosition.w', 'vViewPosition.z');
+// Four values of one byte each, sent along as a single number.
+const BYTES = 'uint pack4(vec4 v){uvec4 u=uvec4(clamp(v,0.,1.)*255.+.5);return u.x|(u.y<<8)|(u.z<<16)|(u.w<<24);}vec4 unpack4(uint p){return vec4(uvec4(p,p>>8,p>>16,p>>24)&255u)/255.;}';
+const HERE = '#define vViewPosition (-(viewMatrix*vec4(vW,1.)).xyz)';
 // Softer shadow edges take several reads of the shadow map. Leaves and blades are too small to show the difference, so they take one.
-const TAPS = (n: number) => { const a = THREE.ShaderChunk.shadowmap_pars_fragment, b = a.replace(/shadow = \(\s*texture\([\s\S]*?\) \* 0\.2;/, n === 1 ? 'shadow = texture( shadowMap, shadowCoord.xyz );' : `shadow = ( ${Array.from({ length: n }, (_, i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, ${n}, phi ) * radius, shadowCoord.z ) )`).join(' + ')} ) / ${n}.;`); if (a === b) console.warn('shadow code not found'); return b; }, HARD = TAPS(1); let taps = 4, soft = TAPS(4);
+const TAPS = (n: number) => { const a = THREE.ShaderChunk.shadowmap_pars_fragment, b = a.replace(/shadow = \(\s*texture\([\s\S]*?\) \* 0\.2;/, n === 1 ? 'shadow = texture( shadowMap, shadowCoord.xyz );' : `shadow = ( ${Array.from({ length: n }, (_, i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, ${n}, phi ) * radius, shadowCoord.z ) )`).join(' + ')} ) / ${n}.;`); if (a === b) console.warn('shadow code not found'); return lean(b); }, HARD = TAPS(1); let taps = 4, soft = TAPS(4);
 /** How many times each lit pixel reads the shadow map. Fewer is faster and a little crisper. */
 export function shadowTaps(n: number) { if (n === taps) return; taps = n; soft = TAPS(n); for (const m of materials) m.needsUpdate = true; }
 
 // Leaves, bark and grass are matt: no shine is worked out for them, which also keeps sunlit leaves from bleaching.
 const MATT = LIGHTS.replace(/(getSunShadow[\s\S]*?)RE_Direct\([^;]*;/, '$1reflectedLight.directDiffuse+=saturate(dot(geometryNormal,directLight.direction))*directLight.color*BRDF_Lambert(material.diffuseColor);');
 
+// Distant things never reach the close shadow map, so they read only the wide one, at any distance.
+const WIDE = MATT.replace(/\(\s*directLight\.visible[^?]*\? getSunShadow\([^:]*: 1\.0/, '1.0'); if (WIDE === MATT) console.warn('sun shadow call not found');
+
 /** Turn a standard material into one driven by a surf() function in world space. */
 export function surface(mat: THREE.MeshStandardMaterial, s: Surface) { mat.userData.surface = s; materials.push(mat); wire(mat, s); return mat; }
 
 function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
+  const far = /^(far|outer)/.test(s.key);
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U, mat.userData.uniforms ?? {});
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime;uniform vec2 uWind;varying vec3 vW;varying vec3 vWN;\n${s.vpars ?? ''}`)
+    sh.vertexShader = sh.vertexShader.replace('varying vec3 vViewPosition;', '').replace('vViewPosition = - mvPosition.xyz;', '')
+      .replace('#include <common>', `#include <common>\nuniform float uTime;uniform vec2 uWind;varying vec3 vW;varying vec3 vWN;\n${BYTES}\n${s.vpars ?? ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${s.vmain ?? ''}`)
       .replace('#include <project_vertex>', `vec4 wp0=vec4(transformed,1.);vec3 wn0=objectNormal;
 #ifdef USE_INSTANCING
@@ -71,16 +86,22 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
 #endif
  wp0=modelMatrix*wp0;vWN=normalize(mat3(modelMatrix)*wn0);${s.vpost ?? ''}
  vW=wp0.xyz;vec4 mvPosition=viewMatrix*wp0;gl_Position=projectionMatrix*mvPosition;`)
+      .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uLeaf,uAutumn,uGrass;uniform sampler2D uLamp;uniform vec4 uLampBox;varying vec3 vW;varying vec3 vWN;
+    sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
+      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uLeaf,uAutumn,uGrass;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+${HERE}
+${BYTES}
 ${HAZE}\n${FAST}
 vec3 sAlb,sN,sEmi;float sRough,sMetal,sAO,sPorous,sTrans,sPlow;
 ${s.pars ?? ''}
 void surf(){${s.surf}}
-vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0);vec2 e=vec2(3.)*uLampBox.zw;vec4 c=texture2D(uLamp,u);
+float farSun(float d){if(uFarR.w<.5)return 1.;float k=${far ? '1.' : 'smoothstep(uFarR.x,uFarR.y,d)'};if(k<=0.)return 1.;vec3 q=(uFarM*vec4(vW+vWN*uFarR.z,1.)).xyz;if(min(q.x,q.y)<0.||max(q.x,q.y)>1.||q.z>1.)return 1.;return mix(1.,texture(uFarS,q),k);}
+vec3 lampFar(vec3 w,vec3 n){vec2 u=(w.xz-uLampFBox.xy)*uLampFBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0);vec4 c=texture2D(uLampF,u);return c.rgb*(.55+.45*clamp(n.y,0.,1.))*exp(-max(w.y-c.a-2.5,0.)*.30)*.62;}
+vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return lampFar(w,n);vec2 e=vec2(3.)*uLampBox.zw;vec4 c=texture2D(uLamp,u);
  float a=dot(texture2D(uLamp,u+vec2(e.x,0)).rgb-texture2D(uLamp,u-vec2(e.x,0)).rgb,vec3(.4)),b=dot(texture2D(uLamp,u+vec2(0,e.y)).rgb-texture2D(uLamp,u-vec2(0,e.y)).rgb,vec3(.4));
  vec3 l=normalize(vec3(a,.35*dot(c.rgb,vec3(.4))+.02,b)*vec3(1.,1.,1.));float hh=w.y-c.a;return c.rgb*(.25+.75*clamp(dot(n,l)*.7+.35,0.,1.))*exp(-max(hh-2.5,0.)*.30)*.62;}`)
+      .replace('#include <normal_pars_fragment>', '#define vNormal vec3(0.,1.,0.)')
       .replace('#include <shadowmap_pars_fragment>', s.cheap ? HARD : soft)
       .replace('#include <map_fragment>', `sAlb=diffuseColor.rgb;sN=normalize(vWN);sEmi=vec3(0);sRough=roughness;sMetal=metalness;sAO=1.;sPorous=1.;sTrans=0.;sPlow=0.;
 #ifdef DOUBLE_SIDED
@@ -97,12 +118,19 @@ ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(sN,0.)).xyz);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);')
       .replace('#include <lights_fragment_maps>', s.cheap ? THREE.ShaderChunk.lights_fragment_maps.replace('vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = irradiance * .08;') : THREE.ShaderChunk.lights_fragment_maps)
-      .replace('#include <lights_fragment_begin>', s.cheap ? MATT : LIGHTS)
+      .replace('#include <lights_fragment_begin>', far ? WIDE : s.cheap ? MATT : LIGHTS)
       .replace('#include <lights_fragment_end>', `${s.cheap ? THREE.ShaderChunk.lights_fragment_end.replace(/#if defined\( RE_IndirectSpecular \)[\s\S]*?#endif/, '') : '#include <lights_fragment_end>'}\n reflectedLight.indirectDiffuse*=sAO*mix(vec3(1.13,1.02,.84),vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
       .replace('#include <fog_fragment>', '')
-      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb=haze(gl_FragColor.rgb,vW);')
+      .replace('#include <tonemapping_fragment>', `
+#if defined(BAKE) && BAKE == 1
+ gl_FragColor=vec4(pow(max(sAlb*mix(.55,1.,sAO),0.),vec3(1./2.2)),diffuseColor.a);
+#elif defined(BAKE)
+ gl_FragColor=vec4(sN*.5+.5,diffuseColor.a);
+#else
+ gl_FragColor.rgb=haze(gl_FragColor.rgb,vW);
+#endif`)
       .replace('#include <colorspace_fragment>', '');
   };
-  mat.customProgramCacheKey = () => s.cheap ? s.key : s.key + taps;
+  mat.customProgramCacheKey = () => (s.cheap ? s.key : s.key + taps) + (mat.defines?.BAKE ?? '');
   mat.needsUpdate = true;
 }

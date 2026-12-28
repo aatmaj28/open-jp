@@ -5,7 +5,7 @@ enough for the LINE and LWPOLYLINE records these layers use. Contours are skippe
 terrain is newer. Output is in local metres."""
 import json, re, sys, zipfile
 from multiprocessing import Pool
-import geopandas as gpd, numpy as np, pandas as pd
+import geopandas as gpd, numpy as np, pandas as pd, shapely
 from shapely.geometry import LineString, Polygon, box
 from shapely import make_valid
 from common import *
@@ -58,6 +58,22 @@ def tile(path):
     return [(t, *r) for r in out]
 
 
+def holes(g):
+    """The plan draws a ring, such as the path round a pond, as two outlines, one inside the other. Areas inside an odd number of outlines of their layer are holes."""
+    keep = []
+    for k, d in g.groupby("layer"):
+        if not LAYERS[k] or k == "Pave_Mrk_Poly": keep.append(d); continue                 # painted crosswalks are stripes inside an outline, not holes
+        d = d.reset_index(drop=True); v = d.geometry.values; t = shapely.STRtree(v); j, i = t.query(shapely.point_on_surface(v), predicate="within"); inner = np.zeros(len(v), int); a = shapely.area(v)
+        # An outline counts as outside another only if it holds nearly all of it and is clearly larger.
+        ok = (i != j) & (a[i] > a[j] * 1.02); i, j = i[ok], j[ok]; ok = shapely.area(shapely.intersection(v[i], v[j])) > .97 * a[j]; i, j = i[ok], j[ok]; np.add.at(inner, j, 1); odd = inner % 2 == 1; out = v.copy()
+        cut = {}
+        for a_, b_ in zip(i, j):
+            if odd[b_] and not odd[a_] and inner[b_] == inner[a_] + 1: cut.setdefault(a_, []).append(v[b_])
+        for a_, h in cut.items(): out[a_] = shapely.make_valid(shapely.difference(v[a_], shapely.union_all(h)))
+        d = d.assign(geometry=out)[~odd]; print(f"{k}: {odd.sum()} outlines were holes, {sum(shapely.area(v[odd])):,.0f} m2"); keep.append(d)
+    return gpd.GeoDataFrame(pd.concat(keep, ignore_index=True), geometry="geometry")
+
+
 if __name__ == "__main__":
     files = sorted((RAW / "groundplan").glob("*.zip"), key=lambda p: -p.stat().st_size)
     with Pool(5) as p:
@@ -65,7 +81,7 @@ if __name__ == "__main__":
     g = gpd.GeoDataFrame(pd.DataFrame(rows, columns=["tile", "layer", "width", "geometry"]), geometry="geometry")
     g = g[~g.geometry.is_empty]
     g["key"] = g.geometry.normalize().to_wkb()               # shared edges appear in both tiles
-    n = len(g); g = g.drop_duplicates(["layer", "key"]).drop(columns="key")
+    n = len(g); g = holes(g.drop_duplicates(["layer", "key"]).drop(columns="key"))
     g.to_parquet(WORK / "groundplan.parquet")
     print(n, "entities,", len(g), "after removing duplicates"); print(g.groupby("layer").size().to_string())
     print("bounds", g.total_bounds.round(1))

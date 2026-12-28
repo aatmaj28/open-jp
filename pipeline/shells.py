@@ -1,7 +1,7 @@
 """Turn rebuilt roofs into building shells the browser can dress with windows, porches and trim.
 
 What is recorded: footprint, wall planes, roof planes, chimneys and rooftop equipment (lidar), porch and bay outlines.
-What is interpreted: whether a front projection is an open porch or a bay. usage: shells.py hero | i j ..."""
+What is interpreted: whether a front projection is an open porch or a bay. usage: shells.py all | detail | hero | i j ..."""
 import json, pickle, sys, zlib
 from concurrent.futures import ProcessPoolExecutor
 import geopandas as gpd, numpy as np, pandas as pd, shapely
@@ -9,11 +9,11 @@ from scipy import ndimage
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from geo import *
-from ground import HERO, OUT
+from area import TILES as OUT, targets
 from terrain import Dem
 from viz import cloud
 G = {}
-LAND = {int(k): v for k, v in json.load(open(OUT.parents[2] / "src/world/landmarks.json")).items()}
+LAND = {int(k): v for k, v in json.load(open(ROOT / "src/world/landmarks.json")).items()}
 Z = lambda a: np.round(np.asarray(a, float), 3).tolist()
 
 
@@ -30,6 +30,12 @@ def newell(r):
     return n
 
 
+def safe(op, a, b):
+    """An overlay on a 1 mm grid. A few roof plans have edges that nearly cross, which stops the overlay: those are first cleaned to 1 cm."""
+    try: return op(a, b, grid_size=.001)
+    except shapely.errors.GEOSException: f = lambda g: polys(shapely.make_valid(shapely.set_precision(shapely.make_valid(g).buffer(0), .01))); return op(f(a), f(b), grid_size=.01)
+
+
 def tidy(surf, shell, inset):
     """Hand thin strips of roof to the roof beside them.
 
@@ -39,16 +45,16 @@ def tidy(surf, shell, inset):
     for turn in range(3):
         for i, (P, q) in enumerate(R):
             # Twice for whole strips with their eaves, then once for what is still too thin within the wall line.
-            inn = polys(shapely.intersection(P, shell, grid_size=.001)); core = inn.buffer(-.26 if turn < 2 else -.12, join_style=2).buffer(.27 + inset if turn < 2 else .13, join_style=2); left = polys(shapely.difference(P if turn < 2 else inn, core, grid_size=.001))
+            inn = polys(safe(shapely.intersection, P, shell)); core = inn.buffer(-.26 if turn < 2 else -.12, join_style=2).buffer(.27 + inset if turn < 2 else .13, join_style=2); left = polys(safe(shapely.difference, P if turn < 2 else inn, core))
             for r in getattr(left, "geoms", [left]):
                 if r.is_empty or r.area < .015: continue
-                c = r.representative_point(); z = plane_at(q, c.x, c.y); near = r.buffer(.03); own = polys(shapely.difference(R[i][0], r, grid_size=.001)); best = (near.intersection(own).area if not own.is_empty else 0, -1)
+                c = r.representative_point(); z = plane_at(q, c.x, c.y); near = r.buffer(.03); own = polys(safe(shapely.difference, R[i][0], r)); best = (near.intersection(own).area if not own.is_empty else 0, -1)
                 for j, (Q, o) in enumerate(R):
                     if j != i and Q.intersects(near): best = max(best, (near.intersection(Q).area, j))
                 j = best[1]
                 if j < 0 or abs(plane_at(R[j][1], c.x, c.y) - z) < .4: continue
-                own = shapely.set_precision(polys(own.buffer(-.015, join_style=2).buffer(.015, join_style=2)), .001); r = polys(shapely.difference(R[i][0], own, grid_size=.001))       # no needles left behind
-                R[j][0] = polys(shapely.set_precision(polys(shapely.union(R[j][0], r, grid_size=.001)).buffer(.004, join_style=2).buffer(-.004, join_style=2), .001)); R[i][0] = polys(own); moved = True
+                own = shapely.set_precision(polys(own.buffer(-.015, join_style=2).buffer(.015, join_style=2)), .001); r = polys(safe(shapely.difference, R[i][0], own))       # no needles left behind
+                R[j][0] = polys(shapely.set_precision(polys(safe(shapely.union, R[j][0], r)).buffer(.004, join_style=2).buffer(-.004, join_style=2), .001)); R[i][0] = polys(own); moved = True
     if not moved: return surf
     out = [(k, r) for k, r in surf if k != "RoofSurface"]
     for P, q in R:
@@ -56,6 +62,64 @@ def tidy(surf, shell, inset):
             if g.is_empty or g.area < .02: continue
             g = shapely.geometry.polygon.orient(g, 1); out.append(("RoofSurface", [np.array([(x, y, plane_at(q, x, y)) for x, y in np.asarray(i.coords)[:-1, :2]]) for i in (g.exterior, *g.interiors)]))
     return out
+
+
+def round_towers(g):
+    """Round or many-sided corner towers in an outline: runs of short edges that keep turning the same way. [(centre, radius), ...]"""
+    g = shapely.geometry.polygon.orient(g, 1); c = np.asarray(g.exterior.coords)[:-1, :2]; N = len(c); out = []
+    if N < 8: return out
+    e = np.roll(c, -1, 0) - c; L = np.hypot(*e.T); a = np.arctan2(e[:, 1], e[:, 0]); turn = (np.roll(a, -1) - a + np.pi) % (2 * np.pi) - np.pi; ok = L < 2.2
+    if ok.all(): return out
+    start = int(np.nonzero(~ok)[0][0]); k = 0
+    while k < N:
+        i = (start + k) % N
+        if not ok[i]: k += 1; continue
+        run, tot = [i], 0.
+        while len(run) < N and ok[(run[-1] + 1) % N] and .1 < turn[run[-1]] < 1.2: tot += turn[run[-1]]; run.append((run[-1] + 1) % N)
+        k += len(run)
+        if len(run) < 5 or tot < np.radians(148): continue
+        p = c[[*run, (run[-1] + 1) % N]]; q = np.linalg.lstsq(np.c_[2 * p, np.ones(len(p))], (p ** 2).sum(1), rcond=None)[0]; r = float(np.sqrt(q[2] + q[0] ** 2 + q[1] ** 2)); err = np.abs(np.hypot(*(p - q[:2]).T) - r).max()
+        if .9 < r < 4.2 and err < .25 * r: out.append((q[:2], r))
+    return out
+
+
+def cones(surf, foot, P):
+    """A cone on each round tower whose lidar points fall away from a peak at its centre. The roof tool only knows a few flat planes and bends them into a twisted cap.
+
+    Peak and eave heights are measured. Returns the roof and the cones made: [(x, y, radius, eave, peak), ...]"""
+    made = []
+    for c, r in round_towers(foot):
+        d = np.hypot(P[:, 0] - c[0], P[:, 1] - c[1]); m = d < r * .97; v = np.array([c[0] - foot.centroid.x, c[1] - foot.centroid.y]); v = v / (np.hypot(*v) + 1e-9); free = (P[:, :2] - c) @ v > -.25 * r; q = P[m & free]; e = d[m & free]
+        if len(q) < 25: continue
+        hub, rim = q[e < .32 * r], q[e > .72 * r]
+        if len(hub) < 3 or len(rim) < 6: continue
+        top, low = float(np.percentile(hub[:, 2], 90)), float(np.median(rim[:, 2])); keep = q[:, 2] > low - 1.2; fit = np.corrcoef(e[keep], q[keep, 2])[0, 1]
+        if top - low < .9 or top - low > 7 or fit > -.62: continue
+        k = (top - low) / (.70 * r); top += .16 * r * k; z = lambda x, y, t: top - k * ((x - c[0]) * np.cos(t) + (y - c[1]) * np.sin(t)); disc = Point(c).buffer(r + .12, 6).intersection(foot); n = 14 if k < 1.2 else 22; W = []; flat = [shapely.make_valid(Polygon(R[0][:, :2])) if kind == "RoofSurface" and abs(newell(R[0])[2]) > 1e-6 else Polygon() for kind, R in surf]; wide = Point(c).buffer(r * 1.3)
+        old_cap = [not g.is_empty and g.intersection(wide).area > .55 * g.area for g in flat]; main = [q for q, o in zip(surf, old_cap) if not o]
+        for i in range(n):
+            t0, t1 = 2 * np.pi * i / n, 2 * np.pi * (i + 1) / n; t = (t0 + t1) / 2; w = polys(safe(shapely.intersection, disc, Polygon([c, c + 2 * r * np.array([np.cos(t0), np.sin(t0)]), c + 2 * r * np.array([np.cos(t1), np.sin(t1)])])))
+            if w.is_empty or w.area < .02: continue
+            g = w.centroid; far = roof_at(main, *(np.array([g.x, g.y]) * 1.35 - c * .35)) if main else None; inside = (np.array([g.x, g.y]) - c) @ v < -.2 * r
+            if inside and far is not None and far > z(g.x, g.y, t) + .15: continue      # the main roof stands higher here and stays
+            W.append((w, t))
+        if len(W) < n * .5: continue
+        cut = shapely.union_all([w.buffer(.004, join_style=2) for w, _ in W]); out = []
+        for m, (kind, R) in enumerate(surf):
+            if kind != "RoofSurface": out.append((kind, R)); continue
+            if abs(newell(R[0])[2]) < 1e-6: continue
+            left = polys(safe(shapely.difference, shapely.make_valid(Polygon(R[0][:, :2], [i[:, :2] for i in R[1:]])), cut)); left = polys(left.buffer(-.03, join_style=2).buffer(.03, join_style=2).intersection(left)) if not left.is_empty else left
+            for h in getattr(left, "geoms", [left]):
+                if h.is_empty or h.area < .05: continue
+                h = shapely.geometry.polygon.orient(h, 1); by = R[0]
+                if old_cap[m]:                              # what is left of the old bent cap takes the plane of the roof beside it
+                    o = [(-g.intersection(h.buffer(.1)).area, i) for i, g in enumerate(flat) if not old_cap[i] and not g.is_empty and g.distance(h) < .1]; by = surf[min(o)[1]][1][0] if o else by
+                out.append((kind, [np.array([(x, y, plane_at(by, x, y)) for x, y in np.asarray(i.coords)[:-1, :2]]) for i in (h.exterior, *h.interiors)]))
+        for w, t in W:
+            for h in getattr(w, "geoms", [w]):
+                if h.area > .02: h = shapely.geometry.polygon.orient(h, 1); out.append(("RoofSurface", [np.array([(x, y, z(x, y, t)) for x, y in np.asarray(h.exterior.coords)[:-1, :2]])]))
+        surf = out; made.append([*Z(c), round(r, 2), round(low, 2), round(top, 2)])
+    return surf, made
 
 
 def steps(surf, shell):
@@ -332,6 +396,7 @@ def one(b, P, near, near_top):
     inset = 0 if b["style"] in ("shed",) and b.area < 12 else (.32 if pitched else .3 if b["style"] in ("decker",) or (wood and b.height > 6) else 0)
     own = None
     if "block" in LAND.get(int(b.fid), {}): surf, foot, own = square_tower(surf, foot, LAND[int(b.fid)]["block"], inset, hg); foot = shapely.geometry.polygon.orient(foot if foot.geom_type == "Polygon" else max(foot.geoms, key=lambda q: q.area), 1)
+    surf, caps = cones(surf, foot, P)
     # Edges shared with a neighbour stay put. The others move in together under the eaves, as one closed outline.
     E = ring_edges(foot); party = [any(near.geometry.iloc[q].distance(Point((e[0] + e[1]) / 2 + e[2] * .1)) < .12 for q in near.sindex.query(Point((e[0] + e[1]) / 2).buffer(.3))) if len(near) else False for e in E]; body = foot
     if inset:
@@ -420,7 +485,7 @@ def one(b, P, near, near_top):
     seed = zlib.crc32(f"{b.gis_id}:{round(b.geometry.centroid.x)}:{round(b.geometry.centroid.y)}".encode())
     rec = dict(id=int(b.fid), seed=seed, name=name, addr=R(b.address), use=R(b.lu_desc), type=R(b.bldg_type), style=b["style"], yr=R(b.yr_built, int), storeys=R(b.storeys, float), levels=int(round(b.levels)), storeysSrc=b.storeys_src, lot=R(b.land_sf, int),
         value=R(b.total_value, int), records=R(b.records, int), units=R(b.res_units, int), wall=b.wall, wallSrc=b.wall_src, wallRec=R(b.ext_fnished), roof=b.roof, roofSrc=b.roof_src, roofRec=R(b.roof_cover), roofRgb=[int(x) for x in (b.rr, b.rg, b.rb)] if not np.isnan(b.rr) else None,
-        flat=round(float(b.flat), 2), g=round(hg, 2), top=round(float(b.top), 2), main=int(b.main), src=b.src, c=Z([foot.centroid.x, foot.centroid.y]), face=Z(f), inset=inset, area=round(b.area), axis=Z(main_axis(foot)))
+        flat=round(float(b.flat), 2), g=round(hg, 2), top=round(float(b.top), 2), main=int(b.main), src=b.src, c=Z([foot.centroid.x, foot.centroid.y]), face=Z(f), inset=inset, area=round(b.area), axis=Z(main_axis(foot)), cones=caps)
     return dict(a=rec, walls=walls, eaves=eaves, roofs=roofs, porches=porches, signs=signs, ex=extras(b, foot, surf, P, [G['roofs'][f]['surfaces'] for f in near.fid if f in G['roofs']]), foot=Z(np.asarray(foot.exterior.coords)[:-1, :2]))
 
 
@@ -438,6 +503,6 @@ def tile(ij):
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; T = HERO if a in ([], ["hero"]) else [(int(a[k]), int(a[k + 1])) for k in range(0, len(a), 2)]
+    T = targets(sys.argv[1:])
     with ProcessPoolExecutor(5) as ex:
         for ij, n, po, ba, si, e, s, fit, bad in ex.map(tile, T): print(ij, "buildings", n, "porches", po, "with bays", ba, "signs", si, "roof extras", e, f"{s/1e3:.0f} KB roof fit {fit:.2f} m", "FAILED" if bad else "", bad[:3], flush=True)

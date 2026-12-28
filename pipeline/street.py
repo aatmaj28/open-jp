@@ -1,14 +1,14 @@
 """Things that need the street's shape: which way lamps and signals face, estimated wires, simulated parked cars.
 
 Recorded: lamp, pole and signal positions. Estimated: which poles a wire joins. Simulated: every parked car.
-usage: street.py hero | i j ..."""
+usage: street.py all | detail | hero | i j ..."""
 import json, sys, zlib
 import geopandas as gpd, numpy as np, shapely
 from concurrent.futures import ProcessPoolExecutor
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points, unary_union
 from geo import *
-from ground import HERO, OUT
+from area import TILES as OUT, targets
 from terrain import Dem
 from props import stops
 R = lambda s: zlib.crc32(s.encode()) / 2**32
@@ -63,5 +63,5 @@ def main(T):
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]; T = HERO if a in ([], ["hero"]) else [(int(a[k]), int(a[k + 1])) for k in range(0, len(a), 2)]
+    T = targets(sys.argv[1:])
     with ProcessPoolExecutor(5) as ex: list(ex.map(main, [T[k::5] for k in range(5)]))

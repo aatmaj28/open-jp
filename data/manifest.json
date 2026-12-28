@@ -731,6 +731,35 @@
   "sha256": "675238d04531d7f21f5014b41071d453bd736b9db338681b0eb2ae1577d764df",
   "note": "OSM data as of 2026-12-27T18:40:35Z"
  },
+ "outside_landcover": {
+  "file": "data/raw/outside/landcover.png",
+  "url": "https://www.mrlc.gov/geoserver/mrlc_display/NLCD_2021_Land_Cover_L48/wms",
+  "licence": "Public domain (USGS, MRLC)",
+  "downloaded": "2026-12-27",
+  "bytes": 158551,
+  "sha256": "fbe53d398bf94083649318647ed69e233c45a476019105f4fc2177f9ced9da09",
+  "note": "National Land Cover Database 2021, 30 m"
+ },
+ "outside_osm": {
+  "file": "data/raw/outside/osm_heights.json",
+  "url": "https://overpass-api.de/api/interpreter",
+  "licence": "ODbL 1.0",
+  "credit": "\u00a9 OpenStreetMap contributors",
+  "downloaded": "2026-12-27",
+  "rows": 2395,
+  "bytes": 2369726,
+  "sha256": "3b5e9028f330de71e82c5045f922204e16ce5f2180694b94705195f81b2ade2e",
+  "note": "Buildings with a recorded height, around the map"
+ },
+ "outside_terrain": {
+  "file": "data/raw/outside/dem.tif",
+  "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+  "licence": "Public domain (USGS)",
+  "downloaded": "2026-12-27",
+  "bytes": 787837,
+  "sha256": "0f500be94c24e17104ad0ff79ec7c83c516150633e4bb79ffe1a525db5f6e9e4",
+  "note": "3DEP bare earth, read at 50 m for the area around the map"
+ },
  "parcels": {
   "file": "data/raw/city/parcels.json",
   "url": "https://gis.boston.gov/arcgis/rest/services/Assessing/PROPERTY_ASSESSMENT_PARCEL_JOIN_FY26/MapServer/0",

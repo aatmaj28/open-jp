@@ -1,20 +1,21 @@
 """The ground as one gap-free surface per 250 m tile, cut from the City ground plan and draped on the lidar terrain.
 
 Every square metre belongs to exactly one material, so nothing overlaps and nothing flickers. Roads sit 14 cm below
-the sidewalk, with a real granite curb between them. usage: ground.py i j [i j ...] or ground.py hero"""
+the sidewalk, with a real granite curb between them. usage: ground.py all | detail | hero | i j ..."""
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import geopandas as gpd, mapbox_earcut as earcut, numpy as np, shapely
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 from geo import *
+from area import HERO, TILES, targets
 from terrain import Dem
 from pack import write
 import imagery as im
 
 M = dict(lawn=0, road=1, concrete=2, brick=3, drive=4, gravel=5, parking=6, path=7, rubber=8, court=9, water=10, woods=11, granite=12, yard=13, field=14)
 UP = 0.07; DOWN = -0.07
-OUT = ROOT / "public" / "data" / "tiles"
+OUT = TILES
 G = {}
 
 
@@ -153,7 +154,7 @@ def build(ij):
     red = nir = 0
     for a in (-2, 0, 2):
         for d in (-2, 0, 2): red = red + I[0, r + a, c + d].astype(float); nir = nir + I[3, r + a, c + d].astype(float)
-    nd = np.clip(((nir - red) / (nir + red + 1) + .05) / .45, 0, 1)
+    nd = np.clip(((nir - red) / (nir + red + 1) + .05) / .45, 0, 1); off = (p[:, 0] < im.X0 + 2) | (p[:, 0] > im.X0 + im.W - 2) | (p[:, 1] < im.Y0 + 2) | (p[:, 1] > im.Y0 + im.H - 2); nd = np.where(off, .45, nd)      # beyond the photographs: plain grass
     arrays = dict(pos=q(p), mat=np.concatenate(mat), green=(nd * 255).astype("u1"), ang=np.concatenate(angs).astype("u1"), dist=np.concatenate(dist).astype("u1"), nrm=np.clip(np.c_[nx, ny] * 100, -127, 127).astype("i1"), idx=np.concatenate(idx).astype("<u4"))
     if cv: arrays |= dict(curb=q(np.array(cv)), curbIdx=np.array(ci).astype("<u4"))
     if pv: arrays |= dict(paint=q(np.concatenate(pv)), paintCol=np.concatenate(pc), paintIdx=np.concatenate(pi).astype("<u4"))
@@ -163,8 +164,7 @@ def build(ij):
     return i, j, len(p), sum(len(t) for t in idx), s
 
 
-HERO = [(i, j) for i in (-2, -1, 0) for j in (-4, -3, -2)]
 if __name__ == "__main__":
-    a = sys.argv[1:]; T = HERO if a in ([], ["hero"]) else [(int(a[k]), int(a[k + 1])) for k in range(0, len(a), 2)]
+    T = targets(sys.argv[1:])
     with ProcessPoolExecutor(5) as ex:
         for i, j, v, t, s in ex.map(build, T): print(f"tile {i},{j}: {v:,} vertices {t:,} triangles {s/1e3:.0f} KB", flush=True)
