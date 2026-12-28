@@ -5,5 +5,5 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-# The address of the site, without a path. Change this before putting the proxy online.
-ALLOW = "https://example.org"
+# The address of the site, without a path. Pages from anywhere else are refused.
+ALLOW = "https://aatmaj28.github.io"

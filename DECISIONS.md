@@ -342,6 +342,16 @@ Twelve fixed cameras (`cameras.json`) at 1600×900 on High, and three of them at
 - **Round 3:** the land beyond the map got tree crowns that match the mapped trees in summer and fall, the pond got wavelets with crests, roads got visible repairs, and the train camera shows a real train.
 - **The train in the train picture is real.** The camera tool replays the feed recorded in the rush hour of Monday, December 28, 2026, and waits for an Orange Line train to come by. The light in that picture is a June afternoon, not the light at the time of the recording.
 
+## Snow, night and publishing (phase 9)
+
+- **Snow outside live view is a picture of the season.** Choosing Winter covers roofs, ground, branches and distant woods from mid December to early March. It is not a record of that day, and the switch under Time says so. In live view only the reported snow depth is shown.
+- **The moon lights the night.** It stands where it really was and is as bright as its height, phase and the clouds allow. It casts the shadows once the sun is down.
+- **The glow of the sky is a choice.** Low clouds and haze over a city do send light back, but no measurement for these streets was used. The glow is set so that a path can be followed, and it fades with height, in rain and at dusk.
+- **No lamp was invented.** OpenStreetMap has 37 lamps here. 27 are already in the City's list within 1.5 m, and 10 stand on Brookline streets outside the detailed area, so none was added. Lamps on short park posts now throw their light a little wider, as such lamps do.
+- **A pale wedge and stripes on the pond** showed on tall, phone-shaped screens in the opening view. The corner shading took rounding steps in the depth of far, flat water for real corners. Depth is now worked out more exactly, and steps too small to be measured at that distance are ignored.
+- **Before publishing, the whole git history was searched**, not only the current files: 1,845 versions of files. No key, token, owner name, mailing address or reference photo was found in them.
+- **The code is under the MIT license, the data is not.** See the README.
+
 ## Reference photos for phases 5 and 6
 
 ### Photos opened in phase 5

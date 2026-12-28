@@ -8,7 +8,7 @@ import { bodyDir } from './sun';
 
 const HERE = new Observer(42.3095, -71.1152, 20), PLANETS = [Body.Mercury, Body.Venus, Body.Mars, Body.Jupiter, Body.Saturn], TINT = [.6, .35, 1.4, .5, .8];
 export class Stars {
-  readonly points: THREE.Points; private p!: THREE.BufferAttribute; private m!: THREE.BufferAttribute; private mat: THREE.ShaderMaterial; private when: Date | null = null; info = { lit: 0, up: 0 };
+  readonly points: THREE.Points; private p!: THREE.BufferAttribute; private m!: THREE.BufferAttribute; private mat: THREE.ShaderMaterial; private when: Date | null = null; info = { lit: 0, at: new THREE.Vector3(0, -1, 0) };
   constructor(private sky: Sky) {
     const dome = (sky.dome.material as THREE.ShaderMaterial).uniforms;
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, turn: { value: new THREE.Matrix3() }, px: { value: 1 }, cloud: dome.cloud, drift: dome.drift },
@@ -27,7 +27,7 @@ void main(){vec3 v=turn*position;float dark=smoothstep(.72,1.,uNight);gl_Positio
   /** Turn the sky to a moment on Boston's clock. */
   set(wall: Date) {
     this.when = wall; const date = instant(wall), time = MakeTime(date), R = Rotation_EQJ_HOR(time, HERE), T = (x: number, y: number, z: number) => { const v = RotateVector(R, new Vector(x, y, z, time)); return new THREE.Vector3(-v.y, v.z, -v.x); }, a = T(1, 0, 0), b = T(0, 1, 0), c = T(0, 0, 1); (this.mat.uniforms.turn.value as THREE.Matrix3).set(a.x, b.x, c.x, a.y, b.y, c.y, a.z, b.z, c.z);
-    const at = bodyDir(wall, Body.Moon), n = RotationAxis(Body.Moon, date).north, lit = Illumination(Body.Moon, date).phase_fraction; this.info = { lit, up: at.y }; this.sky.moon(at, bodyDir(wall), T(n.x, n.y, n.z), lit); this.points.visible = !!this.p && U.uNight.value > .7; if (!this.points.visible) return;
+    const at = bodyDir(wall, Body.Moon), n = RotationAxis(Body.Moon, date).north, lit = Illumination(Body.Moon, date).phase_fraction; this.info = { lit, at }; this.sky.moon(at, bodyDir(wall), T(n.x, n.y, n.z), lit); this.points.visible = !!this.p && U.uNight.value > .7; if (!this.points.visible) return;
     PLANETS.forEach((q, i) => { const e = Equator(q, date, HERE, false, true), r = e.ra * Math.PI / 12, d = e.dec * Math.PI / 180; this.p.setXYZ(i, Math.cos(d) * Math.cos(r), Math.cos(d) * Math.sin(r), Math.sin(d)); this.m.setXY(i, Illumination(q, date).mag, TINT[i]); }); this.p.needsUpdate = this.m.needsUpdate = true;
   }
 }

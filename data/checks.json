@@ -74,7 +74,7 @@
  {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 373 files (129 MB)",
+  "result": "none in 375 files (129 MB)",
   "ok": true
  },
  {

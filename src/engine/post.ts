@@ -6,8 +6,8 @@ import { U } from './shared';
 const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const mk = (f: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'varying vec2 u;\n' + f, uniforms, depthTest: false, depthWrite: false });
 const DEPTH = `uniform sampler2D tD;uniform vec2 px;uniform mat4 iP;uniform vec2 nf;
-float lin(float d){float z=d*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
-vec3 pos(vec2 q){float d=texture2D(tD,q).x;vec4 p=iP*vec4(q*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}`;
+float lin(float d){return nf.x*nf.y/((1.-d)*(nf.y-nf.x)+nf.x);}
+vec3 pos(vec2 q){vec2 s=q*2.-1.;return vec3(iP[0][0]*s.x+iP[3][0],iP[1][1]*s.y+iP[3][1],-1.)*lin(texture2D(tD,q).x);}`;      // 1-d is exact, so nothing more is lost far away than the depth picture itself has lost
 
 export class Post {
   hdr!: THREE.WebGLRenderTarget; private ao!: THREE.WebGLRenderTarget; private ao2!: THREE.WebGLRenderTarget; private chain: THREE.WebGLRenderTarget[] = []; private q = new FullScreenQuad();
@@ -18,11 +18,12 @@ export class Post {
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){float d0=texture2D(tD,u).x;if(d0>.99999){gl_FragColor=vec4(1);return;}vec3 p=pos(u);
  vec3 r=pos(u+vec2(px.x,0)),l=pos(u-vec2(px.x,0)),t=pos(u+vec2(0,px.y)),b=pos(u-vec2(0,px.y));vec3 dx=abs(r.z-p.z)<abs(p.z-l.z)?r-p:p-l,dy=abs(t.z-p.z)<abs(p.z-b.z)?t-p:p-b;vec3 n=normalize(cross(dx,dy)),v=normalize(-p);
+ float eps=.06-p.z*6e-4/max(dot(n,v),.08); // depth is coarse far off, most of all along flat ground and water, and its steps are not corners
  float j=ign(gl_FragCoord.xy),j2=fract(j*7.31+.37);float occ=0.;
  for(int s=0;s<2;s++){float R=s==0?.75:3.6;float sr=min(R/(-p.z)*.9,.22);float o=0.;
   for(int i=0;i<DIRS;i++){float a=(float(i)+j)*3.14159265/float(DIRS);vec2 dir=vec2(cos(a),sin(a)*asp);float h1=0.,h2=0.;
    for(int k=1;k<=STEPS;k++){float f=(float(k)-.5*j2)/float(STEPS);f*=f;vec2 of=dir*max(sr*f,px.y*float(k));
-    vec3 q=pos(u+of)-p;float L=length(q);h1=max(h1,(dot(q,n)/L-.06)*(1.-smoothstep(R*.5,R*1.6,L)));q=pos(u-of)-p;L=length(q);h2=max(h2,(dot(q,n)/L-.06)*(1.-smoothstep(R*.5,R*1.6,L)));}
+    vec3 q=pos(u+of)-p;float L=length(q);h1=max(h1,(dot(q,n)/L-eps)*(1.-smoothstep(R*.5,R*1.6,L)));q=pos(u-of)-p;L=length(q);h2=max(h2,(dot(q,n)/L-eps)*(1.-smoothstep(R*.5,R*1.6,L)));}
    o+=h1+h2;}occ+=o/float(2*DIRS)*(s==0?.8:.75);}
  gl_FragColor=vec4(vec3(clamp(1.-occ*1.05,0.,1.)),1.);}`, { tD: { value: null }, px: { value: new THREE.Vector2() }, iP: { value: new THREE.Matrix4() }, nf: { value: new THREE.Vector2() }, asp: { value: 1 }, time: { value: 0 } });
   private mBlur = mk(`${DEPTH}uniform sampler2D tA;uniform vec2 dir;void main(){float z=lin(texture2D(tD,u).x);float s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 q=u+dir*float(i);float g=exp(-float(i*i)*.12)*exp(-abs(lin(texture2D(tD,q).x)-z)/(z*.02+.05));s+=texture2D(tA,q).x*g;w+=g;}gl_FragColor=vec4(vec3(s/w),1.);}`,
@@ -42,6 +43,7 @@ vec3 agx(vec3 v){const mat3 m=mat3(.842479062253094,.0423282422610123,.042375654
 vec3 agxEnd(vec3 v){const mat3 m=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);return pow(max(m*v,0.),vec3(2.2));}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;i<=4;i++){float g=exp(-float(i*i)*.09)*.1735;w+=(texture2D(tW,u+vec2(.7*float(i-2*(i/2)),float(i)*2.4)*wp)+texture2D(tW,u+vec2(-1.1,float(i)*2.4+1.1)*wp))*g*.5;}if(w.a>.001)c=w.rgb+c*(1.-w.a);}float a=mix(1.,texture2D(tA,u).x,aoK);float l=dot(c,vec3(.25,.6,.15));c*=mix(vec3(a),mix(vec3(a),vec3(1.),.12),.5)*mix(1.,1.,l);c=mix(c,texture2D(tB,u).rgb,bl);
+ if(uNight>.01){float l=dot(c,vec3(.25,.6,.15));c=mix(c,l*vec3(.80,.98,1.38),uNight*.66*(1.-smoothstep(.004,.065,l))*(1.-smoothstep(.35,.75,(c.r-c.b)/max(max(c.r,c.g),1e-5))*smoothstep(.22,.42,c.g/max(c.r,1e-5))));}      // in dim light eyes lose color, and what is left leans toward blue; lit windows keep theirs
  c*=ev*mix(vec3(1.42,1.37,1.30),vec3(1.),uNight);vec3 g=agx(c);float y=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(y),g,mix(1.12,1.2,uNight));g=pow(max(g,0.),vec3(mix(1.30,1.13,uNight)));g=agxEnd(g);
  vec2 q=(u-.5)*vec2(min(asp,1.6),1.);g*=1.-.22*smoothstep(.35,1.05,length(q)*1.15);
  g=clamp(g,0.,1.);g=mix(12.92*g,1.055*pow(g,vec3(1./2.4))-.055,step(.0031308,g));gl_FragColor=vec4(g+(h(gl_FragCoord.xy)-.5)/255.,1.);}`,

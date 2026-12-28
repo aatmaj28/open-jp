@@ -6,7 +6,7 @@ import { windowsLit } from './buildings';
 import { Impostors } from './impostor';
 import { MIRROR, type Pond } from '../engine/mirror';
 import { readPack, sum, type Pack } from './pack';
-import type { Lamp } from './street';
+import { POST, type Lamp } from './street';
 import { KINDS } from './treegen';
 
 const HIDE = `if(uSolo<.5&&texelFetch(uMask,ivec2(TILE)+16,0).r>.5)wp0.xyz=vec3(0,-1e5,0);`, MASK = 'uniform highp sampler2D uMask;uniform float uSolo;', solo = { value: 0 };
@@ -25,8 +25,9 @@ const houseSurf = `vec4 vCk=unpack4(vP.x),vWn=unpack4(vP.y);vWn.w*=255.;int k=in
    float lit=g>0.?step(.35,h)*.8:step(h2,uLit*min(1.,uGlow+.1));sEmi+=a*lit*uNight*uGlow*mix(vec3(1.,.50,.18),vec3(1.,.74,.45),h)*(g>0.?.55:.10+.26*h);sRough=mix(sRough,.3,a);}
  }else{vec2 q=vW.xz;float bb=fbm(q*.35);c*=(.80+.28*bb)*(k==10||k==11?mix(1.,.80,smoothstep(.48,.62,fbm(q*.16+5.))*.6):1.);sRough=.9;}
  sAlb=c;sPorous=.4;`;
+// Far off, the night glow stays behind the lit windows.
 const houseMat = (near: boolean) => { const m = surface(new THREE.MeshStandardMaterial({ roughness: .9 }), { key: near ? 'far house' : 'outer house', cheap: true, ink: near ? 'ink(inkOf(vI0),1.);' : undefined, vpars: `${MASK}attribute vec4 aN,aC,aW;attribute vec2 aF;attribute float aQ;flat varying highp uvec2 vP;varying vec2 vF;flat varying highp float vI0;`, vmain: 'vP=uvec2(pack4(aC),pack4(aW));vF=vec2(aF.x/256.,aF.y/1024.-8.);vI0=floor(aQ/16.);',
-  vpost: `vWN=vec3(aN.x,aN.z,-aN.y);${near ? HIDE.replace('TILE', 'floor(vec2(modelMatrix[3].x+100.,-modelMatrix[3].z+100.)/250.+.5)+vec2(mod(aQ,4.),floor(mod(aQ,16.)/4.))') : ''}`, pars: `uniform float uLit,uGlow;flat varying highp float vI0;flat varying highp uvec2 vP;varying vec2 vF;${BAND}`, surf: houseSurf }); m.userData.uniforms = { uSolo: solo, uLit: windowsLit, uGlow: { value: near ? 1 : .6 } }; return m; };
+  vpost: `vWN=vec3(aN.x,aN.z,-aN.y);${near ? HIDE.replace('TILE', 'floor(vec2(modelMatrix[3].x+100.,-modelMatrix[3].z+100.)/250.+.5)+vec2(mod(aQ,4.),floor(mod(aQ,16.)/4.))') : ''}`, pars: `uniform float uLit,uGlow;flat varying highp float vI0;flat varying highp uvec2 vP;varying vec2 vF;${BAND}`, surf: houseSurf, light: near ? undefined : 'reflectedLight.indirectDiffuse*=mix(1.,.30,uNight);reflectedLight.directDiffuse*=mix(1.,.45,uNight);' }); m.userData.uniforms = { uSolo: solo, uLit: windowsLit, uGlow: { value: near ? 1 : .6 } }; return m; };
 
 const GRASS = `float big=fbm(p*.09),mid=fbm(p*.7);vec3 lush=mix(vec3(.056,.098,.016),vec3(.122,.165,.030),.27+big*.45);lush=mix(lush,vec3(.19,.20,.07),smoothstep(.62,.9,vn(p*.45+11.))*.4);vec3 dorm=mix(vec3(.17,.145,.075),vec3(.255,.22,.125),.25+big*.5);dorm=mix(dorm,vec3(.12,.135,.055),smoothstep(.35,.75,mid)*.65);vec3 grass=mix(dorm,lush,uGrass);`;
 const landMat = (map: THREE.Texture) => { const m = surface(new THREE.MeshStandardMaterial({ roughness: .95 }), { key: 'far land', cheap: true, vpars: `${MASK}attribute vec2 aQ;varying vec2 vU;`, vmain: 'vU=uv;', vpost: HIDE.replace('TILE', 'aQ'), pars: 'uniform sampler2D uMap;varying vec2 vU;', surf: `vec4 m=texture2D(uMap,vU,-.4);float k=clamp((1.-m.a)*1.085,0.,1.);vec2 p=vW.xz;${GRASS}vec3 hard=pow(m.rgb,vec3(2.2))*(.90+.2*mid);sAlb=mix(hard,grass,k);sRough=.95;sPlow=.35*(1.-k);sPorous=.5;` }); m.userData.uniforms = { uMap: { value: map }, uSolo: solo }; return m; };
@@ -97,7 +98,7 @@ export class Far {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('aQ', new THREE.Float32BufferAttribute(q, 2)); g.setIndex(ix); g.computeBoundingSphere(); const m = new THREE.Mesh(g, landMat(map)); m.renderOrder = 6.5; this.group.add(m); this.shadow.scene.add(new THREE.Mesh(g, this.dm));
     const tx = sum(l.tx as Uint16Array), ty = sum(l.ty as Uint16Array), tz = sum(l.tz as Uint16Array), N = tx.length, at = new Float32Array(N * 4), d = new Uint8Array(N * 4); for (let i = 0; i < N; i++) { const h = Math.max(.2, l.th[i] / 5); at.set([x0 + tx[i] / 64, tz[i] / 200 - 20, -(y0 + ty[i] / 64), h], i * 4); d.set([Math.min(255, Math.max(2, l.tc[i]) * 1.06), Impostors.kind(l.tk[i]), (KINDS[l.tk[i]].ever ? 1 : 0) + 2 * (l.tr?.[i] ?? 0), l.ts[i]], i * 4); }
     if (N) { const m = this.trees.add({ n: N, at, d }, new THREE.Sphere(new THREE.Vector3(x0 + 500, 40, -(y0 + 500)), 760), this.shadow.scene); if (l.tg) this.woods.push({ g: m.geometry, k: l.tk, plain: l.tg, h: l.th, kin: l.tr }); } this.counts.trees += N; if (l.tr) for (let i = 0; i < N; i++) this.kinds[l.tr[i]]++;
-    const lx = sum(l.lx as Uint16Array), ly = sum(l.ly as Uint16Array), lz = sum(l.lz as Uint16Array), L: Lamp[] = []; for (let i = 0; i < lx.length; i++) { const k = l.lk[i], gz = lz[i] / 200 - 20; L.push({ x: x0 + lx[i] / 64, y: y0 + ly[i] / 64, z: gz + (k === 2 ? 3.8 : 8.6), g: gz, c: k === 2 ? [1, .74, .47] : [1, .86, .68], r: k === 2 ? 11 : 22, i: k === 2 ? 1 : 1.55 }); } this.lamps.push(...L); this.sq.set(`${I},${J}`, { I, J, z, lamps: L });
+    const lx = sum(l.lx as Uint16Array), ly = sum(l.ly as Uint16Array), lz = sum(l.lz as Uint16Array), L: Lamp[] = []; for (let i = 0; i < lx.length; i++) { const k = l.lk[i], gz = lz[i] / 200 - 20; L.push({ x: x0 + lx[i] / 64, y: y0 + ly[i] / 64, z: gz + (k === 2 ? 3.8 : 8.6), g: gz, c: k === 2 ? [1, .74, .47] : [1, .86, .68], ...(k === 2 ? POST : { r: 22, i: 1.55 }) }); } this.lamps.push(...L); this.sq.set(`${I},${J}`, { I, J, z, lamps: L });
   }
   private houses(b: Pack, near: boolean, mat: THREE.Material) {
     const sc: number = b.meta.scale, sz: number = b.meta.zscale ?? 200;

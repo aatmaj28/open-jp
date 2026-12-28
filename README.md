@@ -4,24 +4,54 @@ Jamaica Plain and Mission Hill in Boston as a 3D world in the browser, made from
 
 **Not for navigation, surveying or digging.**
 
-## Credits
+**See it: [aatmaj28.github.io/open-jp](https://aatmaj28.github.io/open-jp/)**
 
-- **[Arnold Arboretum of Harvard University](https://arboretum.harvard.edu)**: plant, path and boundary records of the Arboretum. Copyright Harvard, used with written permission and full credit.
-- **City of Boston and Boston Planning Department**: 3D buildings, ground plan, trees, lamps, poles, addresses and property records (PDDL). Owner names and mailing addresses are never downloaded or shown.
-- **U.S. Geological Survey, 3D Elevation Program**: 2021 laser survey and terrain (public domain).
-- **© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: paths, tracks, platforms, water, shop names and street furniture (ODbL).
-- **MassGIS**: building outlines outside Boston, and aerial photographs used only for measuring.
-- **MBTA and MassDOT**: stops, stations, routes and live vehicles.
-- **Bluebikes**: docks and live bike counts.
-- **[National Weather Service](https://www.weather.gov)** and **[Open-Meteo](https://open-meteo.com)** (CC BY 4.0): weather.
-- **Yale Bright Star Catalogue**: the stars. Planets, sun and moon come from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT).
+![Jamaica Pond in October from the air, with the Boston skyline behind it](public/social.jpg)
 
-[DATA_REPORT.md](DATA_REPORT.md) lists every file with its link, date and licence. [DECISIONS.md](DECISIONS.md) says what was estimated and lists every reference photo. No photo is in the site or in this repository.
+## What is real, what is estimated, what is missing
+
+The rule is that nothing is made up to fill a gap. What no record gives is left out, or marked as estimated or drawn, here and on the cards in the map.
+
+**Real, from records and measurements**
+
+- The ground, and the place, outline, height and roof shape of 12,793 buildings: City outlines with roofs measured by the 2021 laser survey.
+- Streets, sidewalks, curbs, stairs, walls, water and road paint, from the City ground plan.
+- 93,075 trees. 22,074 stand in a list of the City, the Arboretum or OpenStreetMap. The other 71,001 were found by the laser survey, which gives their place, height and width.
+- 9,853 street and park lamps, each at its recorded place, and the poles, hydrants, signals and bike docks.
+- Property facts: year built, use, size and assessed value, as the City has them.
+- The sun, the moon and the stars for the chosen date and hour.
+- In live view: trains, buses, bike counts, weather and snow depth.
+
+**Estimated, and marked so**
+
+- The species of trees that no list names.
+- Wall material on 2,059 of 11,893 main buildings and roof material on 3,878. The City's records give the rest. Most paint colors are estimates too.
+- Windows, doors, porches and trim. They follow the type and age of a house, not the house itself. Landmarks and many shopfronts follow openly licensed photographs.
+- The number of stories where the record has none.
+- The length and the track of commuter trains.
+
+**Drawn, not a record**
+
+- People, boats and parked cars. People and boats can be switched off under Layers.
+- Snow on the ground in winter outside live view, and ice on the ponds. The snow can be switched off under Time.
+- How bright a night looks. The moon is where it really was, but the glow of the sky is a choice. No lamp was added to light a dark path.
+- Fallen leaves, road repairs, utility covers, wires over the tracks and the inside of tunnels.
+
+**Still missing**
+
+- The inside of buildings.
+- Detail beyond Jamaica Plain and Mission Hill. The rest of Boston and the edge of Brookline are plain blocks, and most other towns are empty because no building heights were found for them.
+- Changes since the surveys. 25 buildings have a recorded year after the 2021 laser flight, so their shape can be out of date. Shops are as current as OpenStreetMap.
+- The year built of about 2,040 main buildings, which the City's records do not give.
+- A test on an M1 Mac and on a real phone. The speeds given for them are estimates.
+- 35 ordinary houses still have a small gap in their shape, hidden and not corrected. Two of 200 test points on steep banks miss the ground by more than half a meter.
+
+[DATA_REPORT.md](DATA_REPORT.md) has every test with its result. [DECISIONS.md](DECISIONS.md) says how each estimate was made.
 
 ## Run it
 
 ```
-npm install
+npm ci
 npm run dev        # http://localhost:5178
 npm run build      # writes dist/, a plain static site
 npm run preview -- --port 5181
@@ -33,7 +63,7 @@ To open it on a phone on the same wifi, build it, then run `npx vite preview --h
 
 - **Search** by address, street or place. It runs in the browser, so what you type is not sent anywhere.
 - **Walk** with W, A, S and D or a thumb stick. Walls, water, fences, parked cars and front steps behave as they should.
-- **Time**: drag through the day and the year, or go back to live.
+- **Time**: drag through the day and the year, or go back to live. Winter shows snow, with a switch to clear it.
 - **Layers**: color the map by year built, land use, zoning or tree species, and show lot lines, bike lanes, and train and bus routes.
 - **More**: share the exact view as a link, or take a picture.
 
@@ -41,13 +71,13 @@ The address of the page always holds the view you see. `at` is meters east, mete
 
 ## Live trains, buses, bikes and weather
 
-Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather services directly from the visitor's browser. No key and no server are needed.
+Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather services directly from the visitor's browser. It works without a key or a server.
 
 - It sends one request for all vehicles every 10 seconds and never more than 18 MBTA requests a minute. The MBTA allows 20 without a key.
 - It stops asking when the tab is hidden or another time is chosen.
 - Real vehicles are shown only in live time. Nothing on the road moves otherwise. The people on the sidewalks and the boats on the pond are simulated at all times, and can be switched off under Layers.
 
-**Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, there is a small caching proxy that holds a free MBTA key, because a key must never be in browser code. It is ready but not online: see [proxy/README.md](proxy/README.md).
+**Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, there is a small caching proxy that holds a free MBTA key, because a key must never be in browser code. The page turns to it only when a network has run out, and goes back to the MBTA itself if the proxy does not answer: see [proxy/README.md](proxy/README.md).
 
 **Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/proxy.mjs` checks that the proxy never gives the key away.
 
@@ -75,6 +105,30 @@ tiles.py  far.py  node tools/far.mjs  homes.py  walks.py  brookline.py --fetch  
 node tools/solid.mjs  checks.py  report.py
 ```
 
-## Licence
+## Sources and credits
 
-The code is under the MIT licence. The data keeps the licence of each source.
+| Source | Used for | Terms |
+|---|---|---|
+| [Arnold Arboretum of Harvard University](https://arboretum.harvard.edu) | Plants, paths and boundary of the Arboretum | Copyright Harvard. Used with written permission and full credit. Not free to reuse from here |
+| [City of Boston](https://data.boston.gov) | Streets, trees, lamps, poles, hydrants, signals, addresses and property records | [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/) |
+| [Boston Planning Department](https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download) | 3D building models and the ground plan | [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/) |
+| [U.S. Geological Survey, 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) | Laser survey of 2021 and land heights | Public domain |
+| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Paths, tracks, platforms, water, shop names and street furniture | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| [MassGIS (Bureau of Geographic Information)](https://www.mass.gov/orgs/massgis-bureau-of-geographic-information), Commonwealth of Massachusetts | Building outlines outside Boston, and aerial photographs used only for measuring | MassGIS open data |
+| [National Land Cover Database](https://www.mrlc.gov), USGS and MRLC | Woods, open land and water beyond the map | Public domain |
+| [MBTA](https://www.mbta.com/developers) and MassDOT | Stops, stations, routes and live vehicles | [MassDOT Developers License](https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf) |
+| [Bluebikes](https://bluebikes.com/system-data) | Docks and live bike counts | [Bluebikes data license](https://bluebikes.com/data-license-agreement) |
+| [National Weather Service](https://www.weather.gov) | Weather now | Public domain |
+| [Open-Meteo](https://open-meteo.com) | Snow depth, and weather when the airport does not answer | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Yale Bright Star Catalogue](http://tdc-www.harvard.edu/catalogs/bsc5.html) | The stars | Public domain |
+
+Open JP is not run or endorsed by any of them.
+
+- **Privacy.** Owner names and mailing addresses in the City's property records were dropped before anything was saved. They are not in the site or in this repository.
+- **Photographs** were looked at for shape, color and material only. None is in the site or in this repository. DECISIONS.md lists each with its author, date and license. Many come from Wikimedia Commons and from Mapillary.
+- **Code inside the site:** [three.js](https://threejs.org) (MIT), [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT) and [earcut](https://github.com/mapbox/earcut) (ISC), with their [notices](public/licences/libraries.txt). Typefaces: Young Serif and Atkinson Hyperlegible ([SIL Open Font License](public/licences/fonts.txt)). Roofs were rebuilt with [roofer](https://github.com/3DBAG/roofer) (GPL-3.0), run as a separate tool.
+- **[Open Cambridge](https://github.com/burhanazeem/open-cambridge)** (MIT), a 3D map of Cambridge, was the inspiration. None of its code is used here.
+
+## License
+
+The code is under the [MIT license](LICENSE). The data in [public/data/](public/data/) is not: each part keeps the terms of its source in the table above. Parts made from OpenStreetMap stay under the ODbL. The Arboretum's records are shown here by permission, so ask the Arboretum before you use them elsewhere.

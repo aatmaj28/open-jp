@@ -14,7 +14,7 @@ export const GRIT = 'uniform float uMs;float grit(vec2 t,float lod,float s){t=fl
 export const SHADE: { first: THREE.Camera | null; far: number } = { first: null, far: 330 };
 export const U = {
   uNoise: { value: noiseTex(256, 1) as THREE.Texture }, uFbm: { value: noiseTex(512, 4) as THREE.Texture },
-  uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
+  uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uKey: { value: new THREE.Vector3(0, 1, 0) },      // uKey: where the light that casts shadows comes from, the sun by day and the moon by night
   uSky: { value: black as THREE.Texture }, uHaze: { value: new THREE.Vector4(0.00022, 0.012, 0, 1) }, // density, falloff per metre, base height, strength
   uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uRain: { value: 0 }, uIce: { value: 0 }, uBlow: { value: 1 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 }, uFall: { value: 0 },
   uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampF: { value: black as THREE.Texture }, uLampFBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
@@ -46,7 +46,7 @@ export const FAST = 'uniform sampler2D uNoise,uFbm;' + NOISE.replace(/float vn\(
 /** The same without the parts that only work on pixels. */
 export const FASTV = FAST.replace(/float grid\([^\n]*\n?/, '').replace(/float fadeTo\([^\n]*\n?/, '');
 const HAZE = /* glsl */`
-uniform sampler2D uSky;uniform vec4 uHaze;uniform vec3 uSun,uSunCol;uniform float uNight;
+uniform sampler2D uSky;uniform vec4 uHaze;uniform vec3 uSun,uSunCol,uKey;uniform float uNight;
 vec3 skyAt(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
 vec3 haze(vec3 c,vec3 w){vec3 v=w-cameraPosition;float L=length(v);vec3 d=v/max(L,1e-4);
  float b=uHaze.y,h0=max(cameraPosition.y-uHaze.z,0.),k=b*d.y*L;float od=uHaze.x*exp(-b*h0)*L*(abs(k)<1e-3?1.:(1.-exp(-k))/k);

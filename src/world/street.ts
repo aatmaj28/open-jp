@@ -16,12 +16,14 @@ export const boxAt = (b: Buf, x: number, y: number, z0: number, z1: number, w: n
 function lathe(b: Buf, x: number, y: number, pr: [number, number][], c: RGB, m: number, k = 12, sx = 1, sy = 1) { const s = b.nv; pr.forEach(([r, z], i) => { const a = pr[Math.max(0, i - 1)], e = pr[Math.min(pr.length - 1, i + 1)], nz = -(e[0] - a[0]), nr = e[1] - a[1], l = Math.hypot(nz, nr) || 1; for (let j = 0; j <= k; j++) { const t = j / k * 6.28318; b.v(x + Math.cos(t) * r * sx, y + Math.sin(t) * r * sy, z, [Math.cos(t) * nr / l, Math.sin(t) * nr / l, nz / l], c, m); } }); for (let i = 0; i < pr.length - 1; i++) for (let j = 0; j < k; j++) { const a = s + i * (k + 1) + j, e = a + k + 1; b.t(a, a + 1, e + 1); b.t(a, e + 1, e); } }
 
 const IRON: RGB = [34, 36, 37], STEEL: RGB = [128, 131, 132], POLE: RGB = [92, 82, 71], GRAN: RGB = [168, 163, 154]; export const GLOW = 21, CHAIN = 22;
+/** Lamps in parks and along paths are short posts. This is how far one lights the ground and how strongly. */
+export const POST = { r: 17, i: 1 };
 export interface Lamp { x: number; y: number; z: number; g: number; c: [number, number, number]; r: number; i: number }
 
 export function streetTile(p: any, s: any, H: Ground) {
   const S = new Buf(), D = new Buf(), lamps: Lamp[] = []; const warm: [number, number, number] = [1, .74, .47], led: [number, number, number] = [1, .86, .68];
   for (const [x, y, z, dx, dy, k] of s.lights as number[][]) {
-    if (k === 2) { bar(S, [x, y, z - .1], [x, y, z + .5], .1, .075, IRON, M.dark, 8); bar(S, [x, y, z + .5], [x, y, z + 3.5], .06, .045, IRON, M.dark, 8); lathe(S, x, y, [[.05, z + 3.5], [.17, z + 3.62], [.2, z + 3.85], [.14, z + 4.08]], [236, 224, 196], GLOW, 10); lathe(S, x, y, [[.24, z + 4.06], [.16, z + 4.2], [.03, z + 4.36]], IRON, M.dark, 10); lamps.push({ x, y, z: z + 3.8, g: z, c: warm, r: 11, i: 1.0 }); continue; }
+    if (k === 2) { bar(S, [x, y, z - .1], [x, y, z + .5], .1, .075, IRON, M.dark, 8); bar(S, [x, y, z + .5], [x, y, z + 3.5], .06, .045, IRON, M.dark, 8); lathe(S, x, y, [[.05, z + 3.5], [.17, z + 3.62], [.2, z + 3.85], [.14, z + 4.08]], [236, 224, 196], GLOW, 10); lathe(S, x, y, [[.24, z + 4.06], [.16, z + 4.2], [.03, z + 4.36]], IRON, M.dark, 10); lamps.push({ x, y, z: z + 3.8, g: z, c: warm, ...POST }); continue; }
     const h = 8.6, a = k ? 2.3 : 1.9; if (!k) { lathe(S, x, y, [[.2, z - .1], [.2, z + .35], [.12, z + .5]], STEEL, M.metal, 10); bar(S, [x, y, z], [x, y, z + h], .1, .065, STEEL, M.metal, 10); }
     let q = [x, y, z + h - (k ? .7 : 0)]; for (let i = 1; i <= 4; i++) { const t = i / 4, e = [x + dx * a * t, y + dy * a * t, z + h - (k ? .7 : 0) + .55 * Math.sin(t * 1.57)]; bar(S, q, e, .035, .035, STEEL, M.metal, 6); q = e; }
     const f = new Frame([q[0] + dy * .16 - dx * .05, q[1] - dx * .16 - dy * .05], [-dy, dx], [dx, dy]); f.box(S, 0, .32, q[2] - .04, q[2] + .07, 0, .66, [92, 95, 97], M.metal, true); f.box(S, .04, .28, q[2] - .052, q[2] - .04, .16, .6, [255, 238, 208], GLOW, true); lamps.push({ x: q[0] + dx * .3, y: q[1] + dy * .3, z: q[2], g: z, c: led, r: 22, i: 1.55 });

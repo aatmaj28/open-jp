@@ -1,0 +1,9 @@
+// Makes the picture that shows when someone shares the link: public/social.jpg, 1200 by 630. usage: node tools/social.mjs [--url=http://localhost:5178/]
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+const url = process.argv.find(x => x.startsWith('--url='))?.slice(6) ?? 'http://localhost:5178/', b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu'] }), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+await p.goto(url + '?shot=1&dpr=2'); await p.waitForFunction(() => window.jp?.done, null, { timeout: 60000 }); const v = [-1150, -350, 90, 38, -11.5];
+await p.evaluate(async v => { jp.view(...v); jp.setTime(new Date('2026-10-18T16:20')); await jp.settle(); jp.view(...v); await jp.settle(); }, v);
+const font = f => 'data:font/woff2;base64,' + readFileSync(new URL(`../node_modules/@fontsource/${f}`, import.meta.url)).toString('base64');
+await p.addStyleTag({ content: `@font-face{font-family:S;src:url(${font('young-serif/files/young-serif-latin-400-normal.woff2')})}@font-face{font-family:A;src:url(${font('atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2')})}body>*:not(canvas):not(#t){display:none!important}#t{position:fixed;left:56px;top:34px;color:#1F4E5A}#t b{font:400 78px/1 S;display:block}#t span{font:400 29px/1.3 A;display:block;margin-top:10px}` });
+await p.evaluate(async () => { const t = document.createElement('div'); t.id = 't'; t.innerHTML = '<b>Open JP</b><span>Jamaica Plain and Mission Hill in 3D</span>'; document.body.append(t); await document.fonts.load('78px S'); await document.fonts.load('29px A'); }); await p.waitForTimeout(300);
+await p.screenshot({ path: new URL('../public/social.jpg', import.meta.url).pathname, type: 'jpeg', quality: 86 }); await b.close(); console.log('public/social.jpg');

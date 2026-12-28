@@ -7,17 +7,17 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "2624 frames, 7882 m driven in all, largest step beyond 45 m a second: 0.03 m (O-548D6181)"
+  "result": "3002 frames, 7096 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.05 m in one frame"
+  "result": "largest 0.06 m in one frame"
  },
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 22.6 m to the nearest report before or after that moment, 90% within 50.2 m, 237 samples"
+  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 43.0 m, 665 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -62,7 +62,7 @@
  {
   "check": "Vehicles are asked for in one call",
   "ok": true,
-  "result": "19 calls"
+  "result": "15 calls"
  },
  {
   "check": "A hidden tab asks for nothing, and starts again when shown",
@@ -82,32 +82,32 @@
  {
   "check": "Rush hour: going live starts all four feeds",
   "ok": true,
-  "result": "84 vehicles on the map, feeds ok, ok, ok, ok"
+  "result": "85 vehicles on the map, feeds ok, ok, ok, ok"
  },
  {
   "check": "Rush hour: vehicles move without jumps",
   "ok": true,
-  "result": "2630 frames, 19361 m driven in all, largest step beyond 45 m a second: 0.05 m (y1748)"
+  "result": "3002 frames, 18252 m driven in all, largest step beyond 45 m a second: 0.14 m (O-548D654B)"
  },
  {
   "check": "Rush hour: vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.14 m in one frame"
+  "result": "largest 0.01 m in one frame"
  },
  {
   "check": "Rush hour: vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 14.2 m to the nearest report before or after that moment, 90% within 46.4 m, 1391 samples"
+  "result": "median 10.2 m to the nearest report before or after that moment, 90% within 39.7 m, 2084 samples"
  },
  {
   "check": "Rush hour: a vehicle card gives route, destination and next stop",
   "ok": true,
-  "result": "× / Bus 14 to Roslindale Square / Bus number 1695 / FollowSit inside / Next stop / American Legion Hwy opp Franklin Hill Ave / On board"
+  "result": "× / Bus 8 to Kenmore / Bus number 1833 / FollowSit inside / Next stop / At Ruggles St @ Huntington Ave now / On board"
  },
  {
   "check": "Rush hour: following keeps the vehicle in view",
   "ok": true,
-  "result": "25 m away"
+  "result": "26 m away"
  },
  {
   "check": "Rush hour: riding puts the visitor inside the vehicle",
@@ -122,12 +122,12 @@
  {
   "check": "Rush hour: riding goes on underground",
   "ok": true,
-  "result": "train O-548D6184"
+  "result": "train O-548D6550"
  },
  {
   "check": "Rush hour: a station card lists live arrivals in plain words",
   "ok": true,
-  "result": "Forest Hills: Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 34 to Forest Hills / Show it on the map / now / Bus 16 to Harbor Point via South Bay Center / Show it on the map"
+  "result": "Forest Hills: Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 21 to Forest Hills / Show it on the map / now / Bus 34 to Forest Hills / Show it on the map"
  },
  {
   "check": "Rush hour: a dock card counts bikes, electric bikes and empty docks",
@@ -137,12 +137,12 @@
  {
   "check": "Rush hour: never more than 20 questions a minute to the MBTA",
   "ok": true,
-  "result": "most in any minute: 13, also while opening 25 stops in 9 seconds"
+  "result": "most in any minute: 12, also while opening 25 stops in 9 seconds"
  },
  {
   "check": "Rush hour: vehicles are asked for in one call",
   "ok": true,
-  "result": "18 calls"
+  "result": "15 calls"
  },
  {
   "check": "Rush hour: a hidden tab asks for nothing, and starts again when shown",
@@ -160,9 +160,34 @@
   "result": "none"
  },
  {
+  "check": "Rain falls and wets the streets",
+  "ok": true,
+  "result": "11:35 PM in Boston Heavy Rain, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM"
+ },
+ {
+  "check": "Snow falls and lies on the ground",
+  "ok": true,
+  "result": "11:35 PM in Boston Light Snow, 27 °F (-3 °C). Wind 9 mph from the northeast. About 5 in of snow lies on the ground. From Logan Airport, 11:35 PM. Snow depth from the Open-Meteo model"
+ },
+ {
+  "check": "Fog hides distance",
+  "ok": true,
+  "result": "11:35 PM in Boston Fog, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM (extinction 0.0085 a metre)"
+ },
+ {
+  "check": "Open-Meteo answers when the airport does not",
+  "ok": true,
+  "result": "11:35 PM in Boston Cloudy, 34 °F (1 °C). Wind 4 mph from the north. From the Open-Meteo forecast model, 11:30 PM"
+ },
+ {
+  "check": "With no weather source, the page says so",
+  "ok": true,
+  "result": "11:35 PM in Boston No weather source is answering, so the sky is a plain one. Asking again shortly. Trains and buses"
+ },
+ {
   "check": "A position older than 90 seconds is faded and says so",
   "ok": true,
-  "result": "29 of 29 old, drawn at 42%. \"Its position is old: last heard 9 minutes ago. It is drawn faded where it was then.\""
+  "result": "12 of 29 old, drawn at 42%. \"Its position is old: last heard 8 minutes ago. It is drawn faded where it was then.\""
  },
  {
   "check": "With the MBTA feed down, the page says so and the rest works",
@@ -172,12 +197,12 @@
  {
   "check": "It recovers by itself",
   "ok": true,
-  "result": "29 on the map. Updated 3 seconds ago."
+  "result": "29 on the map. Updated 9 seconds ago."
  },
  {
   "check": "When the feed stops later, it says when it was last heard",
   "ok": true,
-  "result": "The MBTA feed is not answering. Last heard at 11:36 PM. The rest of the map still works."
+  "result": "The MBTA feed is not answering. Last heard at 11:35 PM. The rest of the map still works."
  },
  {
   "check": "No errors with a feed down",
@@ -187,27 +212,27 @@
  {
   "check": "On a crowded wifi the vehicles keep coming, less often, and the page says why",
   "ok": true,
-  "result": "29 vehicles, shown 46 s behind. 29 on the map. Updated 23 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 35 seconds."
+  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 2 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
  },
  {
   "check": "It does not press on when refused",
   "ok": true,
-  "result": "3 refusals in 150 seconds, 13 questions in all, most in any minute 6"
+  "result": "2 refusals in 150 seconds, 12 questions in all, most in any minute 7"
  },
  {
   "check": "A stop card opened at a full moment says when arrivals will come",
   "ok": true,
-  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Orange Line to Oak Grove"
+  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan"
  },
  {
   "check": "With nothing left for this page, vehicles fade where they were last heard and the reason stays",
   "ok": true,
-  "result": "29 of 29 faded. 29 on the map. Updated 3 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 60 seconds."
+  "result": "27 of 27 faded. 27 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 60 seconds."
  },
  {
   "check": "When the others leave, it recovers by itself",
   "ok": true,
-  "result": "32 vehicles again after 13 s"
+  "result": "32 vehicles again after 9 s"
  },
  {
   "check": "No errors on a crowded wifi",
@@ -217,36 +242,11 @@
  {
   "check": "With the proxy, a crowded wifi is not noticed",
   "ok": true,
-  "result": "29 vehicles, 2 questions to the MBTA by the page, 7 by the proxy"
+  "result": "29 vehicles, 2 questions to the MBTA by the page, 4 by the proxy"
  },
  {
   "check": "When the proxy stops, the page asks the MBTA itself again",
   "ok": true,
-  "result": "27 vehicles"
- },
- {
-  "check": "Rain falls and wets the streets",
-  "ok": true,
-  "result": "11:36 PM in Boston Heavy Rain, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM"
- },
- {
-  "check": "Snow falls and lies on the ground",
-  "ok": true,
-  "result": "11:36 PM in Boston Light Snow, 27 °F (-3 °C). Wind 9 mph from the northeast. About 5 in of snow lies on the ground. From Logan Airport, 11:35 PM. Snow depth from the Open-Meteo model"
- },
- {
-  "check": "Fog hides distance",
-  "ok": true,
-  "result": "11:36 PM in Boston Fog, 41 °F (5 °C). Wind 9 mph from the northeast. From Logan Airport, 11:35 PM (extinction 0.0085 a metre)"
- },
- {
-  "check": "Open-Meteo answers when the airport does not",
-  "ok": true,
-  "result": "11:36 PM in Boston Cloudy, 34 °F (1 °C). Wind 4 mph from the north. From the Open-Meteo forecast model, 11:30 PM"
- },
- {
-  "check": "With no weather source, the page says so",
-  "ok": true,
-  "result": "11:36 PM in Boston No weather source is answering, so the sky is a plain one. Asking again shortly. Trains and buses"
+  "result": "26 vehicles"
  }
 ]
