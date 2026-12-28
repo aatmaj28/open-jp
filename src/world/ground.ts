@@ -8,18 +8,25 @@ int m=int(vMat+.5);vec2 p=vW.xz;float a=vAng*3.14159265;vec2 t=vec2(cos(a),-sin(
 float big=fbm(p*.09),mid=fbm(p*.7),fz=fadeTo(.03,p),fine=fz>.01?vn(p*38.):.5;float dist=vDist*8.;
 if(m==1||m==4||m==6||m==13||m==9||m==7){
  // Asphalt: aggregate, tyre wear, old patches and tar-sealed cracks.
- float age=m==1?.5:m==6?.62:m==7?.7:.8;vec3 base=mix(vec3(.058,.058,.060),vec3(.128,.125,.120),age*.75+(big-.5)*.5);
- float fa=fadeTo(.02,p);if(fa>.01)base*=mix(1.,.74+.52*(vn(p*95.)*.6+vn(p*210.)*.4),fa);base*=.93+.14*mid;
- if(m==1)sPlow=.30+.62*smoothstep(.5,1.6,dist)*smoothstep(.28,.60,vn(vec2(q.x*.12,q.y*2.6))*.55+vn(p*1.9)*.45);else if(m==6||m==4)sPlow=.20*smoothstep(.45,.7,mid);
+ float age=m==1?.5:m==6?.62:m==7?.7:.8;vec3 base=mix(vec3(.070,.070,.071),vec3(.150,.146,.139),age*.75+(big-.5)*.7);
+ float fa=fadeTo(.02,p);if(fa>.01)base*=mix(1.,.74+.52*(vn(p*95.)*.6+vn(p*210.)*.4),fa);base*=.90+.20*mid;base*=.88+.24*smoothstep(.3,.7,fbm(p*.31+21.));
+ if(m==1)sPlow=.30+.62*smoothstep(.5,1.6,dist)*smoothstep(.28,.60,vn(p*.55+3.)*.45+vn(p*1.9)*.55);else if(m==6||m==4)sPlow=.20*smoothstep(.45,.7,mid);
  float seal=0.;
- if(m==1){float w=smoothstep(.9,2.,dist)*(1.-smoothstep(2.2,3.4,dist));base*=1.+.08*w;base*=mix(.80,1.,smoothstep(.0,.55,dist));base*=.96+.07*vn(vec2(q.x*.05,q.y*1.4));
-  // Old trench repairs: a faint change of tone, with an edge that comes and goes.
-  vec2 pw=q+(vec2(vn(p*.9),vn(p*.9+5.))-.5)*.16;vec2 pc=pw*vec2(.085,.24);vec2 ip=floor(pc);float ph=h21(ip+3.);if(ph>.9){vec2 f=fract(pc);float e=min(min(f.x,1.-f.x)*11.8,min(f.y,1.-f.y)*4.2)-.25;float in0=smoothstep(-.02,.05,e);base*=mix(1.,ph>.95?.90:1.07,in0);seal=max(seal,(1.-smoothstep(.012,.05,abs(e)))*smoothstep(.35,.6,vn(p*1.7+9.))*.5);}
-  // Joints across the lane and along it, filled with tar years ago.
-  float cx=q.x/13.+h11(floor(q.x/13.)*3.7)*.0,jx=abs(fract(cx+(fbm(p*.45)-.47)*.09)-.5)*13.;seal=max(seal,(1.-smoothstep(.015,.045,jx))*step(.55,h11(floor(cx+.5)*7.3+floor(q.y/40.)))*smoothstep(.25,.5,vn(p*.8+2.)));}
+ if(m==1){float w=smoothstep(.9,2.,dist)*(1.-smoothstep(2.2,3.4,dist));base*=1.+.08*w;base*=mix(.80,1.,smoothstep(.0,.55,dist));
+  // Wheels polish two lines in each lane and engines drip between them. Cars at the curb leave their own stains.
+  float wv=.5*(vn(p*.06+3.)-.5),dl=dist+wv,wp=min(abs(dl-3.2),min(abs(dl-4.8),abs(dl-6.5))),wear=smoothstep(.55,.12,wp);base*=1.+.15*wear*(.5+.8*vn(p*.7+5.));base*=1.-.15*smoothstep(.55,.1,abs(dl-4.))*(.4+.9*vn(p*.9+7.));base*=1.-.14*smoothstep(2.3,1.6,dl)*smoothstep(.4,.75,vn(p*vec2(.9)+13.));
+  if(uSnow>.001)sPlow=max(sPlow,wear*step(dist,7.6)*(.80+.2*vn(p*2.3)));
+  // Old trench repairs and tarred joints. Where they are is not in any record, so this is illustration. Each one is laid out from its own spot: the road's stored direction is a little coarse, and measured from far away that would cut them in two.
+  vec2 cp=floor(p/11.),hp=h22(cp+3.),r0=p-(cp*11.+5.5+(hp-.5)*2.)+(vec2(vn(p*.9),vn(p*.9+5.))-.5)*.16,lq=vec2(dot(r0,t),dot(r0,vec2(-t.y,t.x)));float ph=h21(cp+8.);
+  if(ph<.40){float e=min(1.2+2.9*hp.x-abs(lq.x),.45+.9*hp.y-abs(lq.y));base*=mix(1.,ph<.16?.80:ph<.29?1.12:.90,smoothstep(-.02,.05,e));seal=(1.-smoothstep(.02,.07,abs(e)))*smoothstep(.30,.5,vn(p*1.7+9.))*.8;}
+  else if(ph>.46)seal=(1.-smoothstep(.02,.055,abs(lq.x+(fbm(p*.45)-.47)*1.3)))*smoothstep(4.3,3.5,abs(lq.y))*smoothstep(.25,.5,vn(p*.8+2.));
+  seal=max(seal,(1.-smoothstep(.02,.055,abs(dist-4.7+(fbm(p*.4+9.)-.47)*.5)))*smoothstep(.50,.62,vn(p*.045+60.))*smoothstep(.2,.45,vn(p*.8+12.)));}
  // Hairline cracks: angular, broken up, and gone a few metres away.
  float cn=fadeTo(.10,p),ck=0.;if(cn>.01){float mask=smoothstep(.52,.68,vn(p*.17+4.));if(mask>.01){vec3 ce=cells(p*.62+(vec2(fbm(p*2.1),fbm(p*2.1+7.))-.47)*.42);ck=(1.-smoothstep(.0,.0065,ce.x))*mask*smoothstep(.35,.62,vn(p*1.9+6.));}}
- base*=1.-.30*seal*(.7+.6*vn(p*9.))*fadeTo(.22,p);base*=1.-.42*ck*cn;
+ base*=1.-.46*seal*(.7+.6*vn(p*9.))*fadeTo(.34,p);
+ if(m==1&&fadeTo(.7,p)>.01){ // cast iron covers in the lanes, also illustration
+  vec2 ci=floor(p/21.),cc=(ci+.15+.7*h22(ci+17.))*21.,r=p-cc;float d=length(r);vec2 ex=dFdx(p),ey=dFdy(p),dg=vec2(dFdx(dist),dFdy(dist));float dt=ex.x*ey.y-ex.y*ey.x,dc=dist-dot(r,vec2(dg.x*ey.y-dg.y*ex.y,dg.y*ex.x-dg.x*ey.x)/(abs(dt)>1e-9?dt:1e9));
+  if(d<.62&&dc>2.5&&dc<7.4){float ring=smoothstep(.62,.55,d),lid=smoothstep(.36,.345,d),stud=step(.5,fract(r.x*9.))*step(.5,fract(r.y*9.))*fadeTo(.11,p);base*=mix(1.,.80,ring*(1.-lid));base=mix(base,vec3(.062,.058,.054)*(.8+.7*stud)*(1.-.6*smoothstep(.02,.0,abs(d-.31))),lid);}}base*=1.-.42*ck*cn;
  float oil=smoothstep(.76,.86,vn(p*.9+31.))*vn(p*3.);base*=1.-.26*oil*(m==6||m==4?1.:.5);
  if(m==9){base=vec3(.042,.112,.090)*(.88+.16*mid+.12*big);}
  sAlb=base;sRough=.9-.12*seal;if(fz>.01)sN=normalize(vec3((vn(p*70.)-.5)*.22*fz,1.,(vn(p*70.+17.)-.5)*.22*fz)+vec3(sN.x,0.,sN.z));
@@ -43,11 +50,16 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
 }else{
  // Lawn, field, planted yard or leaf litter. The infrared photograph says how green each spot is. It was taken in early spring, when resting lawns read low but bare paving reads close to zero, so the dividing line is low.
  float g=vGreen+(mid-.5)*.12;if(m==14)g=max(g,.75);float fb=fadeTo(.03,p),bl=fb>.01?vn(p*vec2(46.,46.))*.55+vn(p*130.)*.45:.5;float clump=vn(p*5.5);
- vec3 lush=mix(vec3(.056,.098,.016),vec3(.122,.165,.030),clump*.55+big*.45);lush=mix(lush,vec3(.19,.20,.07),smoothstep(.62,.9,vn(p*.45+11.))*.55);vec3 dorm=mix(vec3(.17,.145,.075),vec3(.255,.22,.125),clump*.5+big*.5);dorm=mix(dorm,vec3(.12,.135,.055),smoothstep(.35,.75,mid)*.65);
+ vec3 lush=mix(vec3(.056,.098,.016),vec3(.122,.165,.030),clump*.55+big*.45);lush=mix(lush,vec3(.19,.20,.07),smoothstep(.55,.95,vn(p*.45+11.))*.28);vec3 dorm=mix(vec3(.17,.145,.075),vec3(.255,.22,.125),clump*.5+big*.5);dorm=mix(dorm,vec3(.12,.135,.055),smoothstep(.35,.75,mid)*.65);
  vec3 grass=mix(dorm,lush,uGrass);vec3 dirt=mix(vec3(.105,.078,.052),vec3(.17,.132,.092),mid)*(.8+.4*vn(p*24.));vec3 litter=mix(vec3(.135,.088,.045),vec3(.24,.16,.085),vn(p*13.))*(.7+.5*vn(p*41.));
- float k=smoothstep(.13,.27,g);vec3 c=mix(mix(dirt,litter,smoothstep(.4,.7,big)*(1.-.5*uGrass)),grass,m==11?k*.35:k);c*=mix(1.,.62+.76*bl,fb);sAlb=c;sRough=.97;
+ float k=smoothstep(.13,.27,g);vec3 c=mix(mix(dirt,litter,smoothstep(.4,.7,big)*(1.-.5*uGrass)),grass,m==11?k*.35:k);if(m==0&&uGrass>.01){float low=(1.-k)*uGrass*smoothstep(.38,.62,vn(p*.8+5.)*.55+vn(p*3.1)*.45);c=mix(c,mix(vec3(.060,.098,.026),vec3(.125,.150,.048),clump),low*.72);}      // ground that lay bare in the early spring photograph grows in by summer
+ c*=mix(1.,.62+.76*bl,fb);sAlb=c;sRough=.97;
  float ff=fadeTo(.05,p);if(ff>.01)sN=normalize(sN+vec3((vn(p*46.)-.5)*.75*ff,0.,(vn(p*46.+7.)-.5)*.75*ff));sPorous=.7;sHold=.06;
-}`;
+}
+// Fallen leaves in late October and November: thick under woods, in drifts on lawns and along the curb. Where each leaf lies is illustration.
+if(uFall>.01&&(m<4||m==7||m==11||m==14)){float dn=uFall*(m==11?.9:m==0||m==14?.16+.62*smoothstep(.40,.64,fbm(p*.11+3.)):m==1?.80*smoothstep(1.1,.05,dist)+.02:.08+.25*smoothstep(.5,.75,mid)),fd=fadeTo(.05,p);vec3 av=mix(vec3(.30,.17,.05),vec3(.20,.105,.045),mid),w=mix(sAlb,av,dn*.45);
+ if(fd>.01){vec2 g=p/.095,i=floor(g),e=fract(g)-.5-(h22(i)-.5)*.4;float r=h21(i+5.),an=h21(i+9.)*6.283,r2=h21(i+2.);e=vec2(e.x*cos(an)+e.y*sin(an),e.y*cos(an)-e.x*sin(an));float on=step(r,dn)*(1.-smoothstep(.27,.36,length(e*vec2(1.,1.4))*(1.+(.05+.13*r2)*sin(atan(e.y,e.x)*(r2<.5?3.:5.)+r*90.))));vec3 lc=r2<.35?vec3(.44,.29,.055):r2<.6?vec3(.36,.14,.035):r2<.75?vec3(.30,.055,.025):vec3(.20,.115,.055);w=mix(w,mix(sAlb,lc*(.75+.5*h21(i+13.)),on),fd);}
+ sAlb=w;}`;
 
 export const groundMat = surface(new THREE.MeshStandardMaterial({ roughness: 0.95 }), {
   key: 'ground', vpars: 'attribute vec4 aM;flat varying float vMat;flat varying float vAng;varying float vGreen,vDist;', vmain: 'vMat=aM.x;vGreen=aM.y/255.;vAng=aM.z/255.;vDist=aM.w/255.;',

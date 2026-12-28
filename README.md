@@ -45,7 +45,7 @@ Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather servi
 
 - It sends one request for all vehicles every 10 seconds and never more than 18 MBTA requests a minute. The MBTA allows 20 without a key.
 - It stops asking when the tab is hidden or another time is chosen.
-- Real vehicles are shown only in live time. Nothing on the road moves otherwise.
+- Real vehicles are shown only in live time. Nothing on the road moves otherwise. The people on the sidewalks and the boats on the pond are simulated at all times, and can be switched off under Layers.
 
 **Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, there is a small caching proxy that holds a free MBTA key, because a key must never be in browser code. It is ready but not online: see [proxy/README.md](proxy/README.md).
 
@@ -71,7 +71,7 @@ download.py  lidar.py  terrain.py  models.py  footprints.py  roofs.py  imagery.p
 rails.py  transit.py  stars.py  area.py  groundplan.py  ground.py  trees.py  shells.py all
 walls.py  walls.py join  props.py all  street.py all
 node tools/solid.mjs --fix
-tiles.py  far.py  node tools/far.mjs  homes.py  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
+tiles.py  far.py  node tools/far.mjs  homes.py  walks.py  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
 node tools/solid.mjs  checks.py  report.py
 ```
 

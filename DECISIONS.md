@@ -291,6 +291,57 @@ Walls, steps and porches are read from the shapes that are drawn, so what can be
 ### Links
 A link holds the camera to the centimeter, the time to the minute, and the layers. It holds nothing about the visitor. A broken link opens the map at the start.
 
+## People and boats, and the review rounds (phase 8)
+
+### Simulated, and labelled so
+
+- **People** walk, run and cycle on recorded ways only: OpenStreetMap's sidewalks, crosswalks and paths (311 km). Nobody walks or rides in the street, so they are never mixed up with the MBTA's real vehicles. `pipeline/walks.py` shifts each line by up to 2 m so that nobody passes through a tree, a pole or a wall.
+- **How many** are out is an estimate, not a count: about one person for every 260 m of quiet sidewalk at the busiest hour, up to ten times that near shops and stations, fewer at night, in winter, in rain and in snow. Runners keep to the path around Jamaica Pond and to other park paths, cyclists to paths open to bikes.
+- **Nobody is real.** Faces, clothes, hair and skin are drawn by lot.
+- **In live view** a simulated person fades away before a real bus reaches the crosswalk they are on.
+- **The dock** at the boathouse stands where OpenStreetMap has it. Its height and planks are drawn.
+- **Boats** lie at the dock from Patriots' Day (third Monday of April) to Halloween, the season given by [Boston University](https://www.bu.edu/2010/jamaica-pond-jewel-in-the-emerald-necklace/). They go out from noon on weekdays and from 10 on weekends until sunset, and not in rain. Published hours differ by year. Three sailboats and three rowboats are out, which is a drawing and not a count.
+- All of it can be switched off under Layers.
+
+### Drawn in phase 8 without a record behind it
+
+These make a surface look like itself. None of them says where a real thing is, and no card mentions them.
+
+- **Road repairs, tarred joints and utility covers.** No open record gives their places.
+- **Fallen leaves** on grass and pavement. They start in late September, peak in mid November, and a few last until spring.
+- **Summer growth on bare ground.** The infrared photograph was taken in early spring. Planted ground that reads bare then is shown growing in by summer, which is an estimate.
+- **Parked cars** now stand on one side of streets 5.6 to 8.2 m wide, where before there were none. All 12,475 parked cars are simulated.
+- **The inside of railway tunnels:** concrete walls and dim lamps. The mouths themselves are where the records put them.
+- **Shop windows** after closing are lit by the street lamps outside.
+- **Weathering** on the Soldiers' Monument, and marks on birch bark.
+- **Land beyond the map:** tree crowns are a texture. How much of each spot they cover comes from the land cover record, but no crown there stands for a real tree. Inside the map every tree has a record.
+- **Pond ripples** are drawn, and get stronger with the wind. Reflections are computed from the scene.
+
+### The three review rounds
+
+Twelve fixed cameras (`cameras.json`) at 1600×900 on High, and three of them at phone size on Low. Every picture was scored from 1 to 10 for realism, light, accuracy and composition, and everything under 8 was fixed before the next round. The scores were given by eye, and each round was judged more strictly than the last. That is why a camera can end one round at 8 and start the next one lower. Pictures from before and after each round are in `docs/review/phase8/`.
+
+| Camera | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| Aerial of the whole area | 6 → 8 | 7.5 → 8 | 7.5 → 8.5 |
+| Jamaica Pond | 7 → 8 | 8 → 8 | 7.5 → 8.5 |
+| Monument Square | 7 → 8 | 8 → 8.5 | 8.5 → 8.5 |
+| Triple decker street | 6 → 8 | 7.5 → 8 | 8 → 8 |
+| Mission Church | 6 → 8 | 8 → 8 | 8 → 8 |
+| Parker Hill toward downtown | 7.5 → 8.5 | 8 → 8.5 | 8.5 → 8.5 |
+| Hyde Square | 7 → 8 | 8 → 8 | 7.5 → 8 |
+| Forest Hills | 7.5 → 8 | 7.5 → 8 | 8 → 8 |
+| A train in the Southwest Corridor | 5.5 → 8 | 7.5 → 8 | 7 → 8.5 |
+| The Arboretum | 6 → 8 | 8 → 8.5 | 8.5 → 8.5 |
+| A rainy night street | 7 → 8 | 7.5 → 8.5 | 8.5 → 8.5 |
+| A snowy morning | 8 → 8 | 8 → 8.5 | 8.5 → 8.5 |
+| Phone: monument, pond, Hyde Square | not scored | 8, 8, 8 | 8, 8.5, 8 |
+
+- **Round 1:** trees stand at their measured height (their leaves had reached past it), distant tree pictures no longer cut off branches, light and haze were rebalanced, the monument got real stone joints, and the tunnel mouths got an inside.
+- **Round 2:** walls stored twice no longer cover windows (this affected houses with porches), asphalt and lawns got wear and variety, snow lost its straight seams, wet streets reflect the lamps, clouds gather in fields, and a see-through line along the pond's shore was closed.
+- **Round 3:** the land beyond the map got tree crowns that match the mapped trees in summer and fall, the pond got wavelets with crests, roads got visible repairs, and the train camera shows a real train.
+- **The train in the train picture is real.** The camera tool replays the feed recorded in the rush hour of Monday, December 28, 2026, and waits for an Orange Line train to come by. The light in that picture is a June afternoon, not the light at the time of the recording.
+
 ## Reference photos for phases 5 and 6
 
 ### Photos opened in phase 5

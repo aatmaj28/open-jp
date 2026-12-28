@@ -17,7 +17,7 @@ for k, vs in group.items():
     L.append(f"| {k}{f' ({len(vs)} tiles)' if len(vs) > 1 else ''} | {rows or '':,} | {size:,.1f} MB | {vs[0]['downloaded']} | {vs[0]['licence']} | {vs[0].get('note', '')} |"
              if rows else f"| {k}{f' ({len(vs)} tiles)' if len(vs) > 1 else ''} | | {size:,.1f} MB | {vs[0]['downloaded']} | {vs[0]['licence']} | {vs[0].get('note', '')} |")
 L += ["", "### Read live, never stored", "", "The visitor's browser asks these while the page is live, and stops when the tab is hidden or another time is chosen.", "", "| Feed | Used for | How often | Terms |", "|---|---|---|---|",
-      "| [MBTA V3 API](https://api-v3.mbta.com) | Trains, buses, alerts, arrivals | Vehicles every 10 s in one request, alerts once a minute, arrivals only when a stop or vehicle card is open. At most 18 requests a minute, no key | MassDOT developers licence agreement |",
+      "| [MBTA V3 API](https://api-v3.mbta.com) | Trains, buses, alerts, arrivals | Vehicles every 10 s in one request, alerts every 3 minutes, arrivals only when a stop or vehicle card is open. At most 18 requests a minute, no key | MassDOT developers licence agreement |",
       "| [Bluebikes GBFS](https://gbfs.lyft.com/gbfs/2.3/bos/en/gbfs.json) | Bikes and empty docks | Once a minute | Bluebikes data licence agreement |",
       "| [National Weather Service](https://api.weather.gov), station KBOS | Cloud, rain, snow, fog, wind, temperature | Every 10 minutes | Public domain |",
       "| [Open-Meteo](https://open-meteo.com) | Snow depth, and all weather when KBOS does not answer | Every 10 minutes | CC BY 4.0 |"]

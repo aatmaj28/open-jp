@@ -8,7 +8,7 @@ const ss = THREE.MathUtils.smoothstep;
 /** Leaf, blossom, autumn and grass state for a day of the year in Boston. */
 export function season(date: Date) {
   const d = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 1)) / 864e5;
-  return { leaf: ss(d, 108, 138) * (1 - ss(d, 292, 324)), autumn: ss(d, 268, 302), bloom: ss(d, 104, 118) * (1 - ss(d, 138, 150)), grass: .12 + .88 * ss(d, 85, 125) * (1 - ss(d, 310, 345)) };
+  return { leaf: ss(d, 108, 138) * (1 - ss(d, 292, 324)), autumn: ss(d, 268, 302), bloom: ss(d, 104, 118) * (1 - ss(d, 138, 150)), fall: ss(d, 270, 314) * (1 - .8 * ss(d, 338, 362)) + (d < 100 ? .2 * (1 - ss(d, 70, 100)) : 0), grass: .12 + .88 * ss(d, 85, 125) * (1 - ss(d, 310, 345)) };
 }
 
 /** Minute of the day when the evening sun stands about seven degrees high. */

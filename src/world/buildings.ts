@@ -35,6 +35,8 @@ export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }
  else if(k==16){float d=fadeTo(.06,p);float f=fract(v/.055);c*=mix(.62,.42+.6*smoothstep(.1,.7,f),d);sRough=.6;}
  else if(k==17){sRough=.45;sMetal=.4;c*=.8;}
  else if(k==18){c*=.80+.26*vn(p*3.)+.34*(vn(p*85.+vW.xz*31.)-.5)*fadeTo(.025,p);c*=1.-.22*smoothstep(.5,.8,streak);sN=normalize(n+vec3(vn(vW.xy*30.)-.5,vn(vW.yz*30.)-.5,vn(vW.zx*30.)-.5)*.12*fadeTo(.06,p));sRough=.82;}
+ else if(k==26){ // carved granite of the Soldiers' Monument: large blocks with tight joints, darkened by a century and a half of rain
+  float ch=.52,row=floor(vW.y/ch),r0=h11(row*1.7),x=u/(.8+.3*r0)+r0*5.,ix=floor(x),r=h21(vec2(ix,row)),d=fadeTo(.05,p),up=smoothstep(.75,.9,abs(n.y));float j=max(grid(x,.007)*(1.-up),grid(vW.y/ch,.011)*(1.-up));vec3 q=vW*1.;float run=vn(vec2((vW.x+vW.z)*3.1,vW.y*.45))*.6+vn(vec2((vW.x-vW.z)*7.,vW.y*.8+3.))*.4;c*=.86;c*=.90+.18*r;c*=mix(1.,.60,smoothstep(.42,.80,run)*(1.-.6*up));c*=mix(1.,.80,smoothstep(.45,.7,vn(q.xz*2.1+q.y*1.7)));c*=.84+.32*mix(.5,vn(q.xy*70.+q.zx*53.),fadeTo(.03,p));c=mix(c,c*vec3(.86,.93,.78),smoothstep(.55,.8,vn(q.zx*1.3+q.y*.6))*.5);c*=1.-.5*j*d;sRough=.88;}
  else if(k==20){c*=.72+.5*fbm(vec2(u*6.,v*.7)+vW.xz*3.);sRough=.92;}
  else if(k==21){c*=.55;sEmi=vC*vC*uNight*7.;sRough=.3;}
  else if(k==25){ // tower clock: gold strokes on a dark dial, showing the time of the scene
@@ -117,9 +119,10 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
   // A lit OPEN sign in some windows.
   if(open>.5&&pane>.66&&kd<5.5&&(st==1.||st==3.||st==6.||st==4.)){vec2 u=(p-vec2(s.x*.5,s.y-.86))/.034;float bx=max(abs(u.x)-9.5,abs(u.y)-4.2);float gl=exp(-max(bx,0.)*.35)*.10;vec2 c=floor(u+vec2(7.5,2.5));float k=floor(c.x/4.),m=c.x-k*4.;if(k>=0.&&k<4.&&m<3.&&c.y>=0.&&c.y<5.){int bits=k<.5?31599:k<1.5?31716:k<2.5?31143:27501;float on=float((bits>>int(c.y*3.+(2.-m)))&1);room=mix(room,vec3(1.,.07,.04)*2.2,on);cv*=1.-on;}else if(abs(bx)<.5){room=vec3(.10,.25,1.)*2.;cv=0.;}room+=vec3(1.,.15,.12)*gl*max(uNight,.3);}
  }
+ if(uNight>.001){vec3 sl=uNight*lampAt(vW,n);room+=(big?vec3(.30,.27,.23):vec3(.24))*sl*.55*exp(-h.z*.5)*(.35+.65*smoothstep(2.4,.2,h.y));cur+=cc*sl*.6;}
  vec3 inside=mix(room,cur,cv)*shade;vec3 fc=fcol;
  vec3 R=reflect(V,n);float az=atan(R.z,R.x);float sky=.07+.16*vn(vec2(az*3.+vW.x*.03,3.))+.07*vn(vec2(az*11.+vW.z*.05,9.))+.035*vn(vec2(az*47.,2.))+.02*vn(vec2(az*130.,R.y*40.));float vis=smoothstep(sky-.012,sky+.03,R.y);
- float wob=(vn(p*3.1+sd*50.)-.5)*.012+(sd-.5)*.012;sAlb=mix(vec3(.006),fc*.9,fr);sEmi=inside*(1.-fr)*.92;sRough=mix(.035,.55,fr);sN=normalize(n+(t*wob+vec3(0,wob*.7,0))*(1.-fr));sAO=mix(mix(.27,1.,vis),shade*.5+.5,fr);sPorous=0.;if(fr<.5)sMetal=.0;`,
+ float wob=(vn(p*3.1+sd*50.)-.5)*.012+(sd-.5)*.012;sAlb=mix(vec3(.006),fc*.9,fr);sEmi=inside*(1.-fr)*.92;if(uNight>.001&&fr<.99){float up=smoothstep(sky+.02,sky-.10,R.y)*smoothstep(-.55,-.02,R.y);sEmi+=(1.-fr)*uNight*lampAt(vW,n)*up*(.05+.22*vn(vec2(az*23.,R.y*5.))*vn(vec2(az*5.,R.y*2.)))*(.35+.65*pow(1.-abs(dot(V,n)),3.));}sRough=mix(.035,.55,fr);sN=normalize(n+(t*wob+vec3(0,wob*.7,0))*(1.-fr));sAO=mix(mix(.27,1.,vis),shade*.5+.5,fr);sPorous=0.;if(fr<.5)sMetal=.0;`,
   light: 'reflectedLight.indirectSpecular*=1.25;reflectedLight.directDiffuse*=mix(1.,1.,sAO);',
 });
 glassMat.userData.uniforms = { uLit };

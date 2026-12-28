@@ -16,7 +16,7 @@ export const U = {
   uNoise: { value: noiseTex(256, 1) as THREE.Texture }, uFbm: { value: noiseTex(512, 4) as THREE.Texture },
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uSky: { value: black as THREE.Texture }, uHaze: { value: new THREE.Vector4(0.00022, 0.012, 0, 1) }, // density, falloff per metre, base height, strength
-  uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uRain: { value: 0 }, uIce: { value: 0 }, uBlow: { value: 1 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 },
+  uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uRain: { value: 0 }, uIce: { value: 0 }, uBlow: { value: 1 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 }, uFall: { value: 0 },
   uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampF: { value: black as THREE.Texture }, uLampFBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
   // Which tiles stand in full detail, how far full trees reach, and where the viewer is.
   uMask: { value: black as THREE.Texture }, uMeshR: { value: new THREE.Vector2(0, 0) }, uEye: { value: new THREE.Vector3() }, uMs: { value: 4 }, uPix: { value: .001 },      // uMs: samples per pixel
@@ -100,7 +100,7 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
       .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
 ${HERE}
 ${BYTES}
 ${HAZE}\n${FAST}
@@ -109,12 +109,12 @@ ${s.pars ?? ''}
 ${PAPER}
 // Rings where raindrops land.
 vec2 rings(vec2 p){vec2 g=vec2(0);for(int i=0;i<2;i++){vec2 q=p*(i==0?3.1:4.7)+float(i)*17.3,c=floor(q),o=(h22(c)-.5)*.5,e=q-c-.5-o;float t=fract(uTime*1.3+h21(c+3.)),r=length(e),k=r-t*.42;g+=e/max(r,.02)*sin(k*70.)*smoothstep(.07,0.,abs(k))*(1.-t);}return g;}
-void surf(){${s.surf}}
 float farSun(float d){if(uFarR.w<.5)return 1.;float k=${far ? '1.' : 'smoothstep(uFarR.x,uFarR.y,d)'};if(k<=0.)return 1.;vec3 q=(uFarM*vec4(vW+vWN*uFarR.z,1.)).xyz;if(min(q.x,q.y)<0.||max(q.x,q.y)>1.||q.z>1.)return 1.;return mix(1.,texture(uFarS,q),k);}
 vec3 lampFar(vec3 w,vec3 n){vec2 u=(w.xz-uLampFBox.xy)*uLampFBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0);vec4 c=texture2D(uLampF,u);return c.rgb*(.55+.45*clamp(n.y,0.,1.))*exp(-max(w.y-c.a-2.5,0.)*.30)*.62;}
 vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return lampFar(w,n);vec2 e=vec2(3.)*uLampBox.zw;vec4 c=texture2D(uLamp,u);
  float a=dot(texture2D(uLamp,u+vec2(e.x,0)).rgb-texture2D(uLamp,u-vec2(e.x,0)).rgb,vec3(.4)),b=dot(texture2D(uLamp,u+vec2(0,e.y)).rgb-texture2D(uLamp,u-vec2(0,e.y)).rgb,vec3(.4));
- vec3 l=normalize(vec3(a,.35*dot(c.rgb,vec3(.4))+.02,b)*vec3(1.,1.,1.));float hh=w.y-c.a;return c.rgb*(.25+.75*clamp(dot(n,l)*.7+.35,0.,1.))*exp(-max(hh-2.5,0.)*.30)*.62;}`)
+ vec3 l=normalize(vec3(a,.35*dot(c.rgb,vec3(.4))+.02,b)*vec3(1.,1.,1.));float hh=w.y-c.a;return c.rgb*(.25+.75*clamp(dot(n,l)*.7+.35,0.,1.))*exp(-max(hh-2.5,0.)*.30)*.62;}
+void surf(){${s.surf}}`)
       .replace('#include <normal_pars_fragment>', '#define vNormal vec3(0.,1.,0.)')
       .replace('#include <shadowmap_pars_fragment>', s.cheap ? HARD : soft)
       .replace('#include <map_fragment>', `sAlb=diffuseColor.rgb;sN=normalize(vWN);sEmi=vec3(0);sRough=roughness;sMetal=metalness;sAO=1.;sPorous=1.;sTrans=0.;sPlow=0.;sHold=${s.noWeather ? '0.' : '1.'};
@@ -123,7 +123,7 @@ vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<
 #endif
  vec3 gN=sN;gN0=sN;surf();
 ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
- if(uWet>.001){float wetA=uWet*mix(.55,1.,up)*step(sPlow,1.5);float pd0=.62+.26*(1.-sHold),pud=uWet*smoothstep(pd0,pd0+.10,vn(vW.xz*.22)+.18*vn(vW.xz*1.3))*smoothstep(.985,.999,gN.y)*sPorous;float hd=max(sHold,pud);
+ if(uWet>.001){float wetA=uWet*mix(.55,1.,up)*step(sPlow,1.5);float pd0=.80+.2*(1.-sHold),pud=uWet*smoothstep(pd0,pd0+.08,vn(vW.xz*.37)+.18*vn(vW.xz*1.3))*smoothstep(.985,.999,gN.y)*sPorous;float hd=max(sHold,pud);
  sAlb*=mix(1.,.55,wetA*sPorous);sRough=mix(sRough,mix(.44,.04,pud),wetA*.85*mix(.22,1.,hd));sN=normalize(mix(sN,gN,pud));if(uRain>.01&&up>.97&&wetA>0.){float L=distance(vW,cameraPosition);if(L<15.)sN=normalize(sN+vec3(rings(vW.xz),0.).xzy*uRain*(.07+.22*pud)*hd*smoothstep(15.,4.,L));}sHold=hd*step(sPlow,1.5)*smoothstep(.90,.96,gN.y);}
  if(uSnow>.001){float sn=max(0.,1.-sPlow)*uSnow*smoothstep(${s.cling ? '-.05,.45' : '.45,.75'},gN.y+(vn(vW.xz*1.7)-.5)*.25);sHold*=1.-.94*sn;sAlb=mix(sAlb,vec3(.86,.89,.94),sn);sRough=mix(sRough,.75,sn);sN=normalize(mix(sN,gN,sn*.85));sMetal*=1.-sn;}`}
  if(uPaper>.001){${s.ink ?? 'paper();'}}

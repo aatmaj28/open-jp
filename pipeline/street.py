@@ -48,6 +48,7 @@ def main(T):
         out["wires"] = [[*P[u].round(2).tolist(), Z(*P[u]), *P[v].round(2).tolist(), Z(*P[v])] for u, v in W if inn(*P[u])]
         out["poles"] = [[*p.round(2).tolist(), Z(*p), *((link[k][0] if link[k] else np.array([-toward(Point(p))[0][1], toward(Point(p))[0][0]])).round(3).tolist())] for k, p in enumerate(P) if inn(*p)]
         # Parked cars: a plausible share of the legal kerb. Simulated, never recorded.
+        # A street narrower than 8.2 m has room for them on one side only, the same side all along it; one narrower than 5.6 m has none.
         dr = unary_union([g.buffer(2.6) for g in near(drive).geometry]); no = unary_union([dr, *[g.buffer(5) for g in near(mark).geometry if .4 < g.area < 9], *[p.buffer(5) for p in near(L["hydrant"])], *[p.buffer(7) for p in near(L["signal"])], *[Point(s[0], s[1]).buffer(17) for s in st if big.contains(Point(s[0], s[1]))]]); shapely.prepare(no); cars = []; at = []
         for g in getattr(road, "geoms", [road]):
             for r in (g.exterior, *g.interiors):
@@ -57,7 +58,7 @@ def main(T):
                     p, q, m = c.interpolate(s - 3.2 if s > 3.2 else c.length + s - 3.2), c.interpolate((s + 3.2) % c.length), c.interpolate(s); t = np.array([q.x - p.x, q.y - p.y]); l = np.hypot(*t)
                     if l < 6.3: continue
                     t /= l; n = np.array([-t[1], t[0]]); x, y = np.array([m.x, m.y]) + n * 1.18
-                    if not inn(x, y) or no.contains(Point(m)) or not road.contains(LineString([np.array([m.x, m.y]) + n * .4, np.array([m.x, m.y]) + n * 8.2])) or not road.contains(LineString([[x - t[0] * 9, y - t[1] * 9], [x + t[0] * 9, y + t[1] * 9]])): continue
+                    if not inn(x, y) or no.contains(Point(m)) or not road.contains(LineString([np.array([m.x, m.y]) + n * .4, np.array([m.x, m.y]) + n * (8.2 if n @ [.94, .34] < 0 else 5.6)])) or not road.contains(LineString([[x - t[0] * 9, y - t[1] * 9], [x + t[0] * 9, y + t[1] * 9]])): continue
                     k = f"{x:.0f},{y:.0f}"
                     if R(k) > .62 or (at and min(np.hypot(a - x, e - y) for a, e in at) < 5.4): continue
                     at.append((x, y)); cars.append([round(x, 2), round(y, 2), round(Z(x, y) - .07, 2), *t.round(3).tolist(), round(R(k + "c"), 3), round((Z(x + t[0] * 1.35, y + t[1] * 1.35) - Z(x - t[0] * 1.35, y - t[1] * 1.35)) / 2.7, 3)])

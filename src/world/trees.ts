@@ -18,7 +18,7 @@ export function mats(k: number, sheet: THREE.Texture) {
  if(uBT<1.5){float ridge=smoothstep(.35,.62,fr*.7+fi*.3);c*=mix(1.,.52+.72*ridge,f*min(uBT,1.));if(uBT<.2){c*=.78+.4*fbm(q*vec2(3.,1.3))-.18*smoothstep(.55,.62,vn(vec2(q.x*2.,q.y*7.)))*f;}c=mix(c,c*vec3(.82,.95,.74),smoothstep(.55,.8,vn(q*vec2(1.,.4)+3.))*.45);}
  else if(uBT<2.5){vec3 z=cells(vec2(q.x*1.6,q.y*2.2));c=mix(vec3(.30,.29,.21),vec3(.56,.54,.45),z.y);c=mix(c,vec3(.22,.20,.15),step(.72,h11(z.y*31.)))*(.8+.3*fr);c=mix(c,vec3(.2,.17,.13)*(.7+.5*fr),smoothstep(3.5,0.,vO.y)*.55);}
  else if(uBT<3.5){float l=smoothstep(.6,.75,vn(vec2(q.x*2.5,q.y*16.)));c*=mix(1.,1.5,l*f)*(.8+.4*fr);}
- else{float l=smoothstep(.62,.74,vn(vec2(q.x*1.6,q.y*9.)));c=mix(c,vec3(.10,.09,.08),l*.8*f);c*=.86+.25*fr;c=mix(c,vec3(.13,.10,.085),smoothstep(.5,1.,vHt));}
+ else{float yy=q.y*15.+1.3*vn(vec2(q.x*1.3,q.y*2.)),r=floor(yy),e=abs(fract(yy)-.5),k=vn(vec2(q.x*2.3+r*7.7,r*3.1));float l=smoothstep(.62,.70,k)*smoothstep(.17,.09,e);float sc=smoothstep(.66,.72,fbm(vec2(q.x*1.1+4.,q.y*2.6)+.35*vn(q*vec2(3.,14.))));c=mix(c,vec3(.24,.21,.18),l*.75*f);c=mix(c,vec3(.085,.075,.068),sc*.9);c=mix(c,c*vec3(1.06,.97,.86),fi*.6);c*=.84+.28*fr;c=mix(c,vec3(.13,.10,.085),smoothstep(.5,1.,vHt));}
  c=mix(c,uBark*.62*vec3(1.,.93,.86)*(uBT>3.5?.3:1.),smoothstep(.8,1.8,vHt)*.6);sAlb=c;sRough=.93;sAO=mix(.72,1.,smoothstep(0.,1.2,vHt));` });
   wood.userData.uniforms = { uBark: { value: new THREE.Vector3(...K.bark).multiplyScalar(.78) }, uBT: { value: K.barkT } };
   const aut = K.aut.map(col); while (aut.length < 4) aut.push(aut[aut.length % K.aut.length]);
@@ -30,7 +30,7 @@ export function mats(k: number, sheet: THREE.Texture) {
  else{vec3 g=mix(uS1,uS2,clamp(vS.y*.2+lf*.6+(vI.y-.5)*.7,0.,1.));int k=int(vI.z*3.99);vec3 au=k==0?uA[0]:k==1?uA[1]:k==2?uA[2]:uA[3];float am=clamp(uAutumn*1.5-(1.-vS.z)*.35-vI.w*.35+(vS.y-.5)*.16+(lf-.5)*.4,0.,1.)*(1.-uEver);g=mix(g,au*(.75+.5*lf),am);
   sN=normalize(sN+(vec3(lf,fract(lf*7.3),fract(lf*13.7))-.5)*(1.-smoothstep(1.,3.,lod))*(uEver>.5?.3:.9));
   float fl=uHasBloom*step(fract(vS.y*13.7),uBloomS*uShare-.0001);if(fl>.5)g=mix(uFl,vec3(.93,.90,.90),vI.y*vI.y*vI.y*.55);
-  g=mix(vec3(dot(g,vec3(.3,.59,.11))),g,fl>.5?1.:mix(.84,.80,am))*mix(1.,.86,am);sAlb=g*(fl>.5?.5+.62*v:.36+.8*v)*mix(.78,1.08,vI.x);sRough=.62;sTrans=fl>.5?.4:uEver>.5?.08:.38;sAO=mix(fl>.5?.62:.34,1.,smoothstep(.25,.98,vS.z));
+  g=mix(vec3(dot(g,vec3(.3,.59,.11))),g,fl>.5?1.:mix(.84,.66,am))*mix(1.,.92,am);sAlb=g*(fl>.5?.5+.62*v:.36+.8*v)*mix(.78,1.08,vI.x);sRough=.62;sTrans=fl>.5?.4:uEver>.5?.08:.38;sAO=mix(fl>.5?.62:.34,1.,smoothstep(.25,.98,vS.z));
   if(uSnow>.001&&uEver>.5){float k=uSnow*.9*smoothstep(-.1,.35,normalize(vWN).y+(vn(vW.xz*1.9+vW.y*1.3)-.5)*.8)*smoothstep(.1,.55,vS.z);gSn=k;sAlb=mix(sAlb,vec3(.86,.89,.94),k);sAO=mix(sAO,1.,k*.6);sPlow=1.;}}`, light: 'reflectedLight.indirectSpecular*=.25;if(vS.x<.5)reflectedLight.indirectDiffuse*=mix(vec3(1.1,1.06,.72),vec3(1.),gSn);' });
   leaf.userData.uniforms = { uSheet: { value: sheet }, uS1: { value: col(K.sum) }, uS2: { value: col(K.sum2) }, uA: { value: aut.slice(0, 4) }, uFl: { value: col(K.bloom ?? '#ffffff') }, uEver: { value: K.ever ? 1 : 0 }, uHasBloom: { value: K.bloom ? 1 : 0 }, uShare: { value: K.fs ?? 1 }, uFlC: { value: new THREE.Vector2(K.fl === undefined ? -1 : K.fl % 4, 3 - ((K.fl ?? 0) >> 2)) }, uLeaf: PHASE[k].leaf, uAutumn: PHASE[k].autumn, uBloomS: PHASE[k].bloom };
   // Feed the sheet's alpha to the cut-out test after the surface code has run.

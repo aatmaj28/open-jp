@@ -63,7 +63,9 @@ def water():
         for p in getattr(g, "geoms", [g]):
             if p.is_empty or p.area < 60: continue
             core = p.buffer(-3); core = core if not core.is_empty else p; b = core.bounds; q = np.random.default_rng(1).uniform(b[:2], b[2:], (4000, 2)); q = q[shapely.contains_xy(core, q[:, 0], q[:, 1])]; z = float(np.median(dem(q[:, 0], q[:, 1]))) if len(q) else float(dem([p.centroid.x], [p.centroid.y])[0])
-            p = p.simplify(.15); rings = [np.asarray(r.coords)[:-1, :2] for r in (p.exterior, *p.interiors)]; v = np.concatenate(rings); f = earcut.triangulate_float64(v, np.cumsum([len(r) for r in rings]).astype("u4")).reshape(-1, 3); a, b2, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]; cw = (b2[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b2[:, 1] - a[:, 1]) < 0; f[cw] = f[cw][:, ::-1]
+            p = p.simplify(.15).buffer(.9, join_style=2, mitre_limit=2)      # it reaches in under the bank, or the sky shows through below the edge of the land
+            if p.geom_type != "Polygon": p = max(p.geoms, key=lambda q: q.area)
+            rings = [np.asarray(r.coords)[:-1, :2] for r in (p.exterior, *p.interiors)]; v = np.concatenate(rings); f = earcut.triangulate_float64(v, np.cumsum([len(r) for r in rings]).astype("u4")).reshape(-1, 3); a, b2, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]; cw = (b2[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b2[:, 1] - a[:, 1]) < 0; f[cw] = f[cw][:, ::-1]
             V.append(np.c_[v, np.full(len(v), z + .02)]); I.append(f + n); n += len(v); info.append(dict(name=t.get("name"), area=round(p.area), level=round(z, 2), y=round(z + .02, 3), box=[round(q, 1) for q in p.bounds]))
     b = gzip.compress(blob(dict(pos=np.concatenate(V).astype("<f4"), idx=np.concatenate(I).astype("<u4")), dict(water=info)), 9); (SITE / "far" / "water.bin.gz").write_bytes(b); print("water", len(info), "surfaces", [i for i in info if i["area"] > 5000])
 
