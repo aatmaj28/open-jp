@@ -81,7 +81,7 @@ The same measurement for snow, moonlight and the thickest woods:
 | Close-up: dogwoods | 15.1 | 13 | 8.3 |
 
 - **Two views miss the budget on High:** the Arboretum in snow (17.8 ms, about 56 frames a second) and under the moon (16.9 ms). Both are within it at Medium. The Arboretum in snow was over it before too, but had never been measured. The page lowers its resolution by itself in such places.
-- **A warm computer is slower.** After half an hour of tests the same views took 10 to 20% longer. Measured one after the other on the same warm machine, this build and that of phase 8 cost the same by day, in snow outside the woods and in rain at night. A clear moonlit night costs about 3 ms more than the old dark night, because the moon now casts shadows.
+- **A warm computer is slower.** After half an hour of tests the same views took 10 to 20% longer. Measured one after the other on the same warm machine, this build and that of phase 8 were within a few percent of each other by day, in snow outside the woods and in rain at night. A clear moonlit night costs about 3 ms more than the old dark night, because the moon now casts shadows.
 - **On battery the M5 is about 15% slower** (measured in phase 8).
 - The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on the expected level in the test.
 - **Movement:** walking and flying across 168 tile changes at Medium, with live vehicles moving, took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
