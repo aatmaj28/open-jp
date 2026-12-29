@@ -7,7 +7,7 @@ export interface Foot { x: number; y: number; vx: number; vy: number; r: number;
 /** A crosswalk with somebody on it or waiting to step onto it. */
 export interface Zebra { ax: number; ay: number; bx: number; by: number }
 /** A box on the ground: middle, direction, half length, half width and speed. */
-export interface Box { x: number; y: number; dx: number; dy: number; l: number; w: number; v: number }
+export interface Box { x: number; y: number; dx: number; dy: number; l: number; w: number; v: number; /** The visitor's own car or bicycle: everyone reacts to it, and nobody is taken away to make room for it. */ me?: boolean }
 export interface Env {
   /** Where the viewer is, how far the traffic reaches around them, and the most cars and cyclists at once. */ x: number; y: number; R: number; cars: number; bikes: number;
   /** Clock time in hours, Saturday or Sunday, and from 0 to 1 how wet and how snowy it is and how good for cycling. */ hour: number; weekend: boolean; slip: number; ride: number;
@@ -16,6 +16,7 @@ export interface Env {
 }
 export interface Track { lane: number; turn: number; from: number; to: number; ds: number; n: number; L: number; P: Float32Array; /** Direction at every point. */ T: Float32Array; cap: Float32Array; v: number; /** How far before its end a car waits. */ hold: number }
 export interface Mover extends Box {
+  /** The visitor's own car: its paint, how it sits on the road (height, rise and lean), and whether it is seen from inside. */ paint?: number[]; pose?: [number, number, number]; within?: boolean;
   id: number; bike: boolean; /** Shape and paint, by lot. */ shape: number; seed: number; a: number; b: number; z: number; dz: number; steer: number; roll: number; fade: number; going: boolean; brake: boolean; /** Turn signal: −1 left, 1 right. */ sig: number;
   way: Track[]; k: number; s: number; acc: number; keen: number; got: Track[]; /** When it came to rest at its line. */ rest: number; still: number; held: string; gap: number; /** Metres from the front to the line ahead. */ line: number;
 }
@@ -74,6 +75,10 @@ export class Traffic {
   /** A light: 0 green, 1 yellow, 2 red, and the seconds until it changes. Group 0 and group 1 take turns. */
   light(j: number, g: number): [number, number] { let u = (this.t + this.shift[j] + (g ? HALF : 0)) % (HALF * 2); if (u < GREEN) return [0, GREEN - u]; if (u < GREEN + YELLOW) return [1, GREEN + YELLOW - u]; return [2, HALF * 2 - u]; }
   signal(j: number) { return this.A.jk[j] === 1; }
+  /** The best places on the lanes near a point to put a car down, nearest first. A lane that runs the way the visitor looks is worth a few steps more. */
+  berths(x: number, y: number, dx: number, dy: number, most = 600): { x: number; y: number; z: number; dx: number; dy: number; d: number }[] {
+    const o: { x: number; y: number; z: number; dx: number; dy: number; d: number; q: number }[] = [], { s, f, n } = this.A; for (let i = 0; i < n.length; i++) { if (f[i] & 1 || Math.abs(s[i * 3] - x) > most + 700 || Math.abs(s[i * 3 + 1] - y) > most + 700) continue; const t = this.lane(i); if (t.L < 7) continue; const step = Math.max(1, Math.round(3 / t.ds)); for (let k = 1; k < t.n - 1; k += step) { const X = t.P[k * 3], Y = t.P[k * 3 + 1], d = Math.hypot(X - x, Y - y); if (d > most || k * t.ds < 3 || (t.n - k) * t.ds < 3) continue; const a = t.T[k * 2], b = t.T[k * 2 + 1]; o.push({ x: X, y: Y, z: t.P[k * 3 + 2], dx: a, dy: b, d, q: d + 7 * (1 - a * dx - b * dy) + (this.A.day[i] < 60 ? 6 : 0) }); } } return o.sort((a, b) => a.q - b.q).slice(0, 60);
+  }
   /** The signals near a point: junction, group and direction of travel of every lane that has to obey one. */
   heads(x: number, y: number, r: number) { const o: { j: number; g: number; x: number; y: number; dx: number; dy: number }[] = []; for (let i = 0; i < this.size; i++) { if (this.A.c[i] !== 1) continue; const e = this.end(i); if (Math.hypot(e[0] - x, e[1] - y) < r) o.push({ j: this.A.b[i], g: this.A.g[i], x: e[0], y: e[1], dx: e[2], dy: e[3] }); } return o; }
   /** A point on someone's way, d metres ahead of their middle. Cyclists keep to their side of the lane. */
@@ -148,7 +153,7 @@ export class Traffic {
   }
   /** Signals favor a real bus or trolley, and a car that one is about to run through is taken away. The real vehicle knows nothing of the simulated ones. */
   private priority(real: Box[], dt: number) {
-    if (!real.length) return; for (const r of real) for (const m of this.movers) { const D = Math.hypot(r.x - m.x, r.y - m.y); if (D > 45 || m.going) continue; for (const u of [.4, .8, 1.2]) { const o = { ...m, x: m.x + m.dx * m.v * u, y: m.y + m.dy * m.v * u }, q = { ...r, x: r.x + r.dx * r.v * u, y: r.y + r.dy * r.v * u }; if (r.v > .4 && over(o, q, .15) && (m.x - r.x) * r.dx + (m.y - r.y) * r.dy > 0) { m.going = true; this.log.swept++; break; } } if (m.going || D > 32) continue;
+    if (!real.length) return; for (const r of real) for (const m of this.movers) { if (r.me) break; const D = Math.hypot(r.x - m.x, r.y - m.y); if (D > 45 || m.going) continue; for (const u of [.4, .8, 1.2]) { const o = { ...m, x: m.x + m.dx * m.v * u, y: m.y + m.dy * m.v * u }, q = { ...r, x: r.x + r.dx * r.v * u, y: r.y + r.dy * r.v * u }; if (r.v > .4 && over(o, q, .15) && (m.x - r.x) * r.dx + (m.y - r.y) * r.dy > 0) { m.going = true; this.log.swept++; break; } } if (m.going || D > 32) continue;
       const t = this.next(m); if (t && this.A.c[t.from] === 1 && m.dx * r.dx + m.dy * r.dy > .8 && (m.x - r.x) * r.dx + (m.y - r.y) * r.dy > 0) { const j = this.A.b[t.from], [on, left] = this.light(j, this.A.g[t.from]); if (on === 0 && left < 3) this.shift[j] -= dt; else if (on === 2) { const [no, l2] = this.light(j, 1 - this.A.g[t.from]); if (no === 0 && l2 < GREEN - 5) this.shift[j] += l2; } } }
   }
   /** Bring people in and take them away around the viewer, only where nobody can see it happen. */

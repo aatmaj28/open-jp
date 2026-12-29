@@ -1,7 +1,7 @@
 [
   { "name": "Jamaica Plain", "list": [
     { "name": "Jamaica Pond", "note": "From the south shore, looking north", "v": [-700, -20, 2.2, 15, 3] },
-    { "name": "Boathouse", "note": "Built in 1910, on the east shore", "v": [-468, 108, 2.2, 111.8, 6] },
+    { "name": "Boathouse", "note": "On the east shore of the pond", "v": [-468, 108, 2.2, 111.8, 6] },
     { "name": "Monument Square", "note": "The monument and First Church", "v": [-251, -594, 1.7, 247, 9] },
     { "name": "Centre Street", "note": "Shops from Monument Square north", "v": [-199, -487, 1.7, 341, 3] },
     { "name": "Hyde Square", "note": "Centre, Perkins and Day Streets", "v": [166, 729, 1.7, 24, 3] },
@@ -19,7 +19,7 @@
     { "name": "Magnolias", "note": "Late April, by the Hunnewell Building", "v": [-662, -784.4, 1.7, 0, 6], "t": "04-21T10:30" },
     { "name": "Crabapples on Peters Hill", "note": "The second week of May", "v": [-1221.1, -2226.5, 1.7, 340, 5], "t": "05-10T14:30" },
     { "name": "October color", "note": "From Bussey Hill", "v": [-876, -1560, 1.9, 40, -2], "t": "10-18T15:00" },
-    { "name": "Hunnewell Building", "note": "Visitor center, 1892", "v": [-666, -868, 1.7, 317.1, 11] }
+    { "name": "Hunnewell Building", "note": "Visitor center of the Arboretum", "v": [-666, -868, 1.7, 317.1, 11] }
   ] },
   { "name": "Mission Hill", "list": [
     { "name": "Mission Church", "note": "The basilica and its two spires", "v": [1000.6, 1946.1, 1.7, 0.6, 24] },

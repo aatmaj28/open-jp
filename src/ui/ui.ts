@@ -8,31 +8,32 @@ import { golden } from '../engine/sun';
 import { ARB } from './plants';
 import places from './places.json';
 import type { Finder, Hit } from './find';
+import type { Speaker } from './speaker';
 import { SHADES, type Paint, type Shade } from '../world/paint';
 
 for (const [n, u, w] of [['YoungSerif', serif, '400'], ['Atkinson', sans, '400'], ['Atkinson', bold, '700']]) document.fonts.add(new FontFace(n, `url(${u})`, { weight: w, display: 'swap' }));
 
 export interface Card { tint?: string; title: string; body: (Node | string | null | undefined | false)[]; /** Called when the card is replaced or closed. */ gone?: () => void }
 export interface Layer { id: string; name: string; note: string; on: boolean; set(on: boolean): void | Promise<void>; /** What the colors stand for, shown while it is on. */ key?: [string, string][] }
-export interface Host { go(v: number[], when?: string): void; when(): Date; setWhen(d: Date, final: boolean): void; now(): void; panel(): void; leave(): boolean; live(): boolean; snow(on?: boolean): boolean | null; layers: Layer[]; arboretum: boolean; base: string; canvas: HTMLCanvasElement; finder: Finder; paint: Paint; color(s: Shade): Promise<void>; eye(): { x: number; y: number }; hit(h: Hit): void; walk(): void; walking(): boolean; photo(): void; link(): string; say(t: string): void; quality: { get(): Q | null; set(l: Q | null): void; now(): Q } }
+export interface Host { go(v: number[], when?: string): void; when(): Date; setWhen(d: Date, final: boolean): void; now(): void; panel(): void; leave(): boolean; live(): boolean; snow(on?: boolean): boolean | null; layers: Layer[]; arboretum: boolean; base: string; canvas: HTMLCanvasElement; finder: Finder; paint: Paint; color(s: Shade): Promise<void>; eye(): { x: number; y: number }; hit(h: Hit): void; discover(): void; photo(): void; link(): string; say(t: string): void; sound: Speaker; quality: { get(): Q | null; set(l: Q | null): void; now(): Q } }
 type Q = 'low' | 'medium' | 'high';
 
 export class Ui {
   private card = h('aside', { id: 'card', hidden: true, tabindex: '-1', 'aria-live': 'polite' }); private open = ''; private gone: (() => void) | undefined; private btn: Record<string, HTMLButtonElement> = {}; private back: HTMLElement | null = null;
   constructor(private host: Host) {
-    const nav = h('nav', { 'aria-label': 'Open JP' }), panels: [string, () => Card][] = [['Search', () => this.search()], ['Walk', () => null!], ['Time', () => this.time()], ['Layers', () => this.layers()], ['More', () => this.more()]];
+    const nav = h('nav', { 'aria-label': 'Open JP' }), panels: [string, () => Card][] = [['Search', () => this.search()], ['Time', () => this.time()], ['Layers', () => this.layers()], ['More', () => this.more()]];
     nav.append(this.btn.Live = h('button', { type: 'button', id: 'live', 'aria-expanded': 'false', 'aria-controls': 'card', onclick: () => { if (this.open === 'Live') return this.close(); if (!host.live()) host.now(); host.panel(); } }, 'Go live'));
-    for (const [n, f] of panels) nav.append(this.btn[n] = n === 'Walk' ? h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { if (innerWidth <= 560) this.close(); host.walk(); } }, n) : h('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'card', onclick: () => this.open === n ? this.close() : this.show(f(), n) }, n));
+    nav.append(this.btn.Discover = h('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'card', onclick: () => this.open === 'Discover' ? this.close() : host.discover() }, 'Discover'));
+    for (const [n, f] of panels) nav.append(this.btn[n] = h('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'card', onclick: () => this.open === n ? this.close() : this.show(f(), n) }, n));
     document.body.append(h('header', { id: 'bar' }, h('h1', {}, 'Open JP'), nav), this.legend, this.card); window.addEventListener('keydown', e => { if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); this.show(this.search(), 'Search'); return; } if (e.key !== 'Escape') return; if (!this.card.hidden) this.close(); else this.host.leave(); });
     host.paint.changed.push(() => { this.key(); if (this.open === 'Layers') this.refresh(this.layers()); }); const fit = () => document.documentElement.style.setProperty('--seen', `${Math.round(window.visualViewport?.height ?? innerHeight)}px`); window.visualViewport?.addEventListener('resize', fit); window.addEventListener('resize', fit); fit();
   }
   private legend = h('div', { id: 'legend', hidden: true });
   /** While the map is colored and the Layers card is closed, a small key stays in the corner. */
   private key() { const p = this.host.paint, on = p.now !== 'none' && this.open !== 'Layers'; this.legend.hidden = !on; if (!on) return; this.legend.replaceChildren(h('strong', {}, SHADES.find(q => q[0] === p.now)![1]), h('ul', {}, ...p.classes.map((c, i) => h('li', {}, h('button', { type: 'button', 'aria-pressed': String(p.only === i), onclick: () => p.pick(i) }, h('i', { class: 'chip', style: `background:${c.color}` }), c.name))))); }
-  walking(on: boolean) { this.btn.Walk.setAttribute('aria-pressed', String(on)); }
   /** Put a card up in place of whatever is there. key marks the bar button it belongs to, or names a card that refreshes itself. */
   show(c: Card, key = 'card', focus = true) {
-    this.gone?.(); this.gone = c.gone; if (this.card.hidden) this.back = document.activeElement as HTMLElement; const top = key === this.open ? this.card.scrollTop : 0; this.open = key; for (const [n, b] of Object.entries(this.btn)) if (n !== 'Walk') b.setAttribute('aria-expanded', String(n === key)); this.card.dataset.of = key.split(' ')[0]; this.key();
+    this.gone?.(); this.gone = c.gone; if (this.card.hidden) this.back = document.activeElement as HTMLElement; const top = key === this.open ? this.card.scrollTop : 0; this.open = key; for (const [n, b] of Object.entries(this.btn)) b.setAttribute('aria-expanded', String(n === key)); this.card.dataset.of = key.split(' ')[0]; this.key();
     this.card.style.setProperty('--tint', c.tint ?? 'var(--pond)'); this.card.setAttribute('aria-label', c.title); this.card.replaceChildren(h('button', { class: 'close', type: 'button', 'aria-label': 'Close', onclick: () => this.close() }, '×'), h('h2', {}, c.title), ...c.body.filter(Boolean) as Node[]); this.card.hidden = false; this.card.scrollTop = top; if (focus) (this.card.querySelector<HTMLElement>('input[type=search]') ?? this.card).focus({ preventScroll: true });
   }
   /** Put newer facts into the card that is open. Scroll, focus and opened parts stay as they were. */
@@ -41,7 +42,7 @@ export class Ui {
     this.card.style.setProperty('--tint', c.tint ?? 'var(--pond)'); this.card.setAttribute('aria-label', c.title); const t = this.card.querySelector('h2')!; if (t.textContent !== c.title) t.textContent = c.title; for (const n of [...this.card.childNodes]) if (n !== shut && n !== t) n.remove(); this.card.append(...c.body.filter(Boolean) as Node[]); for (const d of this.card.querySelectorAll<HTMLDetailsElement>('details')) if (open.has(d.dataset.k)) d.open = true; this.card.scrollTop = top;
     if (k) (this.card.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"] summary, [data-k="${CSS.escape(k)}"]`) ?? this.card).focus({ preventScroll: true }); else if (had && !this.card.contains(document.activeElement)) this.card.focus({ preventScroll: true });
   }
-  close() { this.gone?.(); this.gone = undefined; this.card.hidden = true; this.open = ''; for (const [n, b] of Object.entries(this.btn)) if (n !== 'Walk') b.setAttribute('aria-expanded', 'false'); this.key(); (this.back?.isConnected ? this.back : this.host.canvas).focus({ preventScroll: true }); }
+  close() { this.gone?.(); this.gone = undefined; this.card.hidden = true; this.open = ''; for (const b of Object.values(this.btn)) b.setAttribute('aria-expanded', 'false'); this.key(); (this.back?.isConnected ? this.back : this.host.canvas).focus({ preventScroll: true }); }
   get showing() { return this.open; }
   private asked = '';
   /** Search, with the list of places worth seeing under it while nothing is typed. */
@@ -73,8 +74,10 @@ export class Ui {
   }
   private more(): Card {
     const copy = h('button', { type: 'button', class: 'do', onclick: async () => { const u = this.host.link(); if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: 'Open JP', url: u }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } } try { await navigator.clipboard.writeText(u); this.host.say('Link copied. It opens this exact view.'); } catch { field.hidden = false; field.value = u; field.select(); } } }, 'Share this view'), field = h('input', { type: 'text', readonly: true, hidden: true, 'aria-label': 'Link to this view' }), a = this.about();
-    return { title: a.title, body: [h('div', {}, copy, h('button', { type: 'button', class: 'do', onclick: () => { this.close(); this.host.photo(); } }, 'Take a picture')), field, ...a.body] };
+    return { title: a.title, body: [h('div', {}, copy, h('button', { type: 'button', class: 'do', onclick: () => { this.close(); this.host.photo(); } }, 'Take a picture')), field, ...this.hear(), ...a.body] };
   }
+  /** Sounds and music apart from each other. The speaker at the foot of the page turns off both. */
+  private hear() { const s = this.host.sound, box = (n: string, note: string, on: boolean, f: (on: boolean) => void) => h('label', {}, h('input', { type: 'checkbox', checked: on && s.on, onchange: (e: Event) => f((e.target as HTMLInputElement).checked) }), h('span', {}, n, h('small', {}, note))); return [h('h3', {}, 'Sound'), box('Sounds', 'Steps, birds, wind, water, traffic, trains and bells', s.fx, on => s.effects(on)), box('Music', 'Three calm pieces, with long rests between them', s.music, on => s.tunes(on))]; }
   private about(): Card {
     const src = h('div', {}); fetch(this.host.base + 'sources.json').then(r => r.json()).then((l: { name: string; what: string; licence: string; link: string; date: string; terms?: string }[]) => src.append(...l.map(s => h('p', { class: 'small' }, link(s.link, s.name), `: ${s.what}. `, s.terms ? link(s.terms, s.licence) : s.licence, `. ${s.date ? `Downloaded ${s.date}` : 'Read live by your browser'}.`)))).catch(() => src.append('The list of sources could not be loaded.'));
     return { title: 'Open JP', body: [

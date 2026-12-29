@@ -29,6 +29,8 @@ export const U = {
   uShadeC: { value: new THREE.Vector3(1.0, 1.0, .97) },      // the color of the light in the shade by day
   uCloudS: { value: black as THREE.Texture }, uCloudD: { value: new THREE.Vector2() },      // the painted clouds themselves, for windows to reflect
   uCloudT: { value: black as THREE.Texture }, uCloudM: { value: new THREE.Vector4(0, 0, 1 / 9000, 0) },
+  // The light the visitor carries: the lamps of a car or a bicycle. Where it is and how strong, then which way it points and how wide it opens.
+  uBeamP: { value: new THREE.Vector4(0, 0, 0, 0) }, uBeamD: { value: new THREE.Vector4(1, 0, 0, .8) },
   // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
   uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },
 };
@@ -107,7 +109,7 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
       .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
-      .replace('#include <common>', `#include <common>\nuniform vec3 uShadeC;uniform float uFine,uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+      .replace('#include <common>', `#include <common>\nuniform vec3 uShadeC;uniform float uFine,uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM,uBeamP,uBeamD;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
 ${HERE}
 ${BYTES}
 ${HAZE}\n${FAST}
@@ -122,6 +124,7 @@ vec3 lampFar(vec3 w,vec3 n){vec2 u=(w.xz-uLampFBox.xy)*uLampFBox.zw;if(u.x<0.||u
 vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return lampFar(w,n);vec2 e=vec2(3.)*uLampBox.zw;vec4 c=texture2D(uLamp,u);
  float a=dot(texture2D(uLamp,u+vec2(e.x,0)).rgb-texture2D(uLamp,u-vec2(e.x,0)).rgb,vec3(.4)),b=dot(texture2D(uLamp,u+vec2(0,e.y)).rgb-texture2D(uLamp,u-vec2(0,e.y)).rgb,vec3(.4));
  vec3 l=normalize(vec3(a,.35*dot(c.rgb,vec3(.4))+.02,b)*vec3(1.,1.,1.));float hh=w.y-c.a;return c.rgb*(.25+.75*clamp(dot(n,l)*.7+.35,0.,1.))*exp(-max(hh-2.5,0.)*.30)*.62;}
+vec3 beam(vec3 w,vec3 n){vec3 v=w-uBeamP.xyz;float d=length(v);v/=max(d,.01);float c=dot(v,uBeamD.xyz),k=smoothstep(uBeamD.w,mix(uBeamD.w,1.,.72),c);if(k<=0.)return vec3(0);k*=mix(.30,1.,smoothstep(.075,-.02,v.y-uBeamD.y));return vec3(1.,.93,.80)*uBeamP.w*k*(.34+.66*max(0.,dot(n,-v)))*smoothstep(.2,1.6,d)/(1.+.0045*d*d)*(1.-smoothstep(55.,90.,d));}
 void surf(){${s.surf}}`)
       .replace('#include <normal_pars_fragment>', '#define vNormal vec3(0.,1.,0.)')
       .replace('#include <shadowmap_pars_fragment>', s.cheap ? HARD : soft)
@@ -139,7 +142,7 @@ ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sRough,.03,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=sMetal;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(sN,0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);if(uBeamP.w>.0005)totalEmissiveRadiance+=sAlb*beam(vW,normalize(mix(sN,vec3(0.,1.,0.),sTrans*.5)));')
       .replace('#include <lights_fragment_maps>', s.cheap ? THREE.ShaderChunk.lights_fragment_maps.replace('vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = irradiance * .08;') : THREE.ShaderChunk.lights_fragment_maps)
       .replace('#include <lights_fragment_begin>', far ? WIDE : s.cheap ? MATT : LIGHTS)
       .replace('#include <lights_fragment_end>', `${s.cheap ? THREE.ShaderChunk.lights_fragment_end.replace(/#if defined\( RE_IndirectSpecular \)[\s\S]*?#endif/, '') : '#include <lights_fragment_end>'}\n reflectedLight.indirectDiffuse*=sAO*mix(uShadeC,vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
