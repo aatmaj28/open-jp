@@ -24,6 +24,8 @@ export const U = {
   uInk: { value: black as THREE.Texture }, uPaper: { value: 0 },
   // Where the walker stands who must not disappear behind leaves, and how much that matters, from 0 to 1.
   uPeek: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // The shade of the clouds on the ground: the picture, how far it has drifted, one over its size, and how strongly it counts.
+  uCloudT: { value: black as THREE.Texture }, uCloudM: { value: new THREE.Vector4(0, 0, 1 / 9000, 0) },
   // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
   uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },
 };
@@ -65,7 +67,7 @@ vec4 inkOf(float id){int i=int(id+.5)-1;return i<0?vec4(0):texelFetch(uInk,ivec2
 
 // Sunlight also passes through thin things such as leaves and awnings, using the same shadow test as the front.
 const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getSunShadow', '( directLight.visible && receiveShadow && ( sTrans > 0. || dot( geometryNormal, directLight.direction ) > 0. ) ) ? getSunShadow').replace(/(getSunShadow[\s\S]*?RE_Direct\([^;]*;)/, `$1
- reflectedLight.directDiffuse+=sTrans*directLight.color*sAlb*RECIPROCAL_PI*(.35+.65*saturate(-dot(geometryNormal,directLight.direction)))*(1.+1.6*pow(saturate(-dot(geometryViewDir,directLight.direction)),4.));`).replace(/(getSunShadow[^;]*;)/, '$1\n directLight.color*=farSun(vViewPosition.z);');
+ reflectedLight.directDiffuse+=sTrans*directLight.color*sAlb*RECIPROCAL_PI*(.35+.65*saturate(-dot(geometryNormal,directLight.direction)))*(1.+1.6*pow(saturate(-dot(geometryViewDir,directLight.direction)),4.));`).replace(/(getSunShadow[^;]*;)/, '$1\n directLight.color*=farSun(vViewPosition.z)*cloudSun();');
 
 // three.js sends each vertex's place and direction along a second time for shadows. Ours are the same, so they are used instead: with millions of vertices that saves about 2 ms a frame.
 const lean = (t: string) => t.replace('varying vec4 vSunShadowWorldPosition;', '').replace('varying vec3 vSunShadowWorldNormal;', '').replace('vSunShadowWorldPosition.xyz', 'vW').replace('vSunShadowWorldNormal', 'normalize( vWN )').replace('vSunShadowWorldPosition.w', 'vViewPosition.z');
@@ -102,7 +104,7 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
       .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
 ${HERE}
 ${BYTES}
 ${HAZE}\n${FAST}
@@ -111,6 +113,7 @@ ${s.pars ?? ''}
 ${PAPER}
 // Rings where raindrops land.
 vec2 rings(vec2 p){vec2 g=vec2(0);for(int i=0;i<2;i++){vec2 q=p*(i==0?3.1:4.7)+float(i)*17.3,c=floor(q),o=(h22(c)-.5)*.5,e=q-c-.5-o;float t=fract(uTime*1.3+h21(c+3.)),r=length(e),k=r-t*.42;g+=e/max(r,.02)*sin(k*70.)*smoothstep(.07,0.,abs(k))*(1.-t);}return g;}
+float cloudSun(){if(uCloudM.w<.01)return 1.;vec2 u=(vW.xz+uCloudM.xy)*uCloudM.z+.5;return 1.-uCloudM.w*(1.-textureLod(uCloudT,u,0.).r);}
 float farSun(float d){if(uFarR.w<.5)return 1.;float k=${far ? '1.' : 'smoothstep(uFarR.x,uFarR.y,d)'};if(k<=0.)return 1.;vec3 q=(uFarM*vec4(vW+vWN*uFarR.z,1.)).xyz;if(min(q.x,q.y)<0.||max(q.x,q.y)>1.||q.z>1.)return 1.;return mix(1.,texture(uFarS,q),k);}
 vec3 lampFar(vec3 w,vec3 n){vec2 u=(w.xz-uLampFBox.xy)*uLampFBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec3(0);vec4 c=texture2D(uLampF,u);return c.rgb*(.55+.45*clamp(n.y,0.,1.))*exp(-max(w.y-c.a-2.5,0.)*.30)*.62;}
 vec3 lampAt(vec3 w,vec3 n){vec2 u=(w.xz-uLampBox.xy)*uLampBox.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return lampFar(w,n);vec2 e=vec2(3.)*uLampBox.zw;vec4 c=texture2D(uLamp,u);

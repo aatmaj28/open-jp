@@ -3,6 +3,7 @@ import { Body, Equator, Illumination, Observer, RotateVector, RotationAxis, Rota
 import * as THREE from 'three';
 import { instant } from './clock';
 import { FASTV, U } from './shared';
+import { CLOUD_AT } from './clouds';
 import type { Sky } from './sky';
 import { bodyDir } from './sun';
 
@@ -11,13 +12,13 @@ export class Stars {
   readonly points: THREE.Points; private p!: THREE.BufferAttribute; private m!: THREE.BufferAttribute; private mat: THREE.ShaderMaterial; private when: Date | null = null; info = { lit: 0, at: new THREE.Vector3(0, -1, 0) };
   constructor(private sky: Sky) {
     const dome = (sky.dome.material as THREE.ShaderMaterial).uniforms;
-    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, turn: { value: new THREE.Matrix3() }, px: { value: 1 }, cloud: dome.cloud, drift: dome.drift },
-      vertexShader: `attribute vec2 aM;uniform mat3 turn;uniform float px,uNight,cloud,uTime;uniform vec2 drift;uniform vec4 uHaze;varying vec3 vC;${FASTV}
-float cf(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.52;}return s;}
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, turn: { value: new THREE.Matrix3() }, px: { value: 1 }, cloud: dome.cloud, cA: dome.cA, cB: dome.cB, dA: dome.dA, dB: dome.dB, cMix: dome.cMix, cOn: dome.cOn },
+      vertexShader: `attribute vec2 aM;uniform mat3 turn;uniform float px,uNight,cloud,uTime,cMix,cOn;uniform sampler2D cA,cB;uniform vec2 dA,dB;uniform vec4 uHaze;varying vec3 vC;${FASTV}
+${CLOUD_AT}
 void main(){vec3 v=turn*position;float dark=smoothstep(.72,1.,uNight);gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*v,1.);gl_Position.z=gl_Position.w*.9999995;
  float m=aM.x+.28/max(v.y,.03)-.28,f=pow(10.,-.3*m);if(v.y<.004||dark<=0.||m>5.4){gl_Position=vec4(2,2,2,1);gl_PointSize=0.;return;}
  float bv=aM.y;vec3 c=mix(vec3(.72,.82,1.),vec3(1.,.97,.92),smoothstep(-.1,.6,bv));c=mix(c,vec3(1.,.74,.50),smoothstep(.7,1.7,bv));
- float cl=0.;if(cloud>.01&&v.y>.015){vec2 p=v.xz/(v.y+.12);float n=cf(p*1.15-drift),few=1.-smoothstep(.45,.85,cloud),cov=mix(.74,.32,cloud)+few*(.13-.30*smoothstep(.35,.8,vn(p*.36-drift*.31+5.)));cl=smoothstep(cov,cov+mix(.3,.17,few),n)*smoothstep(.015,.2,v.y)*.96;}
+ float cl=cOn>.5&&v.y>.0?1.-mix(cloudAt(cA,v,dA).a,cloudAt(cB,v,dB).a,cMix):0.;
  float tw=1.+.28*sin(uTime*(5.+3.*fract(position.x*91.))+position.y*400.)*smoothstep(.6,.05,v.y);float s=clamp(1.5+1.7*pow(f,.42),1.5,4.6)*px;gl_PointSize=s;vC=c*min(f*1.5,1.6)*tw*dark*(1.-cl)*(1.-smoothstep(.75,.93,cloud))*exp(-uHaze.x*uHaze.w/uHaze.y/max(v.y,.03))*(px*px*9./(s*s)+.12);}`,
       fragmentShader: 'varying vec3 vC;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC*exp(-r*r*3.2)*step(r,1.),1.);}' });
     this.points = new THREE.Points(new THREE.BufferGeometry(), this.mat); this.points.frustumCulled = false; this.points.renderOrder = 1001; this.points.visible = false;
