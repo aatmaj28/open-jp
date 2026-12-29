@@ -30,11 +30,12 @@ float field(vec2 q){float a=texture(tN,vec3(q/31000.,.13+seed)).a,b=texture(tN,v
 float dens(vec3 p,float h,float lod){vec2 q=p.xz+off;float f=field(q);float cv=clamp(mood.x*(.30+1.4*f),0.,1.);cv=mix(cv,.86+.14*f,mood.z);if(cv<.02)return 0.;
  // Each heap has a footprint. The middle of it rises highest, and all of them start at the same height, where the air cools enough for vapor to show.
  vec3 s=vec3(q.x,p.y*1.15,q.y)/3300.;s.z+=seed;vec4 n=textureLod(tN,s,0.);vec2 k=q+(vec2(n.a,textureLod(tN,s+.37,0.).a)-.5)*mix(1500.,2200.,h);
- float a=textureLod(tN,vec3(k/12500.,.37+seed),0.).r*.62+textureLod(tN,vec3(k.yx/5600.+.4,.77+seed),0.).a*.38;float c=rm(a,mix(.86,.30,cv),mix(1.0,.62,cv));if(c<=0.)return 0.;
+ float a=textureLod(tN,vec3(k/12500.,.37+seed),0.).r*.62+textureLod(tN,vec3(k.yx/5600.+.4,.77+seed),0.).a*.38;float c0=mix(.86,.30,cv);if(a<c0-.09)return 0.;
+ vec4 e=textureLod(tN,s*4.7+vec3(0.,h*.4,0.),0.);float e2=lod<.5?textureLod(tN,s*16.,0.).b:.5;float c=rm(a+((e.g-.5)*.17+(e2-.5)*.055)*(1.-mood.z)+.012,c0,mix(1.0,.62,cv));if(c<=0.)return 0.;
  float w=min(1.,c*1.9),top=mix(sqrt(w*(2.-w))*(.16+.36*f)+.62*f*c*c,.30+.42*c,mood.z*(1.-mood.w));float g=top-h;if(g<=0.)return 0.;float lo=smoothstep(0.,mix(.03,.14,mood.z),h);
- float d=rm(g,0.,mix(.20,.34,mood.z))*lo*smoothstep(0.,.10,c);d=rm(d,(1.-n.r)*mix(.92,.62,mood.z),1.);if(d<=0.)return 0.;
- vec4 e=textureLod(tN,s*4.7+vec3(0.,h*.4,0.),0.);d=rm(d,mix(e.g,1.-e.g,clamp(h*6.,0.,1.))*mix(.52,.30,mood.z)*(1.-d*.6),1.);
- if(lod<.5&&d<.6){float e2=textureLod(tN,s*16.,0.).b;d=rm(d,(1.-e2)*.26*(1.-d*1.6),1.);}
+ float d=rm(g,0.,mix(.20,.34,mood.z))*lo*smoothstep(0.,mix(.20,.10,mood.z),c);d=rm(d,(1.-n.r)*mix(.92,.62,mood.z),1.);if(d<=0.)return 0.;
+ d=rm(d,mix(e.g,1.-e.g,clamp(h*6.,0.,1.))*mix(.52,.30,mood.z)*(1.-d*.6),1.);
+ if(lod<.5&&d<.6){d=rm(d,(1.-e2)*.26*(1.-d*1.6),1.);}
  return min(1.,d*1.7)*mix(1.,.55,mood.z*(1.-mood.w));}
 `;
 const ATM = /* glsl */`const vec3 BR=vec3(5.8e-6,13.5e-6,33.1e-6);const vec3 BO=vec3(.65e-6,1.881e-6,.085e-6);
@@ -54,9 +55,9 @@ void main(){float az=(u.x-.5)*6.2831853,el=u.y*u.y*1.5707963;vec3 v=vec3(cos(el)
   for(int i=0;i<96;i++){if(i>=N||T<.012)break;vec3 p=v*t;float h=(sqrt(p.x*p.x+p.z*p.z+(p.y+RE)*(p.y+RE))-RE-LO)/(HI-LO);if(h>1.)break;float d=dens(vec3(p.x,h*(HI-LO),p.z),h,clamp(t/26000.,0.,1.));
    if(d>.004){float tau=0.,ls=70.;vec3 q=vec3(p.x,h*(HI-LO),p.z);for(int j=0;j<5;j++){q+=sun*ls;float hh=q.y/(HI-LO);if(hh>1.||hh<0.)break;tau+=dens(q,hh,1.)*ls;ls*=1.75;}tau*=sig;
     // Light that has bounced around inside keeps the thick parts from going black.
-    float a=exp(-tau)*ph0+.50*exp(-tau*.30)*ph1+.24*exp(-tau*.075)*ph2;float pw=1.-.55*exp(-d*sig*260.)*(1.-smoothstep(-.2,.9,m));
+    float a=exp(-tau)*ph0+.50*exp(-tau*.30)*ph1+mix(.15,.24,max(h*1.4,mood.z))*exp(-tau*.075)*ph2;float pw=1.-.55*exp(-d*sig*260.)*(1.-smoothstep(-.2,.9,m));
     vec3 amb=mix(mix(up,vec3(ug),.45)*.55+low*.10,mix(up,vec3(ug),.25)*1.15,smoothstep(0.,.85,h))*mix(1.,.62,mood.z*(1.-h))*mix(vec3(1.),vec3(.34,.37,.42)+.40*h,mood.w);amb+=glow*(1.15-h*.75)+moonC*(.35+.65*h)*exp(-tau*.2);
-    vec3 L=cS*dim*a*pw*mix(1.,.30,mood.w)*66.+amb*mix(.60,1.,smoothstep(0.,.5,h));float s=d*sig*dt,Ts=exp(-s);c+=T*(1.-Ts)*L;dist+=T*(1.-Ts)*t;wd+=T*(1.-Ts);T*=Ts;}
+    vec3 L=cS*dim*a*pw*mix(1.,.30,mood.w)*66.+amb*mix(mix(.34,.60,mood.z),1.,smoothstep(0.,.55,h));float s=d*sig*dt,Ts=exp(-s);c+=T*(1.-Ts)*L;dist+=T*(1.-Ts)*t;wd+=T*(1.-Ts);T*=Ts;}
    t+=dt;}
   if(wd>0.){float D=dist/wd,f=1.-exp(-pow(D/24000.,1.35));vec3 far=skyAt(normalize(vec3(v.x,max(v.y,.02),v.z)));c=mix(c,far*wd,f);}
   T=mix(1.,T,1.-smoothstep(36000.,52000.,t0));o=vec4(c*(1.-smoothstep(36000.,52000.,t0)),T);}

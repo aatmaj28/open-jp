@@ -8,7 +8,7 @@ int m=int(vMat+.5);vec2 p=vW.xz;float a=vAng*3.14159265;vec2 t=vec2(cos(a),-sin(
 float big=fbm(p*.09),mid=fbm(p*.7),fz=fadeTo(.03,p),fine=fz>.01?vn(p*38.):.5;float dist=vDist*8.;
 if(m==1||m==4||m==6||m==13||m==9||m==7){
  // Asphalt: stones in tar, wheel polish, old repairs, sealed and open cracks. The kind of surface is recorded. Its wear is illustration.
- float px=max(length(dFdx(p)),length(dFdy(p)))*(uFine>.5?1.:3.),blot=uFine>.5?fbm(p*.23+21.):mid,old=vn(p*.031+40.);float age=m==1?.42:m==6?.55:m==7?.66:.72;
+ float px=max(length(dFdx(p)),length(dFdy(p)))*(uFine>.5?1.:1.5),blot=uFine>.5?fbm(p*.23+21.):mid,old=vn(p*.031+40.);float age=m==1?.42:m==6?.55:m==7?.66:.72;
  vec3 base=mix(vec3(.047,.048,.051),vec3(.128,.125,.119),clamp(age*.50+(big-.5)*.75+(old-.5)*.65+.02,0.,1.));base*=(.80+.40*blot)*(.90+.20*mid);
  float fa=1.-smoothstep(.005,.020,px);if(fa>.01){float s1=vn(p*118.),s2=vn(p*251.+7.);base*=mix(1.,.80+.30*s2+.80*smoothstep(.64,.90,s1)*(.35+.65*s2)-.30*smoothstep(.34,.10,s1),fa);}
  float fm=1.-smoothstep(.02,.07,px);if(fm>.01)base*=mix(1.,.90+.20*vn(p*31.),fm);

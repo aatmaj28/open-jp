@@ -56,7 +56,7 @@ export class Loop {
   }
   private face = 0; private near0 = true;
   tick(now: number) {
-    if (this.state === 'off') return; const a = this.app, dt = this.last ? Math.min(.05, (now - this.last) / 1000) : 0; this.last = now;
+    if (this.state === 'off') return; const a = this.app, dt = this.last ? Math.max(0, Math.min(.05, (now - this.last) / 1000)) : 0; this.last = now;
     if (this.state === 'go') { if (a.traveling || a.mode !== 'walk') { if (performance.now() - this.since > 40000) this.stop(); return; } if (Math.hypot(a.spot.x - this.x[0], -a.spot.z - this.y[0]) > 60) { this.stop(); return; } this.state = 'set'; this.s = -4.5; this.t = 0; this.rec = []; this.near0 = true; this.lost = false; this.gap = 0; this.set(); a.walk.guide = (x, z) => { if (this.lost) { const p = this.point(this.s + 3); return Math.atan2(p.x - x, p.y + z); } const p = this.point(this.s + 6 + a.walk.speed * .6); return Math.atan2(p.x - x, p.y + z); }; }
     if (a.mode !== 'walk') { this.stop(); a.say('The run is over. It counts only on foot.'); return; }
     const m = a.spot, q = this.near(m.x, -m.z, this.s); this.off = q.off; const was = this.s; if (q.off < AWAY) this.s = q.s; const lost = q.off >= AWAY; if (lost !== this.lost) { this.lost = lost; this.draw(); }
