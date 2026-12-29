@@ -7,7 +7,7 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "3002 frames, 7091 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "2999 frames, 7098 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
@@ -17,7 +17,7 @@
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 18.9 m to the nearest report before or after that moment, 90% within 42.7 m, 671 samples"
+  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 42.9 m, 667 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -57,7 +57,7 @@
  {
   "check": "Never more than 20 questions a minute to the MBTA",
   "ok": true,
-  "result": "most in any minute: 12, also while opening 25 stops in 9 seconds"
+  "result": "most in any minute: 13, also while opening 25 stops in 9 seconds"
  },
  {
   "check": "Vehicles are asked for in one call",
@@ -87,17 +87,17 @@
  {
   "check": "Rush hour: vehicles move without jumps",
   "ok": true,
-  "result": "3001 frames, 18233 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "2999 frames, 18240 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Rush hour: vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.09 m in one frame"
+  "result": "largest 0.03 m in one frame"
  },
  {
   "check": "Rush hour: vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 10.0 m to the nearest report before or after that moment, 90% within 39.8 m, 2021 samples"
+  "result": "median 10.0 m to the nearest report before or after that moment, 90% within 39.8 m, 2047 samples"
  },
  {
   "check": "Rush hour: a vehicle card gives route, destination and next stop",
@@ -222,7 +222,7 @@
  {
   "check": "A stop card opened at a full moment says when arrivals will come",
   "ok": true,
-  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Orange Line to Oak Grove"
+  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan"
  },
  {
   "check": "With nothing left for this page, vehicles fade where they were last heard and the reason stays",
@@ -232,7 +232,7 @@
  {
   "check": "When the others leave, it recovers by itself",
   "ok": true,
-  "result": "32 vehicles again after 6 s"
+  "result": "32 vehicles again after 8 s"
  },
  {
   "check": "No errors on a crowded wifi",

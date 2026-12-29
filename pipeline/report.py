@@ -37,10 +37,10 @@ if v.exists():
     L += ["", "## Checks of the live layer", "", "Run by `tools/live.mjs` with real MBTA, Bluebikes and weather answers, so the result can be repeated: 12 minutes from the night of December 27, 2026, and 12 minutes from the rush hour of Monday, December 28, 2026, 7:46 to 7:58 am. Rain, snow, fog and failing feeds are made up for the test only.", "", "| Check | Result | Passed |", "|---|---|---|"]
     for r in R: L.append(f"| {r['check']} | {str(r['result']).replace('|', '/')[:220]} | {'yes' if r['ok'] else '**no**'} |")
 # The same sources in plain words, for the About panel.
-WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets, sidewalks, trees, lamps, poles, hydrants, signals, addresses and property records. The names and postal addresses of owners are left out", "https://data.boston.gov"),
+WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets and their names, sidewalks, curb ramps, trees, lamps, poles, hydrants, signals, addresses and property records. The names and postal addresses of owners are left out", "https://data.boston.gov"),
         ("Boston Planning Department", ("model_BOS_D_6", "groundplan_BOS_D_6"), "3D building models and the ground plan", "https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download"),
         ("USGS 3D Elevation Program", ("lidar", "terrain"), "Laser survey flown in 2021: ground, roof and tree heights", "https://www.usgs.gov/3d-elevation-program"),
-        ("OpenStreetMap contributors", ("osm",), "Paths, tracks, platforms, water, shop names and street furniture", "https://www.openstreetmap.org/copyright"),
+        ("OpenStreetMap contributors", ("osm",), "Paths, tracks, platforms, water, shop names, opening hours and street furniture", "https://www.openstreetmap.org/copyright"),
         ("Arnold Arboretum of Harvard University", ("arboretum_plants",), "Plants and paths, used with written permission", "https://arboretum.harvard.edu"),
         ("MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts", ("state_buildings",), "Building outlines outside Boston, and aerial photographs used only for measuring", "https://www.mass.gov/orgs/massgis-bureau-of-geographic-information"),
         ("National Land Cover Database, USGS and MRLC", ("outside_landcover",), "Where woods, open land, water and towns lie beyond the map, with land heights from the USGS elevation service", "https://www.mrlc.gov"),

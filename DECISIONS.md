@@ -403,6 +403,89 @@ Every moving car and every cyclist is simulated. Only MBTA vehicles in live view
 - **A hole at Jackson Square.** Under the open bus shelter at 245 Centre Street there was no ground, so a walker saw the sky below. The paving there now has the height of 59 measured points around it.
 - **Starting a walk over the pond or inside a building** put the walker in the water or in a wall. The walk now begins at the nearest dry, free spot within 600 m.
 
+## A clearer city, and things to do (phase 11)
+
+### Sky, light and color
+
+- **Clouds are drawn, not recorded.** In live view their amount follows the reported cover and rain. At any other time the date picks a sky, so a day always has the same one, with more thin high clouds toward sunrise and sunset. They are followed through a layer 1,150 to 2,850 m up, and painted a thin slice at a time, because the whole sky at once would take far too long. They drift with the wind and lay their shade on the ground.
+- **The light in the shade** was compared with photographs of the neighborhood (listed below). Asphalt in the shade was measured in them at about 50, 55, 63 (red, green, blue, of 255). Before, it came out here at 22, 32, 50, which is too dark and too blue. It is now 37, 45, 60. A photograph is exposed for its own scene, so this is a guide and not a measurement.
+- **Haze begins farther away.** On a clear day the first 60 m have none.
+- **Leaves seen exactly from the side** are left out, because they drew thin lines across the crowns.
+
+### Houses and streets up close
+
+- **Siding, trim, doors, lanterns, railings, mailboxes, bins and foundations of brick or rubble** follow the type and age of a house, as the windows did before. They are not records of that house. Bins stand only on level ground.
+- **Rooms behind the windows** are furnished by lot. How many are lit follows the hour: most in the evening, few after midnight. That curve is an estimate.
+- **Shops light up by their recorded hours.** 221 places have hours in OpenStreetMap that could be read for certain. A place with "by appointment", a season or no hours counts as not recorded. Its lights follow the usual hours of its kind, and its card gives no hours.
+- **Cracks, patches, drains, salt and tire marks** on the roads are drawn, as in phase 9.
+- **Clean junctions.** 2,996 gaps of no width between two road polygons are closed. They showed as white slits across driveways and corners. Stone faces were added along pond edges where a path meets the water.
+- **Moved to where they can stand.** 174 hydrants, 14 bins, 17 benches, 60 bike racks and 4 post boxes had a recorded point in the roadway. They now stand at the nearest point of the sidewalk.
+
+### Signs and small things on the sidewalk
+
+| What | From a record | Estimated |
+|---|---|---|
+| 2,618 name signs for 598 streets, on 1,309 posts | The names and which streets meet (City), the poles they hang on where there is one (City) | Which corners carry a sign, and the exact spot of its post |
+| 969 one way signs | Which streets run one way | Their exact spot |
+| 267 bus stop signs, 27 station signs | Stops, routes and station doors (MBTA) | Which way they face |
+| 55 "BUS ONLY" marks | The bus lanes (City) | Their spacing. No red paint is drawn, because no record says where it is |
+| 2,200 curb ramps | Their place (City) | Their exact shape |
+| 3,146 openings around street trees | The trees (City) | Their size |
+| 35 bus shelters, 44 café tables, 35 picnic tables, 23 fountains, 7 book boxes, 18 boards, 8 repair stands | That they are there, and where (OpenStreetMap) | Their look and which way they face |
+
+Brookline's street signs look different and are not drawn. The signs in the map carry no more than a name, so none can be mistaken for a rule that is not on record.
+
+### Walk, bike, drive and drone
+
+- **One bar, four ways to move.** Each starts from where the visitor is. The bar is at the bottom, so that one thumb reaches it on a phone.
+- **The car** is a made up one and copies no maker. It turns, grips and brakes as an ordinary car does: from 30 mph it stops in 32 feet, and it reaches 30 mph in 4 seconds. Rain and snow make it slip. Where the streets ahead have not loaded, it slows down.
+- **Nothing solid lets the car through.** 14,544 driven steps from 24 places went through no wall. It brakes by itself for people, so nobody is ever hit. Trains stop it. Simulated cars see it, wait for it and leave it room: in the test no two cars touched.
+- **There is no score and no penalty** for driving against the rules.
+- **The bicycle** can be the visitor's own, or a blue one from any Bluebikes dock. Both are drawn, not copies of a real model, and carry no logo. In live view a dock shows as many bikes as it really has. At other times half of its places are filled, which is a guess, and the About panel says so.
+- **The drone** flies up to 420 m above the ground and to the edge of the map, and passes through nothing solid. It is a way to look around, not a guide to the rules for real drones.
+
+### Discover JP
+
+- **Twenty four places with a short story each.** Every story rests on the sources linked under it: the Jamaica Plain Historical Society, the Boston Landmarks Commission, the City, the Arboretum and others.
+- **The stamps and the poster** are original drawings. What has been found stays in the browser and nowhere else.
+
+### Run the Pond, the guided flight and photo mode
+
+- **The run** is 1.46 miles (2,348 m), the shortest closed way around the water on the paths in OpenStreetMap. Times stay in the browser.
+- **The guided flight** takes 90 seconds and shows six views in one year. Any touch ends it and sets the visitor down there.
+- **Photo mode** can set weather, time and season freely. The page says that such weather is drawn.
+
+### Sound
+
+**No recording is used.** Everything heard is worked out in the browser from noise and simple tones, so there is no list of outside sources: wind, rain, water, traffic, trains, footsteps, the bicycle, the car and the drone, the horn and the bell, the bells of Mission Church, and ten kinds of birds in the months and hours when they are usually heard. The birds are imitations. Three calm pieces of music were written for this map, as chords and melodies in [src/play/music.ts](src/play/music.ts), and are played by a soft piano made in the same way. Effects and music have a switch each. Nothing plays before the visitor's first touch.
+
+### What was tried and not kept
+
+- **Rough edges on clouds from fine noise alone** left loose crumbs around them.
+- **Darker shade for more contrast** looked strong at first and was wrong beside the photographs.
+- **Red paint on the bus lanes** was left out for lack of a record.
+
+### Photos opened in phase 11
+
+Used only to judge light, color and the look of street signs. None is in the site or the repository. All are on Wikimedia Commons. Google Street View was not used.
+
+| Photo | Date | Licence | Author |
+|---|---|---|---|
+| [St. Alphonsus Street - Boston](https://commons.wikimedia.org/wiki/File:St._Alphonsus_Street_-_Boston.jpg) | 2024-05-11 | CC BY-SA 4.0 | Farragutful |
+| [Hanover Street (North End, Boston) street sign](https://commons.wikimedia.org/wiki/File:Hanover_Street_%28North_End,_Boston%29_street_sign.jpg) | 2019-11-30 | CC BY-SA 4.0 | David Adam Kess |
+| [Galway House restaurant in Jamaica Plain, Boston July 2026](https://commons.wikimedia.org/wiki/File:Galway_House_restaurant_in_Jamaica_Plain,_Boston_July_2026.jpg) | 2026-07-12 | CC BY 4.0 | 4300streetcar |
+| [Poor Clare Monastery, Jamaica Plain, Boston](https://commons.wikimedia.org/wiki/File:Poor_Clare_Monastery,_Jamaica_Plain,_Boston.jpg) | 2025-06-24 | CC BY-SA 4.0 | Kenneth C. Zirkel |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (34)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2834%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (35)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2835%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (37)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2837%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (48)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2848%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (56)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2856%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Plain, Boston, MA, USA - panoramio (1)](https://commons.wikimedia.org/wiki/File:Jamaica_Plain,_Boston,_MA,_USA_-_panoramio_%281%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Plain, Boston, MA, USA - panoramio (2)](https://commons.wikimedia.org/wiki/File:Jamaica_Plain,_Boston,_MA,_USA_-_panoramio_%282%29.jpg) | Taken on 17 August 2014 | CC BY 3.0 | bynyalcin |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (10)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2810%29.jpg) | 2011-12-29 | CC BY-SA 3.0 | DPic |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (15)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2815%29.jpg) | 2011-12-29 | CC BY-SA 3.0 | DPic |
+| [Jamaica Hills - Pond, Boston, MA, USA - panoramio (3)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%283%29.jpg) | 2011-12-29 | CC BY-SA 3.0 | DPic |
+
 ## Reference photos for phases 5 and 6
 
 ### Photos opened in phase 5
