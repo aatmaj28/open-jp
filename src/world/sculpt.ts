@@ -8,7 +8,7 @@ export const egg = (c: P3, r: P3): F => { const [cx, cy, cz] = c, a = 1 / r[0], 
 /** A ring that lies flat, drawn out by sx and sz, and thicker upward by k. */
 export const ring = (c: P3, sx: number, sz: number, t: number, k = 1): F => (x, y, z) => { const u = (x - c[0]) / sx, w = (z - c[2]) / sz, l = Math.sqrt(u * u + w * w) || 1e-9, m = (sx + sz) / 2, d = (l - 1) * m, v = (y - c[1]) / k; return Math.sqrt(d * d + v * v) - t; };
 export const box = (c: P3, h: P3, r: number): F => (x, y, z) => { const u = Math.abs(x - c[0]) - h[0] + r, v = Math.abs(y - c[1]) - h[1] + r, w = Math.abs(z - c[2]) - h[2] + r; return Math.hypot(Math.max(u, 0), Math.max(v, 0), Math.max(w, 0)) + Math.min(0, Math.max(u, v, w)) - r; };
-const smin = (a: number, b: number, k: number) => { const h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h / (4 * k) : Math.min(a, b); };
+export const smin = (a: number, b: number, k: number) => { const h = k - Math.abs(a - b); return h > 0 ? Math.min(a, b) - h * h / (4 * k) : Math.min(a, b); };
 export const join = (k: number, ...f: F[]): F => (x, y, z) => { let d = f[0](x, y, z); for (let i = 1; i < f.length; i++) d = smin(d, f[i](x, y, z), k); return d; };
 export const less = (k: number, a: F, b: F): F => (x, y, z) => -smin(-a(x, y, z), b(x, y, z), k);
 export const grow = (f: F, by: number | F): F => typeof by === 'number' ? (x, y, z) => f(x, y, z) - by : (x, y, z) => f(x, y, z) - by(x, y, z);
