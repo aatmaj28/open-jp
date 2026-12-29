@@ -57,14 +57,14 @@ export function bicycle(fine: boolean) {
   return S.done();
 }
 
-/** aI: step of the stride in radians, way of moving (0 stands, 1 walks, 2 runs, 3 cycles, 4 sits in a boat), how solid, a number of one's own.
+/** aI: step of the stride in radians, way of moving (0 stands, 1 walks, between the two they set off or stop, 2 runs, 3 cycles, 4 sits in a boat), how solid, a number of one's own.
  *  aJ: colors of top, trousers, skin and hair, each packed in one number. aK: thickness of the coat, 1 for short sleeves + 2 for short trousers, 1 for a back pack + 2 for long hair, color of the bag or bicycle. */
 const POSE = /* glsl */`attribute vec4 aB;attribute vec4 aI,aJ,aK;
 vec2 rt(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 // Two bones that reach from a to b. Returns the turn of the first bone from hanging down, and the bend between them.
 vec2 reach(vec2 a,vec2 b,float l1,float l2,float way){vec2 d=b-a;float L=clamp(length(d),abs(l1-l2)+.01,l1+l2-.004),h=atan(d.x,-d.y),k=acos(clamp((l1*l1+L*L-l2*l2)/(2.*l1*L),-1.,1.)),e=3.14159-acos(clamp((l1*l1+l2*l2-L*L)/(2.*l1*l2),-1.,1.));return vec2(h+way*k,e);}
 // Hip, knee and foot of one leg at a moment of the stride.
-vec3 leg(float f,float g,float k){if(g<.5)return vec3(.02*k,.05,-.0);if(g<1.5)return vec3(.36*sin(f)+.05,.08+.88*pow(max(0.,cos(f+.55)),1.6),.26*pow(max(0.,sin(f)),6.)-.85*pow(max(0.,-sin(f)),5.));return vec3(.16+.47*sin(f),.30+1.12*pow(max(0.,cos(f+.35)),1.3),.12*max(0.,sin(f))-.85*pow(max(0.,-sin(f)),3.));}
+vec3 leg(float f,float g,float k){if(g<.01)return vec3(.02*k,.05,-.0);if(g<1.5)return mix(vec3(.02*k,.05,0.),vec3(.36*sin(f)+.05,.08+.88*pow(max(0.,cos(f+.55)),1.6),.26*pow(max(0.,sin(f)),6.)-.85*pow(max(0.,-sin(f)),5.)),min(g,1.));return vec3(.16+.47*sin(f),.30+1.12*pow(max(0.,cos(f+.35)),1.3),.12*max(0.,sin(f))-.85*pow(max(0.,-sin(f)),3.));}
 float sole(vec3 q){vec2 a=vec2(0.,.92)+rt(vec2(0.,-.42),q.x)+rt(vec2(0.,-.41),q.x-q.y);return a.y+min(rt(vec2(-.07,-.09),q.z).y,rt(vec2(.17,-.09),q.z).y);}
 void pose(inout vec3 p,inout vec3 n){
  float part=aB.x,g=aI.y,f=aI.x,side=(part==1.||part==3.)?0.:3.14159,own=aI.w;int flags=int(aK.z+.5);bool thick=aB.y<.5;
@@ -74,7 +74,7 @@ void pose(inout vec3 p,inout vec3 n){
  if(thick){p+=n*aK.x*.022;if(aB.z>.5&&part==0.)p.y-=.02+aK.x*.16;}
  if(aB.y==1.)p+=n*.012*step(.5,fract(own*7.3));
  if(aB.y==3.&&aB.z>.5&&(flags&2)>0&&p.x<.02)p+=vec3(-.012,-.16,0.);
- vec2 hip=vec2(0.,.92),sh=vec2(-.010,1.395);float lean=g<.5?.015:g<1.5?.035:g<2.5?.14:g<3.5?.60:.10+.26*sin(f),up=0.,tilt=lean;vec2 seat=vec2(0.);
+ vec2 hip=vec2(0.,.92),sh=vec2(-.010,1.395);float lean=g<1.5?mix(.015,.035,min(g,1.)):g<2.5?.14:g<3.5?.60:.10+.26*sin(f),up=0.,tilt=lean;vec2 seat=vec2(0.);
  if(g<2.5){vec3 A=leg(f,g,1.),B=leg(f+3.14159,g,-1.);up=-min(sole(A),sole(B));if(g>1.5)up+=.045*pow(abs(cos(f)),2.);}
  else if(g<3.5)seat=vec2(${(BIKE.seat[0] + .02).toFixed(3)},${(BIKE.seat[1] + .075).toFixed(3)})-hip;else seat=vec2(0.,-.50);
  if(part==1.||part==2.){
@@ -83,11 +83,11 @@ void pose(inout vec3 p,inout vec3 n){
   vec2 kn=vec2(0.,.50);p.xy=kn+rt(p.xy-kn,-q.y*k);n.xy=rt(n.xy,-q.y*k);p.xy=hip+rt(p.xy-hip,q.x);n.xy=rt(n.xy,q.x);p.xy+=seat;p.y+=up;return;}
  if(part==3.||part==4.){
   vec2 q;vec2 S=hip+rt(sh-hip,-lean)+seat;float o=g<.5?.0:1.;
-  if(g<.5)q=vec2(.02,.22+.5*step(.6,fract(own*3.7))*step(part,3.5));else if(g<1.5)q=vec2(-.34*sin(f+side)-.02,.24-.16*sin(f+side));else if(g<2.5)q=vec2(-.62*sin(f+side)-.18,1.55-.25*sin(f+side));else if(g<3.5)q=reach(S,vec2(${(BIKE.bar[0] - .05).toFixed(2)},${(BIKE.bar[1] + .05).toFixed(2)}),.275,.31,-1.);else q=reach(S,vec2(.42-.16*sin(f),.72+.05*cos(f)),.275,.31,-1.);
+  if(g<1.5)q=mix(vec2(.02,.22+.5*step(.6,fract(own*3.7))*step(part,3.5)),vec2(-.34*sin(f+side)-.02,.24-.16*sin(f+side)),min(g,1.));else if(g<2.5)q=vec2(-.62*sin(f+side)-.18,1.55-.25*sin(f+side));else if(g<3.5)q=reach(S,vec2(${(BIKE.bar[0] - .05).toFixed(2)},${(BIKE.bar[1] + .05).toFixed(2)}),.275,.31,-1.);else q=reach(S,vec2(.42-.16*sin(f),.72+.05*cos(f)),.275,.31,-1.);
   float k=smoothstep(1.18,1.07,p.y);vec2 el=vec2(0.,1.12);p.xy=el+rt(p.xy-el,q.y*k);n.xy=rt(n.xy,q.y*k);p.xy=sh+rt(p.xy-sh,q.x);n.xy=rt(n.xy,q.x);if(g>2.5&&g<3.5)p.z*=1.02;p.xy+=S-sh;p.y+=up;return;}
  if(part==0.&&p.y<.99){if(g>2.5)p.y=max(p.y,.90);else{float r=smoothstep(-.07,.07,p.z),a=mix(leg(f,g,1.).x,leg(f+3.14159,g,-1.).x,r)*.92*smoothstep(.99,.84,p.y);p.xy=hip+rt(p.xy-hip,a);n.xy=rt(n.xy,a);p.xz*=1.+.13*smoothstep(.96,.86,p.y);}}
- float w=part==0.?smoothstep(.80,1.0,p.y):1.;if(part==5.){float a=lean*(g>2.5?.85:.6);vec2 c=vec2(-.005,1.47);p.xy=c+rt(p.xy-c,a);n.xy=rt(n.xy,a);if(g<.5){float t=.5*sin(own*40.+uTime*.35);vec2 e=rt(p.xz,t);p.xz=e;n.xz=rt(n.xz,t);}}
- p.xy=hip+rt(p.xy-hip,-lean*w);n.xy=rt(n.xy,-lean*w);if(g>.5&&g<2.5){float t=.09*sin(f)*smoothstep(1.,1.4,p.y);p.xz=rt(p.xz,t);n.xz=rt(n.xz,t);}
+ float w=part==0.?smoothstep(.80,1.0,p.y):1.;if(part==5.){float a=lean*(g>2.5?.85:.6);vec2 c=vec2(-.005,1.47);p.xy=c+rt(p.xy-c,a);n.xy=rt(n.xy,a);if(g<.99){float t=(1.-g)*.5*sin(own*40.+uTime*.35);vec2 e=rt(p.xz,t);p.xz=e;n.xz=rt(n.xz,t);}}
+ p.xy=hip+rt(p.xy-hip,-lean*w);n.xy=rt(n.xy,-lean*w);if(g>.01&&g<2.5){float t=.09*min(g,1.)*sin(f)*smoothstep(1.,1.4,p.y);p.xz=rt(p.xz,t);n.xz=rt(n.xz,t);}
  p.xy+=seat;p.y+=up;}`;
 
 const LOOK = /* glsl */`flat varying vec4 vJ,vK;flat varying vec3 vB;varying vec3 vL;varying float vF;
