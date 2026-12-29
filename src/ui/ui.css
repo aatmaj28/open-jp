@@ -3,7 +3,7 @@ html, body { margin: 0; height: 100%; background: var(--pond); overflow: hidden;
 canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; outline: none; }
 #aim { position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; margin: -8px; border: 2px solid var(--white); border-radius: 50%; box-shadow: 0 0 0 1px #0007; display: none; pointer-events: none; }
 canvas:focus-visible ~ #aim { display: block; }
-body:not(.ui) canvas { outline: none; } .going #aim { display: none !important; }
+body:not(.ui) canvas { outline: none; } .going #aim, .ride #aim { display: none !important; }
 #note { z-index: 2; position: fixed; left: 16px; bottom: 14px; color: var(--white); font-size: 14px; text-shadow: 0 1px 3px #000a; pointer-events: none; }
 #bar { position: fixed; left: 14px; top: 14px; display: flex; align-items: center; background: var(--white); color: var(--pond); border-radius: 3px; box-shadow: 0 1px 5px #0003; padding: 0 4px 0 14px; }
 #bar h1 { font: 400 19px/44px YoungSerif, Georgia, serif; margin: 0 12px 0 0; white-space: nowrap; }

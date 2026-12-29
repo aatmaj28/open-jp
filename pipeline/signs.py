@@ -1,6 +1,6 @@
 """Street name signs, one way signs, bus stop signs and station signs.
 
-Recorded: the names, which streets meet where and which run one way (City of Boston street file), the posts of signals, street lights and utility poles (City),
+Recorded: the names, which streets meet where and which run one way (City of Boston street file), the posts of street lights and utility poles (City),
 bus stops, their routes and station doors (MBTA). Estimated: which corners of a crossing carry a sign, and the exact spot of its post. Boston hangs most of them
 from the nearest pole, so a recorded pole at the corner is used first. Brookline's own signs look different and are not drawn.
 usage: signs.py   writes public/data/signs.json"""
@@ -10,6 +10,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
 from geo import *
+from pack import read
 from area import SITE, TILES, grid
 from terrain import Dem
 
@@ -44,8 +45,8 @@ def main():
     for i in range(len(ends)): J[find(i)].append(i)
     pole = []
     for f in TILES.glob("s_*.json"):
-        d = json.loads(f.read_text()); pole += [(x, y, z, 1) for x, y, z, *_ in d["signals"]] + [(p[0], p[1], p[2], 3 if p[5] == 2 else 2) for p in d["lights"] if p[5] != 1] + [(x, y, z, 4) for x, y, z, *_ in d["poles"]]
-    pole = np.array(pole); PT = cKDTree(pole[:, :2]); names, posts, used = {}, [], set(); idx = lambda n: names.setdefault(n, len(names)); tally = collections.Counter()
+        d = json.loads(f.read_text()); pole += [(p[0], p[1], p[2], 3 if p[5] == 2 else 2) for p in d["lights"] if p[5] != 1] + [(x, y, z, 4) for x, y, z, *_ in d["poles"]]
+    pole += [(*q, 1) for q in read(SITE / "roads.bin.gz")[0]["sp"].reshape(-1, 3)]; pole = np.array(pole); PT = cKDTree(pole[:, :2]); names, posts, used = {}, [], set(); idx = lambda n: names.setdefault(n, len(names)); tally = collections.Counter()
     for m in J.values():
         inner = set(m); arms = []
         for i in m:
@@ -87,13 +88,16 @@ def main():
             ways = [[round(float(e["d"][0] * e["one"]), 3), round(float(e["d"][1] * e["one"]), 3)] for e in (a, b) if e["one"]]; z = float(dem(np.array([q[0]]), np.array([q[1]]))[0]) if j is None else pole[j, 2]
             posts.append([round(float(q[0]), 2), round(float(q[1]), 2), round(float(z), 2), k, blades, ways]); tally[["own post", "signal", "street light", "old street light", "utility pole"][k]] += 1; tally["one way"] += len(ways)
     # Bus stops, each facing the traffic that comes to it.
-    tr = json.loads((SITE / "transit.json").read_text()); route = {p["id"]: [tr["routes"][r]["n"] for r in p["r"] if not r.startswith("Shuttle") and tr["routes"][r]["t"] == 3] for p in tr["stops"]}; stops, lines = [], shapely.STRtree([e["g"] for e in seg]); bnames = []
+    tr = json.loads((SITE / "transit.json").read_text()); route = {p["id"]: [tr["routes"][r]["n"] for r in p["r"] if not r.startswith("Shuttle") and tr["routes"][r]["t"] == 3] for p in tr["stops"]}; stops, lines = [], shapely.STRtree([e["g"] for e in seg]); bnames = []; shift = []; C = Curb(polys(unary_union(streets()[0].geometry.values)))
     for f in sorted(TILES.glob("p_*.json")):
         for x, y, z, n, i in json.loads(f.read_text())["stops"]:
             k = lines.nearest(Point(x, y)); g = seg[k]["g"]; t = g.project(Point(x, y)); a, b = (np.array(g.interpolate(v).coords[0]) for v in (max(0, t - 3), min(g.length, t + 3))); d = (b - a) / (np.hypot(*(b - a)) + 1e-9); side = d[0] * (y - a[1]) - d[1] * (x - a[0])
             if g.distance(Point(x, y)) > 25: d = np.array([1., 0])
             elif side > 0: d = -d      # traffic keeps right, so the stop is on the right of its street
+            w = C.beside(x, y, .7, .45, right=(float(d[1]), -float(d[0]))) or (x, y)      # the record marks where the bus stops, the sign stands beside it
+            if w != (x, y): shift.append(np.hypot(w[0] - x, w[1] - y)); x, y, z = round(w[0], 2), round(w[1], 2), round(float(dem(np.array([w[0]]), np.array([w[1]]))[0]), 2)
             stops.append([x, y, z, round(float(d[0]), 3), round(float(d[1]), 3), n, route.get(i, [])])
+    print(len(shift), "bus stop signs set beside the curb, by", round(float(np.median(shift)), 1), "m in the middle and", round(float(max(shift)), 1), "m at most")
     # Stations: a sign at every recorded door, and one beside every platform on the street.
     G = [r for r in csv.DictReader(io.StringIO(zipfile.ZipFile(RAW / "transit/gtfs.zip").read("stops.txt").decode("utf-8-sig")))]; st = {v["id"]: v for v in json.loads((SITE / "stations.json").read_text())}; doors = collections.defaultdict(list); plat = collections.defaultdict(list)
     for r in G:

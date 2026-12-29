@@ -423,12 +423,16 @@ Every moving car and every cyclist is simulated. Only MBTA vehicles in live view
 - **Trunks stand beside the street, not in it.** 2,562 trunks stood in the roadway. The laser survey finds the top of a crown, which often leans over the street, and a listed point can lie a step off. 2,457 of them moved to the nearest curb, by 0.7 m on average and never more than about 5 m. 105 tops that lie farther out, or would share their place with another trunk, were part of another crown and are no longer drawn as trees.
 - **Moved to where they can stand.** 175 hydrants, 15 bins, 20 benches, 60 bike racks and 4 post boxes had a recorded point in the roadway. They now stand at the nearest point of the sidewalk.
 
+- **Traffic lights stand at the corners.** The City's list of signals marks the middle of each junction, and until now one post was drawn at that point, in the middle of the street. Now a post stands at the curb beside every approach and another one across from it, and each light shows what the lanes it faces have to obey. Mast arms over wide streets and walk signals are not drawn.
+- **Bus stop signs stand on the sidewalk.** The MBTA records where the bus stops, so 120 of 267 signs stood in the street or right at its edge. They moved to the curb beside it, by 1.9 m in the middle and 7.7 m at most. 8 stop signs, 25 lamps, 3 utility poles and 5 smaller things moved for the same reason. A check now looks for anything upright in a roadway and finds none among 94,621.
+
 ### Signs and small things on the sidewalk
 
 | What | From a record | Estimated |
 |---|---|---|
-| 2,618 name signs for 598 streets, on 1,309 posts | The names and which streets meet (City), the poles they hang on where there is one (City) | Which corners carry a sign, and the exact spot of its post |
+| 2,614 name signs for 598 streets, on 1,307 posts | The names and which streets meet (City), the poles they hang on where there is one (City) | Which corners carry a sign, and the exact spot of its post |
 | 969 one way signs | Which streets run one way | Their exact spot |
+| 613 posts with traffic lights at 126 junctions | Which junctions have lights (OpenStreetMap; the City lists 95 of them), and the lanes that lead there | How many posts there are and where along the curb they stand |
 | 267 bus stop signs, 27 station signs | Stops, routes and station doors (MBTA) | Which way they face |
 | 55 "BUS ONLY" marks | The bus lanes (City) | Their spacing. No red paint is drawn, because no record says where it is |
 | 2,254 curb ramps | Their place (City) | Their exact shape |

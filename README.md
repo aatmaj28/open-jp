@@ -17,9 +17,9 @@ The rule is that nothing is made up to fill a gap. What no record gives is left 
 - The ground, and the place, outline, height and roof shape of 12,793 buildings: City outlines with roofs measured by the 2021 laser survey.
 - Streets, traffic islands, sidewalks, curbs, stairs, walls, water and road paint, from the City ground plan.
 - 92,955 trees. 22,074 stand in a list of the City, the Arboretum or OpenStreetMap. The other 70,881 were found by the laser survey, which gives their place, height and width.
-- 9,853 street and park lamps, each at its recorded place, and the poles, hydrants, signals and bike docks.
+- 9,853 street and park lamps, each at its recorded place, and the poles, hydrants and bike docks. Which 126 junctions have traffic lights.
 - Property facts: year built, use, size and assessed value, as the City has them.
-- The names on 2,618 street signs, the one way streets, 267 bus stops, curb ramps, bus shelters and the openings around street trees.
+- The names on 2,614 street signs, the one way streets, 267 bus stops, curb ramps, bus shelters and the openings around street trees.
 - The opening hours of 221 shops and offices, from OpenStreetMap.
 - The stories in Discover JP. Each links to its sources.
 - The sun, the moon and the stars for the chosen date and hour.
@@ -38,7 +38,7 @@ The rule is that nothing is made up to fill a gap. What no record gives is left 
 
 **Drawn, not a record**
 
-- People, boats, moving cars, cyclists and parked cars. All but the parked cars can be switched off under Layers. The cars and cyclists follow recorded streets, lanes, one way streets, signals, stop signs and bike routes. How many there are, where they turn and how long a light stays green is estimated.
+- People, boats, moving cars, cyclists and parked cars. All but the parked cars can be switched off under Layers. The cars and cyclists follow recorded streets, lanes, one way streets, signals, stop signs and bike routes. How many there are, where they turn and how long a light stays green is estimated, and so is where the posts of the traffic lights stand.
 - The character you walk as, and your car, bicycle and drone.
 - The clouds. In live view their amount follows the weather report.
 - All sound. Nothing is a recording: wind, birds, engines, bells and three pieces of music are worked out in the browser.
@@ -120,7 +120,7 @@ The scripts in [pipeline/](pipeline/) run in this order. The first download is a
 ```
 download.py  lidar.py  terrain.py  models.py  footprints.py  roofs.py  imagery.py  attributes.py
 rails.py  transit.py  stars.py  area.py  groundplan.py  ground.py  trees.py  shells.py all
-walls.py  walls.py join  props.py all  street.py all  roads.py  signs.py  hours.py  extras.py
+walls.py  walls.py join  props.py all  street.py all  extras.py  roads.py  signals.py  signs.py  hours.py
 node tools/solid.mjs --fix
 tiles.py  far.py  node tools/far.mjs  homes.py  walks.py  map.py  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
 node tools/solid.mjs  checks.py  report.py

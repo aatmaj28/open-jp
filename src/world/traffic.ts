@@ -1,5 +1,5 @@
 // Simulated traffic: cars and cyclists on the lanes of roads.bin. Nothing is drawn here, so the same code can be tested without a browser.
-// Recorded: the streets, their directions and lanes, where signals and stop signs stand, and how busy a street is. Simulated: every car and cyclist, where they turn, and how long a light stays green.
+// Recorded: the streets, their directions and lanes, which junctions have lights, where stop signs stand, and how busy a street is. Simulated: every car and cyclist, where they turn, and how long a light stays green.
 import type { Pack } from './pack';
 
 /** Someone on foot. cross: they are on a crosswalk. */

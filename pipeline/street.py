@@ -1,6 +1,6 @@
-"""Things that need the street's shape: which way lamps and signals face, estimated wires, simulated parked cars.
+"""Things that need the street's shape: which way lamps face, estimated wires, simulated parked cars.
 
-Recorded: lamp, pole and signal positions. Estimated: which poles a wire joins. Simulated: every parked car.
+Recorded: lamp and pole positions. Estimated: which poles a wire joins. Simulated: every parked car.
 usage: street.py all | detail | hero | i j ..."""
 import json, pickle, sys, zlib
 import geopandas as gpd, numpy as np, shapely
@@ -19,6 +19,8 @@ def main(T):
     dem = Dem(); Z = lambda x, y: round(float(dem([x], [y])[0]), 2); roads, isle = streets(); plan = gpd.read_parquet(WORK / "groundplan.parquet")
     L = {k: esri(RAW / f"city/{f}.json", ["objectid"]).geometry for k, f in dict(light="streetlights", pole="utility_poles", hydrant="hydrants", signal="signals").items()}
     cut = pickle.load(open(WORK / "cut.pkl", "rb")).floor.buffer(1.6); L["pole"] = L["pole"][~shapely.contains(cut, L["pole"].values)]      # posts in the railway cut carry the train wires, see rails.py
+    C = Curb(polys(unary_union(roads.geometry.values)))      # a few lamps and poles are recorded in the roadway
+    for k in ("light", "pole"): L[k] = gpd.GeoSeries([Point(*(C.beside(p.x, p.y, near=0) or (p.x, p.y))) for p in L[k]])
     drive = plan[plan.layer.isin(["Driveway", "Parking"])].reset_index(drop=True); mark = plan[plan.layer == "Pave_Mrk_Poly"].reset_index(drop=True); bld = gpd.read_parquet(WORK / "buildings.parquet")[["geometry"]]; st = stops()
     for i, j in T:
         x0, y0 = i * 250, j * 250; b = box(x0, y0, x0 + 250, y0 + 250); big = b.buffer(70); inn = lambda x, y: x0 <= x < x0 + 250 and y0 <= y < y0 + 250
@@ -34,7 +36,6 @@ def main(T):
             v, d = toward(p); k = np.hypot(*(P - [p.x, p.y]).T).argmin() if len(P) else -1; on = k >= 0 and np.hypot(*(P[k] - [p.x, p.y])) < 1.8; x, y = P[k] if on else (p.x, p.y)
             # Lamps more than 9 m from any road stand in parks and paths: those are short posts.
             out["lights"].append([round(x, 2), round(y, 2), Z(x, y), *np.round(v, 3).tolist(), 1 if on else 2 if d > 9 else 0])
-        out["signals"] = [[round(p.x, 2), round(p.y, 2), Z(p.x, p.y), *np.round(toward(p)[0], 3).tolist()] for p in near(L["signal"], b) if inn(p.x, p.y)]
         # Wires: the shortest links between poles along a street, at most one each way, never through a building.
         link = [[] for _ in P]; W = []
         if len(P) > 1:

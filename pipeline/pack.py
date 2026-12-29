@@ -1,5 +1,5 @@
 """A tiny binary container: uint32 header length, JSON header, then aligned arrays."""
-import json, numpy as np
+import gzip, json, numpy as np
 
 
 def blob(arrays, meta=None):
@@ -17,4 +17,4 @@ def write(path, arrays, meta=None):
 
 def read(path):
     """The same container back as arrays and meta."""
-    b = path.read_bytes(); n = int(np.frombuffer(b, "<u4", 1)[0]); h = json.loads(b[4:4 + n]); return {k: np.frombuffer(b, "<" + t if t[-1] != "1" else t, c, 4 + n + o) for k, (t, o, c) in h["arrays"].items()}, h["meta"]
+    b = path.read_bytes(); b = gzip.decompress(b) if path.suffix == ".gz" else b; n = int(np.frombuffer(b, "<u4", 1)[0]); h = json.loads(b[4:4 + n]); return {k: np.frombuffer(b, "<" + t if t[-1] != "1" else t, c, 4 + n + o) for k, (t, o, c) in h["arrays"].items()}, h["meta"]

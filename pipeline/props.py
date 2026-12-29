@@ -77,7 +77,7 @@ def main(T):
         if hab in ("Vine", "Herbaceous", "Geophyte"): cls.append(SHAPE.index("bush")); continue
         cls.append(shape_of(s) if isinstance(s, str) and s else plain(rid, n, h))
     t["cls"] = cls; t["plain"] = [plain(a, b, c) if s == "arboretum" else -1 for a, b, c, s in zip(t.rid, t.nd, t.height.fillna(8), t.src)]
-    L = {k: esri(RAW / f"city/{f}.json", ["objectid"]).geometry for k, f in dict(light="streetlights", pole="utility_poles", hydrant="hydrants", signal="signals").items()}
+    L = {k: esri(RAW / f"city/{f}.json", ["objectid"]).geometry for k, f in dict(light="streetlights", pole="utility_poles", hydrant="hydrants").items()}
     walls = pickle.load(open(WORK / "walls.pkl", "rb")); wc = np.array([m["v"][:, :2].mean(0) for m in walls])
     # The railway cut has its own walls, wire frames and ballast (rails.py), so the City's wall pieces, wire posts and brush inside it are not drawn twice.
     C = pickle.load(open(WORK / "cut.pkl", "rb")); cut = C.floor.buffer(1.6); shapely.prepare(cut); keep = np.array([shapely.contains_xy(cut, m["v"][:, 0], m["v"][:, 1]).mean() < .6 for m in walls]); print("wall pieces and posts replaced by the railway cut", int((~keep).sum()), int(shapely.contains(cut, L["pole"].values).sum())); walls = [m for m, k in zip(walls, keep) if k]; wc = wc[keep]; L["pole"] = L["pole"][~shapely.contains(cut, L["pole"].values)]

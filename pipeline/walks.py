@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 from shapely.ops import substring
 from area import SITE, TILES, WORK, grid
 from geo import osm, streets
-from pack import blob
+from pack import blob, read
 
 STEP, OFF = 2.0, np.arange(-2.0, 2.01, .2)      # metres along the path, and the shifts to the side that are tried
 G = {}
@@ -18,7 +18,8 @@ def obstacles():
     P = []
     for f in TILES.glob("p_*.json"):
         p = json.loads(f.read_text()); P += [(t[0], t[1], max(.12, t[6] / 200)) for t in p["trees"] if t[3] > 2]
-        for k, r in dict(light=.12, pole=.16, hydrant=.2, signal=.15, bench=.7, bin=.35, post=.4, bike=.6, dock=1.2).items(): P += [(q[0], q[1], r) for q in p.get(k, [])]
+        for k, r in dict(light=.12, pole=.16, hydrant=.2, bench=.7, bin=.35, post=.4, bike=.6, dock=1.2).items(): P += [(q[0], q[1], r) for q in p.get(k, [])]
+    A = read(SITE / "roads.bin.gz")[0]; P += [(x, y, .15) for x, y, _ in A["sp"].reshape(-1, 3)] + [(x, y, .1) for x, y, *_ in A["stop"].reshape(-1, 5)]      # traffic lights and stop signs
     return np.array(P)
 
 

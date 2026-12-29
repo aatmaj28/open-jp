@@ -41,6 +41,33 @@ def streets():
     g = esri(RAW / "city/cad_roads.json", ["TYPE"]); k = g.TYPE == "RD-TRAF-ISLAND"; return g[~k].reset_index(drop=True), g[k].reset_index(drop=True)
 
 
+class Curb:
+    """The edge of the streets. Records often mark something at the curb a step or two inside the street, so what stands upright is set beside it."""
+    def __init__(self, road):
+        self.road = road; shapely.prepare(road); self.ring = [r for p in getattr(road, "geoms", [road]) for r in (p.exterior, *p.interiors)]; self.tree = shapely.STRtree(self.ring)
+
+    def edge(self, x, y):
+        """The nearest point of the edge, and the direction away from the street."""
+        p = Point(x, y); g = self.ring[self.tree.nearest(p)]; t = g.project(p); q = np.array(g.interpolate(t).coords[0]); a, b = (np.array(g.interpolate(v).coords[0]) for v in (max(0, t - .5), min(g.length, t + .5))); u = (b - a) / (np.hypot(*(b - a)) + 1e-9); m = np.array([-u[1], u[0]])
+        return q, m if not self.road.contains(Point(q + m * .25)) else -m
+
+    def beside(self, x, y, off=.62, near=.3, most=12., right=None):
+        """The same place if it is clear of the street, or else a place beside the curb. right: the side to look on first. None where there is no curb within reach."""
+        p = Point(x, y)
+        if not self.road.contains(p) and self.road.distance(p) >= near: return x, y
+        if right is not None:
+            for r in np.arange(.2, most, .2):
+                if not self.road.contains(Point(x + right[0] * r, y + right[1] * r)):
+                    q = np.array([x, y]) + np.asarray(right) * (r + off)
+                    if self.road.distance(Point(q)) >= near: return float(q[0]), float(q[1])
+                    break
+        q, m = self.edge(x, y)
+        for o in (off, off * .7, off * 1.5):
+            w = q + m * o
+            if np.hypot(q[0] - x, q[1] - y) < most and not self.road.contains(Point(w)) and self.road.distance(Point(w)) > .2: return float(w[0]), float(w[1])
+        return None
+
+
 def esri(path, fields):
     j = json.loads(path.read_text()); assert j["crs"] == 2249
     q = lambda r: (np.asarray(r, float)[:, :2] - (OX, OY)) * FT

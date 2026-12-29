@@ -14,12 +14,10 @@ from ground import DOWN, UP
 
 def main():
     T = [t for t, d in grid().items() if d]; full = unary_union([box(i * 250, j * 250, i * 250 + 250, j * 250 + 250) for i, j in T]); shapely.prepare(full); dem = Dem(); out = collections.defaultdict(lambda: collections.defaultdict(list)); n = collections.Counter()
-    road = polys(unary_union(streets()[0].geometry.values)); road = polys(road.buffer(.06, join_style=2).buffer(-.06, join_style=2)); shapely.prepare(road); ring = [r for p in getattr(road, "geoms", [road]) for r in (p.exterior, *p.interiors)]; RT = shapely.STRtree(ring)
+    road = polys(unary_union(streets()[0].geometry.values)); road = polys(road.buffer(.06, join_style=2).buffer(-.06, join_style=2)); shapely.prepare(road); C = Curb(road); edge = C.edge
     house = gpd.read_parquet(WORK / "footprints.parquet").geometry.values; HT = shapely.STRtree(house); walk = gpd.read_parquet(WORK / "groundplan.parquet"); walk = walk[walk.layer == "Sidewalk"].geometry.values; WT = shapely.STRtree(walk)
     z = lambda x, y: float(dem(np.array([x]), np.array([y]))[0])
     def add(k, x, y, *v): out[int(x // 250), int(y // 250)][k].append([round(float(q), 2) if isinstance(q, (int, float, np.floating)) else q for q in (x, y, *v)]); n[k] += 1
-    def edge(x, y):      # the nearest road edge: the point on it and the direction away from the road
-        p = Point(x, y); g = ring[RT.nearest(p)]; t = g.project(p); q = np.array(g.interpolate(t).coords[0]); a, b = (np.array(g.interpolate(v).coords[0]) for v in (max(0, t - .5), min(g.length, t + .5))); u = (b - a) / (np.hypot(*(b - a)) + 1e-9); m = np.array([-u[1], u[0]]); return q, m if not road.contains(Point(q + m * .25)) else -m
     free = lambda x, y, r: not len(HT.query(Point(x, y).buffer(r), predicate="intersects"))
     for g in esri(RAW / "city/ramps.json", ["ramp_id"]).geometry:
         if not full.contains(g): continue
@@ -38,7 +36,9 @@ def main():
     o = osm(); pt = [(g if g.geom_type == "Point" else g.centroid, t) for g, t in zip(o.geometry, o.tags)]; stops = np.array([s[:3] for i, j in T for s in json.loads((TILES / f"p_{i}_{j}.json").read_text())["stops"]], float)
     for g, t in pt:
         if not full.contains(g): continue
-        x, y = g.x, g.y; q, m = edge(x, y); away = np.hypot(x - q[0], y - q[1])
+        x, y = g.x, g.y
+        if any(t.get(k) in v for k, v in dict(leisure=["picnic_table"], amenity=["drinking_water", "public_bookcase", "bicycle_repair_station"], tourism=["information"]).items()): x, y = C.beside(x, y) or (x, y)
+        q, m = edge(x, y); away = np.hypot(x - q[0], y - q[1])
         if t.get("highway") == "bus_stop" and t.get("shelter") == "yes":
             d = np.hypot(*(stops[:, :2] - [x, y]).T); k = int(d.argmin()); c = stops[k, :2] if d[k] < 25 else np.array([x, y]); q, m = edge(*c); s = np.array([-m[1], m[0]])
             for along in (3.2, -3.2, 5, -5, 0):

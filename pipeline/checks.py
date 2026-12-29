@@ -164,6 +164,23 @@ def lanes():
     return [R("Simulated cars drive the way the City's own street file says on one way streets", ">= 97% of length", f"{right.mean() * 100:.1f}% of {len(right) * 4 / 1e3:.0f} km", right.mean() >= .97), R("Simulated cars keep to the right of the cars that come toward them", ">= 99.5% of length", f"{left / tot * 100:.2f}% of {tot * 4 / 1e3:.0f} km", left / tot >= .995)]
 
 
+def roadway():
+    """Everything upright against the City's road surface. Docks that stand in the street in life are left out."""
+    from geo import streets
+    from pack import read
+    g = shapely.union_all(list(streets()[0].geometry)); shapely.prepare(g); edge = g.boundary; C = {}; add = lambda k, v: C.setdefault(k, []).extend([q[0], q[1]] for q in v)
+    for i, j in FULL:
+        p, s, x = (json.loads((TILES / f"{k}_{i}_{j}.json").read_text()) for k in "psx"); p |= x.pop("move", {}); add("trunks", p["trees"]); add("lamps", s["lights"]); add("poles", s["poles"])
+        for k in ("hydrant", "bench", "bike", "bin", "post"): add("small things", p[k])
+        for k, v in x.items():
+            if k not in ("ramp", "pit"): add("small things", v)
+    A = read(SITE / "roads.bin.gz")[0]; S = json.loads((SITE / "signs.json").read_text()); add("traffic lights", A["sp"].reshape(-1, 3)); add("stop signs", A["stop"].reshape(-1, 5)); add("street name signs", S["posts"]); add("bus stop signs", S["stops"]); add("station signs", S["stations"]); bad = {}
+    for k, v in C.items():
+        q = np.array(v, float); m = q[shapely.contains_xy(g, q[:, 0], q[:, 1])]; n = sum(edge.distance(Point(p)) > .3 for p in m)
+        if n: bad[k] = n
+    return [R("Nothing upright stands in the roadway", "none more than 0.3 m past the curb", f"{sum(bad.values())} of {sum(map(len, C.values())):,} trunks, lamps, poles, lights, signs and small things" + (f": {bad}" if bad else ""), not bad)]
+
+
 def site():
     """Build the site, open it, and search every file of it for things that must not be there."""
     q = subprocess.run(["npx", "vite", "build", "--logLevel", "error"], cwd=ROOT, capture_output=True, text=True)
@@ -182,7 +199,7 @@ def site():
 
 
 if __name__ == "__main__":
-    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, solid, addresses, lanes, site]
+    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, solid, addresses, lanes, roadway, site]
     with ProcessPoolExecutor(6) as ex:
         P = [ex.submit(stand_part, EVERY[k::12]) for k in range(12)]; Q = [ex.submit(f) for f in F]; res = {f.__name__: x.result() for f, x in zip(F, Q)}; res["standing"] = standing([p.result() for p in P])
     c = res["trees"].pop(); s = res["site"].pop() if len(res["site"]) > 1 else None
