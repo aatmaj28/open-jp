@@ -311,7 +311,7 @@ These make a surface look like itself. None of them says where a real thing is, 
 - **Road repairs, tarred joints and utility covers.** No open record gives their places.
 - **Fallen leaves** on grass and pavement. They start in late September, peak in mid November, and a few last until spring.
 - **Summer growth on bare ground.** The infrared photograph was taken in early spring. Planted ground that reads bare then is shown growing in by summer, which is an estimate.
-- **Parked cars** now stand on one side of streets 5.6 to 8.2 m wide, where before there were none. All 12,475 parked cars are simulated.
+- **Parked cars** now stand on one side of streets 5.6 to 8.2 m wide, where before there were none. All 11,763 parked cars are simulated.
 - **The inside of railway tunnels:** concrete walls and dim lamps. The mouths themselves are where the records put them.
 - **Shop windows** after closing are lit by the street lamps outside.
 - **Weathering** on the Soldiers' Monument, and marks on birch bark.
@@ -387,10 +387,10 @@ Every moving car and every cyclist is simulated. Only MBTA vehicles in live view
 
 - **How many at most:** 45 cars and 7 cyclists within 280 m on High, 30 and 5 within 230 m on Medium, 14 and 2 within 170 m on Low. The full number is reached only near busy streets in the rush hour. At 3 in the morning there is about one car.
 - **They appear and leave out of sight:** behind a building, far away or behind the viewer. None was seen to appear in the tests.
-- **Parked cars make way.** Parked cars are drawn by lot, streets are measured. Where the drawn cars left too little room on a main street that is wide enough for two lanes, 413 of the 12,475 parked cars were taken out.
+- **Parked cars make way.** Parked cars are drawn by lot, streets are measured. Where the drawn cars left too little room on a main street that is wide enough for two lanes, 405 of the 11,763 parked cars were taken out.
 - **Real buses come first.** A bus follows its own reports and cannot wait for a drawn car. So the simulated lights favor it, and a simulated car that it is about to run into is taken away.
-- **The network:** 196 km of lanes, 3,558 turns, 135 corners with signals and 130 recorded stop signs. A street too narrow for two cars beside the parked ones carries cars one way only (264 pieces of street).
-- **Streets without traffic.** 348 pieces of street lie outside the drawn paving, most of them in Brookline, where the City's ground plan ends. They have no moving cars, and neither do 23 pieces with no room for one.
+- **The network:** 196 km of lanes, 3,524 turns, 133 corners with signals and 134 recorded stop signs. A street too narrow for two cars beside the parked ones carries cars one way only (255 pieces of street).
+- **Streets without traffic.** 364 pieces of street lie outside the drawn paving, most of them in Brookline, where the City's ground plan ends. They have no moving cars, and neither do 20 pieces with no room for one.
 - **A check that uses another source:** the City's street file, which played no part in making the lanes, gives the same direction on 97.7% of the length of one way streets. The two sources disagree on a few small streets, such as Cedarwood, Chilcott, Hyde Park, Shandon and Alveston. The site follows OpenStreetMap there.
 
 ### People
@@ -419,7 +419,9 @@ Every moving car and every cyclist is simulated. Only MBTA vehicles in live view
 - **Shops light up by their recorded hours.** 221 places have hours in OpenStreetMap that could be read for certain. A place with "by appointment", a season or no hours counts as not recorded. Its lights follow the usual hours of its kind, and its card gives no hours.
 - **Cracks, patches, drains, salt and tire marks** on the roads are drawn, as in phase 9.
 - **Clean junctions.** 2,996 gaps of no width between two road polygons are closed. They showed as white slits across driveways and corners. Stone faces were added along pond edges where a path meets the water.
-- **Moved to where they can stand.** 174 hydrants, 14 bins, 17 benches, 60 bike racks and 4 post boxes had a recorded point in the roadway. They now stand at the nearest point of the sidewalk.
+- **Traffic islands.** The City records 229 of them in the same file as its roads, and until now they were paved over by mistake. The planted circle in Hyde Square, the islands beside it, the medians of the Arborway and the greens in the middle of some dead ends were missing, and 245 parked cars stood on top of islands. They now have their curbs. Whether one is planted or paved follows how green it is in the aerial picture. Simulated traffic goes around them, and people step up onto them where a crosswalk passes over one.
+- **Trunks stand beside the street, not in it.** 2,562 trunks stood in the roadway. The laser survey finds the top of a crown, which often leans over the street, and a listed point can lie a step off. 2,457 of them moved to the nearest curb, by 0.7 m on average and never more than about 5 m. 105 tops that lie farther out, or would share their place with another trunk, were part of another crown and are no longer drawn as trees.
+- **Moved to where they can stand.** 175 hydrants, 15 bins, 20 benches, 60 bike racks and 4 post boxes had a recorded point in the roadway. They now stand at the nearest point of the sidewalk.
 
 ### Signs and small things on the sidewalk
 
@@ -429,9 +431,9 @@ Every moving car and every cyclist is simulated. Only MBTA vehicles in live view
 | 969 one way signs | Which streets run one way | Their exact spot |
 | 267 bus stop signs, 27 station signs | Stops, routes and station doors (MBTA) | Which way they face |
 | 55 "BUS ONLY" marks | The bus lanes (City) | Their spacing. No red paint is drawn, because no record says where it is |
-| 2,200 curb ramps | Their place (City) | Their exact shape |
-| 3,146 openings around street trees | The trees (City) | Their size |
-| 35 bus shelters, 44 café tables, 35 picnic tables, 23 fountains, 7 book boxes, 18 boards, 8 repair stands | That they are there, and where (OpenStreetMap) | Their look and which way they face |
+| 2,254 curb ramps | Their place (City) | Their exact shape |
+| 4,511 openings around street trees | The trees (City, or found by the laser survey) | Their size |
+| 34 bus shelters, 44 café tables, 35 picnic tables, 23 fountains, 7 book boxes, 18 boards, 8 repair stands | That they are there, and where (OpenStreetMap) | Their look and which way they face |
 
 Brookline's street signs look different and are not drawn. The signs in the map carry no more than a name, so none can be mistaken for a rule that is not on record.
 

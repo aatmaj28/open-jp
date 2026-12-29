@@ -36,6 +36,11 @@ def geojson(path, fields):
     return gpd.GeoDataFrame(pd.DataFrame(rows, columns=[*fields, "geometry"]), geometry="geometry")
 
 
+def streets():
+    """The City's road surface, and the traffic islands in it. The islands are recorded in the same layer, but nobody drives on them."""
+    g = esri(RAW / "city/cad_roads.json", ["TYPE"]); k = g.TYPE == "RD-TRAF-ISLAND"; return g[~k].reset_index(drop=True), g[k].reset_index(drop=True)
+
+
 def esri(path, fields):
     j = json.loads(path.read_text()); assert j["crs"] == 2249
     q = lambda r: (np.asarray(r, float)[:, :2] - (OX, OY)) * FT

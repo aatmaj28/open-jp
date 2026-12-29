@@ -22,10 +22,10 @@ G = {}
 
 def load():
     g = gpd.read_parquet(WORK / "groundplan.parquet"); G["plan"] = {k: v.reset_index(drop=True) for k, v in g.groupby("layer")}
-    G["roads"] = esri(RAW / "city/cad_roads.json", ["TYPE"]); G["osm"] = osm(); G["dem"] = Dem()
+    G["roads"], G["isle"] = streets(); G["osm"] = osm(); G["dem"] = Dem()
     G["swk"] = esri(RAW / "city/sidewalk_inventory.json", ["material", "curb_type"]); G["ramps"] = esri(RAW / "city/ramps.json", ["ramp_id"])
     G["img"] = np.load(WORK / "imagery.npy", mmap_mode="r"); b = gpd.read_parquet(WORK / "buildings.parquet"); G["bld"] = b[["geometry", "style", "main"]]
-    G["cut"] = pickle.load(open(WORK / "cut.pkl", "rb")); shapely.prepare(G["cut"].floor)
+    G["isle"] = G["isle"][[green(p) < .18 for p in G["isle"].geometry]].reset_index(drop=True); G["cut"] = pickle.load(open(WORK / "cut.pkl", "rb")); shapely.prepare(G["cut"].floor)
     a = esri(RAW / "arboretum/paths.json", ["PathName", "ClassificationName"]) if CFG["arboretum"] else gpd.GeoDataFrame(dict(PathName=[], ClassificationName=[]), geometry=[]); G["mulch"] = a
     G["lots"] = parcels()[["lu", "geometry"]].drop_duplicates(subset="geometry")
 
@@ -35,6 +35,12 @@ def U(gs): gs = [g for g in gs if not g.is_empty]; return polys(shapely.make_val
 
 
 def osm_area(o, test, b): return U([polys(g) for g, t in zip(o.geometry, o.tags) if test(t) and g.geom_type in ("Polygon", "MultiPolygon")])
+
+
+def green(p):
+    """How green a traffic island is in the aerial picture, from 0 to 1. Below .18 it is paved: with that limit the planted circle in Hyde Square (.29) is a garden and the paved islands beside it (.08) are not."""
+    x0, y0, x1, y1 = p.bounds; X, Y = np.meshgrid(np.arange(x0 + .25, x1, .5), np.arange(y0 + .25, y1, .5)); k = shapely.contains_xy(p, X, Y); X, Y = (X[k], Y[k]) if k.any() else (np.array([p.centroid.x]), np.array([p.centroid.y]))
+    I = G["img"]; c, r = ((X - im.X0) / .5).astype(int).clip(0, I.shape[2] - 1), ((Y - im.Y0) / .5).astype(int).clip(0, I.shape[1] - 1); a, b = I[0, r, c].astype(float), I[3, r, c].astype(float); return float(np.clip(((b - a) / (a + b + 1) + .05) / .45, 0, 1).mean())
 
 
 def regions(b):
@@ -62,7 +68,7 @@ def regions(b):
     # Granite curb stone along every road edge except where a driveway meets the street.
     curb = road.buffer(.16, join_style=2).difference(road).difference(drive.buffer(.02)).difference(park)
     hard = pick(G["lots"], big); hard = U([g for g, l in zip(hard.geometry, hard.lu) if str(l)[:2] in ("C", "RC", "CC", "CP", "CL", "I")])
-    layers = [("ballast", floor), ("water", water), ("road", road), ("granite", curb), ("drive", drive), ("parking", park), ("brick", swk.intersection(brick_zone)), ("concrete", swk),
+    layers = [("ballast", floor), ("water", water), ("road", road), ("granite", curb), ("drive", drive), ("parking", park), ("brick", swk.intersection(brick_zone)), ("concrete", U([swk, *pick(G["isle"], big).geometry]).difference(road)),
               ("court", court), ("path", paths.difference(swk)), ("rubber", U([rubber, mulch])), ("field", field), ("woods", woods), ("yard", hard)]
     left = b.difference(bld); out = {}
     for k, g in layers:

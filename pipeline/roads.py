@@ -25,7 +25,7 @@ def even(P, step): L = LineString(P); n = max(2, int(round(L.length / step)) + 1
 
 
 def load():
-    roads = polys(unary_union(esri(RAW / "city/cad_roads.json", ["TYPE"]).geometry.values)); G["edge"] = [LineString(r.coords) for p in getattr(roads, "geoms", [roads]) for r in (p.exterior, *p.interiors)]; G["tree"] = shapely.STRtree(G["edge"]); shapely.prepare(roads); G["road"] = roads
+    roads = polys(unary_union(streets()[0].geometry.values)); G["edge"] = [LineString(r.coords) for p in getattr(roads, "geoms", [roads]) for r in (p.exterior, *p.interiors)]; G["tree"] = shapely.STRtree(G["edge"]); shapely.prepare(roads); G["road"] = roads
     c = np.array([q[:2] + q[3:5] for f in TILES.glob("s_*.json") for q in json.loads(f.read_text())["cars"]], float); G["cars"], G["ct"] = c, cKDTree(c[:, :2]); m = gpd.read_parquet(WORK / "groundplan.parquet"); m = m[m.layer == "Pave_Mrk_Line"].geometry.values; m = m[shapely.length(m) < 60]; G["mark"], G["mt"] = m, shapely.STRtree(m)
 
 

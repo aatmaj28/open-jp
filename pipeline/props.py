@@ -63,7 +63,7 @@ def stations(dem):
 
 def main(T):
     dem = Dem(); stations(dem); t = pd.read_parquet(WORK / "trees.parquet"); I = np.load(WORK / "imagery.npy", mmap_mode="r"); o = osm(); nodes = o[o.kind == "node"]
-    c = ((t.x - im.X0) / .5).astype(int).clip(3, I.shape[2] - 4).values; r = ((t.y - im.Y0) / .5).astype(int).clip(3, I.shape[1] - 4).values
+    c = ((t.x0 - im.X0) / .5).astype(int).clip(3, I.shape[2] - 4).values; r = ((t.y0 - im.Y0) / .5).astype(int).clip(3, I.shape[1] - 4).values
     nd = np.mean([(I[3, r + a, c + b].astype(float) - I[0, r + a, c + b]) / (I[3, r + a, c + b].astype(float) + I[0, r + a, c + b] + 1) for a in (-2, 0, 2) for b in (-2, 0, 2)], 0); t["nd"] = nd
     rng = lambda s: zlib.crc32(s.encode()) / 2**32
     cls = []
@@ -98,7 +98,7 @@ def main(T):
     if not CFG["arboretum"]:
         a = t.src == "arboretum"; t = t[~a | t.measured].reset_index(drop=True); a = t.src == "arboretum"; t.loc[a, "cls"] = t.plain[a]; t.loc[a, ["species", "common", "family"]] = None; t.loc[a, ["dbh", "planted"]] = np.nan; t.loc[a, "src"] = "lidar"
     dwarf = t[(t.src == "arboretum") & t.habit.isin(LOW)]; dwarfs = cKDTree(dwarf[["x", "y"]].values) if len(dwarf) else None; (WORK / "tree_edges.json").write_text(json.dumps(dict(dropped=len(edge), kept=len(t)))); print("lidar trees that were building edges", len(edge), "trees kept", len(t))
-    roads = esri(RAW / "city/cad_roads.json", ["TYPE"]); swk = gpd.read_parquet(WORK / "groundplan.parquet"); swk = swk[swk.layer.isin(["Sidewalk", "Driveway", "Parking"])].reset_index(drop=True)
+    roads = streets()[0]; swk = gpd.read_parquet(WORK / "groundplan.parquet"); swk = swk[swk.layer.isin(["Sidewalk", "Driveway", "Parking"])].reset_index(drop=True)
     memorials = [shapely.Point(-276.2, -605.1).buffer(5.5), *[(g if g.geom_type in ('Polygon', 'MultiPolygon') else g.centroid).buffer(2.5) for g, t in zip(o.geometry, o.tags) if t.get('historic') in ('monument', 'memorial')]]
     for i, j in T:
         x0, y0 = i * 250, j * 250; b = box(x0, y0, x0 + 250, y0 + 250); inn = lambda x, y: (x >= x0) & (x < x0 + 250) & (y >= y0) & (y < y0 + 250); out = {}

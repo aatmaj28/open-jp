@@ -5,8 +5,9 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 import geopandas as gpd, numpy as np, shapely
 from scipy.spatial import cKDTree
+from shapely.ops import substring
 from area import SITE, TILES, WORK, grid
-from geo import osm
+from geo import osm, streets
 from pack import blob
 
 STEP, OFF = 2.0, np.arange(-2.0, 2.01, .2)      # metres along the path, and the shifts to the side that are tried
@@ -43,13 +44,23 @@ def shift(a):
     return shapely.get_coordinates(shapely.simplify(shapely.LineString(Q + N * OFF[J][:, None]), .1)), float(room.reshape(n, -1)[np.arange(n), J][1:-1].min())
 
 
+def steps(L, isle, tree):
+    """A crossing that passes over a traffic island goes up onto it and down again: its parts, and which of them lie on the road."""
+    c = []; q = tree.query(L, predicate="intersects")
+    for p in shapely.get_parts(shapely.intersection(L, shapely.union_all(isle[q]))) if len(q) else []:
+        if p.geom_type == "LineString" and p.length > 1.2: c.append(sorted(L.project(shapely.Point(p.coords[k])) for k in (0, -1)))
+    at = [0.]; out = []
+    for a, b in sorted(c): out += [(at[-1], a, True), (a, b, False)]; at.append(b)
+    return [(shapely.get_coordinates(substring(L, a, b)), x) for a, b, x in out + [(at[-1], L.length, True)] if b - a > .05]
+
+
 def main():
     o = osm(); full = {t for t, d in grid().items() if d}; inside = lambda P: all((int(np.floor(x / 250)), int(np.floor(y / 250))) in full for x, y in P)
     way = lambda t: t.get("highway") in ("footway", "path", "cycleway", "pedestrian") and t.get("tunnel", "no") == "no" and t.get("indoor", "no") == "no" and not str(t.get("level", "0")).startswith("-") and not str(t.get("layer", "0")).startswith("-") and t.get("footway") not in ("access_aisle", "platform") and t.get("access") not in ("private", "no")
     W = [(t, shapely.get_coordinates(g)) for t, g in zip(o.tags, o.geometry) if g.geom_type == "LineString" and way(t)]; key = lambda p: (round(p[0], 2), round(p[1], 2)); use = Counter(key(p) for _, P in W for p in P); ends = {key(P[k]) for _, P in W for k in (0, -1)}
     pond = next(g for g, t in zip(o.geometry, o.tags) if t.get("name") == "Jamaica Pond" and t.get("natural") == "water"); shops = np.array([shapely.get_coordinates(g.centroid)[0] for g, t in zip(o.geometry, o.tags) if "shop" in t or t.get("amenity") in ("restaurant", "cafe", "bar", "pub", "fast_food", "bank", "pharmacy", "library", "ice_cream")])
     sta = np.array([[s["x"], s["y"]] for s in json.loads((SITE / "stations.json").read_text())]); near = cKDTree(shops); stn = cKDTree(sta); E = []
-    cut = __import__("pickle").load(open(WORK / "cut.pkl", "rb")).floor.buffer(-.5); shapely.prepare(cut)
+    cut = __import__("pickle").load(open(WORK / "cut.pkl", "rb")).floor.buffer(-.5); shapely.prepare(cut); isle = streets()[1].geometry.values; tree = shapely.STRtree(isle)
     for t, P in W:
         i = 0
         for k in range(1, len(P)):
@@ -58,7 +69,7 @@ def main():
             if L.length < .3 or not inside(Q) or cut.intersection(L).length > 3 and t.get("bridge", "no") == "no" and t.get("footway") != "crossing": continue
             m = shapely.get_coordinates(L.interpolate(.5, normalized=True))[0]; cross = t.get("footway") in ("crossing", "traffic_island"); side = t.get("footway") == "sidewalk"; cyc = t["highway"] == "cycleway" or t.get("bicycle") in ("yes", "designated")
             loop = not side and not cross and pond.distance(L) < 28 and pond.boundary.distance(shapely.Point(m)) < 32; s = len(near.query_ball_point(m, 45)); d = stn.query(m)[0]
-            busy = 1 + min(9, .9 * s) + 7 * max(0, 1 - d / 280) + (5 if loop else 0) + (1.5 if not side and not cross else 0); E.append((key(Q[0]), key(Q[-1]), Q, side, cross, cyc, loop, busy, t.get("foot") == "no"))
+            busy = 1 + min(9, .9 * s) + 7 * max(0, 1 - d / 280) + (5 if loop else 0) + (1.5 if not side and not cross else 0); E += [(key(a[0]), key(a[-1]), a, side, x, cyc, loop, busy, t.get("foot") == "no") for a, x in (steps(L, isle, tree) if cross else [(Q, False)])]
     with ProcessPoolExecutor(6) as ex: R = list(ex.map(shift, [(e[2], e[3]) for e in E], chunksize=60))
     node = {}; ab, pts, ln, flag, busy = [], [], [], [], []
     for e, (P, _) in zip(E, R):

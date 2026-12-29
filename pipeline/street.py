@@ -16,7 +16,7 @@ R = lambda s: zlib.crc32(s.encode()) / 2**32
 
 
 def main(T):
-    dem = Dem(); Z = lambda x, y: round(float(dem([x], [y])[0]), 2); roads = esri(RAW / "city/cad_roads.json", ["TYPE"]); plan = gpd.read_parquet(WORK / "groundplan.parquet")
+    dem = Dem(); Z = lambda x, y: round(float(dem([x], [y])[0]), 2); roads, isle = streets(); plan = gpd.read_parquet(WORK / "groundplan.parquet")
     L = {k: esri(RAW / f"city/{f}.json", ["objectid"]).geometry for k, f in dict(light="streetlights", pole="utility_poles", hydrant="hydrants", signal="signals").items()}
     cut = pickle.load(open(WORK / "cut.pkl", "rb")).floor.buffer(1.6); L["pole"] = L["pole"][~shapely.contains(cut, L["pole"].values)]      # posts in the railway cut carry the train wires, see rails.py
     drive = plan[plan.layer.isin(["Driveway", "Parking"])].reset_index(drop=True); mark = plan[plan.layer == "Pave_Mrk_Poly"].reset_index(drop=True); bld = gpd.read_parquet(WORK / "buildings.parquet")[["geometry"]]; st = stops()
@@ -49,7 +49,7 @@ def main(T):
         out["poles"] = [[*p.round(2).tolist(), Z(*p), *((link[k][0] if link[k] else np.array([-toward(Point(p))[0][1], toward(Point(p))[0][0]])).round(3).tolist())] for k, p in enumerate(P) if inn(*p)]
         # Parked cars: a plausible share of the legal kerb. Simulated, never recorded.
         # A street narrower than 8.2 m has room for them on one side only, the same side all along it; one narrower than 5.6 m has none.
-        dr = unary_union([g.buffer(2.6) for g in near(drive).geometry]); no = unary_union([dr, *[g.buffer(5) for g in near(mark).geometry if .4 < g.area < 9], *[p.buffer(5) for p in near(L["hydrant"])], *[p.buffer(7) for p in near(L["signal"])], *[Point(s[0], s[1]).buffer(17) for s in st if big.contains(Point(s[0], s[1]))]]); shapely.prepare(no); cars = []; at = []
+        dr = unary_union([g.buffer(2.6) for g in near(drive).geometry]); no = unary_union([dr, *[g.buffer(5) for g in near(mark).geometry if .4 < g.area < 9], *[p.buffer(5) for p in near(L["hydrant"])], *[p.buffer(7) for p in near(L["signal"])], *[p.buffer(1.5) for p in near(isle.geometry)], *[Point(s[0], s[1]).buffer(17) for s in st if big.contains(Point(s[0], s[1]))]]); shapely.prepare(no); cars = []; at = []
         for g in getattr(road, "geoms", [road]):
             for r in (g.exterior, *g.interiors):
                 c = r.simplify(.15); c = c if c.is_ccw == (r is g.exterior) else c.reverse()

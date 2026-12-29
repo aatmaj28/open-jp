@@ -14,7 +14,7 @@ from ground import DOWN, UP
 
 def main():
     T = [t for t, d in grid().items() if d]; full = unary_union([box(i * 250, j * 250, i * 250 + 250, j * 250 + 250) for i, j in T]); shapely.prepare(full); dem = Dem(); out = collections.defaultdict(lambda: collections.defaultdict(list)); n = collections.Counter()
-    road = polys(unary_union(esri(RAW / "city/cad_roads.json", ["TYPE"]).geometry.values)); road = polys(road.buffer(.06, join_style=2).buffer(-.06, join_style=2)); shapely.prepare(road); ring = [r for p in getattr(road, "geoms", [road]) for r in (p.exterior, *p.interiors)]; RT = shapely.STRtree(ring)
+    road = polys(unary_union(streets()[0].geometry.values)); road = polys(road.buffer(.06, join_style=2).buffer(-.06, join_style=2)); shapely.prepare(road); ring = [r for p in getattr(road, "geoms", [road]) for r in (p.exterior, *p.interiors)]; RT = shapely.STRtree(ring)
     house = gpd.read_parquet(WORK / "footprints.parquet").geometry.values; HT = shapely.STRtree(house); walk = gpd.read_parquet(WORK / "groundplan.parquet"); walk = walk[walk.layer == "Sidewalk"].geometry.values; WT = shapely.STRtree(walk)
     z = lambda x, y: float(dem(np.array([x]), np.array([y]))[0])
     def add(k, x, y, *v): out[int(x // 250), int(y // 250)][k].append([round(float(q), 2) if isinstance(q, (int, float, np.floating)) else q for q in (x, y, *v)]); n[k] += 1

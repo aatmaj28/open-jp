@@ -15,8 +15,8 @@ The rule is that nothing is made up to fill a gap. What no record gives is left 
 **Real, from records and measurements**
 
 - The ground, and the place, outline, height and roof shape of 12,793 buildings: City outlines with roofs measured by the 2021 laser survey.
-- Streets, sidewalks, curbs, stairs, walls, water and road paint, from the City ground plan.
-- 93,075 trees. 22,074 stand in a list of the City, the Arboretum or OpenStreetMap. The other 71,001 were found by the laser survey, which gives their place, height and width.
+- Streets, traffic islands, sidewalks, curbs, stairs, walls, water and road paint, from the City ground plan.
+- 92,955 trees. 22,074 stand in a list of the City, the Arboretum or OpenStreetMap. The other 70,881 were found by the laser survey, which gives their place, height and width.
 - 9,853 street and park lamps, each at its recorded place, and the poles, hydrants, signals and bike docks.
 - Property facts: year built, use, size and assessed value, as the City has them.
 - The names on 2,618 street signs, the one way streets, 267 bus stops, curb ramps, bus shelters and the openings around street trees.

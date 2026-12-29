@@ -12,6 +12,24 @@ from terrain import Dem
 from viz import cloud
 
 C = 0.5
+def curb(R):
+    """A trunk cannot stand in the roadway. The laser finds the top of a crown, which often leans over the street, and a listed point can lie a step off.
+    Such a trunk moves to the nearest curb if that is within 4 m. A laser top farther out is part of a crown and not a tree, and so is one that would share its place with another trunk."""
+    R = R.copy(); R["x0"], R["y0"] = R.x, R.y; road = polys(shapely.union_all(streets()[0].geometry.values)); road = polys(road.buffer(.06, join_style=2).buffer(-.06, join_style=2)); shapely.prepare(road); drive = gpd.read_parquet(WORK / "groundplan.parquet"); drive = shapely.union_all(drive[drive.layer == "Driveway"].geometry.values); shapely.prepare(drive)
+    ring = [r for p in road.geoms for r in (p.exterior, *p.interiors)]; T = shapely.STRtree(ring); xy = R[["x", "y"]].values.copy(); k = np.nonzero(shapely.contains_xy(road, xy[:, 0], xy[:, 1]))[0]; gone = []; far = []; lidar = (R.src == "lidar").values
+    for i in k:
+        p = shapely.Point(xy[i]); g = ring[T.nearest(p)]; s = g.project(p); d = g.distance(p); far.append(d)
+        if d > 4 and lidar[i]: gone.append(i); continue
+        for e in (0, 1.5, -1.5, 3, -3, 4.5, -4.5):      # not in front of a driveway
+            q, a, b = (np.array(g.interpolate((s + e + v) % g.length).coords[0]) for v in (0, -.4, .4)); u = (b - a) / (np.hypot(*(b - a)) + 1e-9); m = np.array([-u[1], u[0]]); m = -m if road.contains(shapely.Point(q + m * .3)) else m; w = q + m * .75
+            if not road.contains(shapely.Point(w)) and not drive.contains(shapely.Point(w)) and (abs(w[0] - 125) < 1875 and abs(w[1]) < 2750 or lidar[i]): xy[i] = w; break
+        else: gone += [i] if lidar[i] else []
+    R["x"], R["y"] = xy[:, 0], xy[:, 1]; K = cKDTree(xy); out = set(gone)
+    for i in k:
+        if lidar[i] and i not in out and any(j != i and j not in out for j in K.query_ball_point(xy[i], 1.6)): out.add(i)
+    print("trunks in the roadway", len(k), "of which listed", int((~lidar[k]).sum()), "; moved to the curb", len(k) - len(out), "by", np.round(np.median(far), 1), "m on average; tops that are no tree of their own", len(out)); R = R.drop(index=sorted(out)).reset_index(drop=True); R["ground"] = Dem()(R.x, R.y); return R
+
+
 def cell(b):
     """Tree tops in one 250 m square, from a canopy height grid of vegetation points."""
     x0, y0 = b; pad = 14; P, A = cloud(x0 - pad, y0 - pad, x0 + 250 + pad, y0 + 250 + pad)
@@ -88,4 +106,4 @@ if __name__ == "__main__":
     P = pd.DataFrame(dict(x=L[new, 0], y=L[new, 1], species=None, common=None, dbh=np.nan, src="lidar", rid=[f"L{int(x*10)}_{int(y*10)}" for x, y in L[new, :2]]))
     R["height"], R["crown"] = H, K; P["height"], P["crown"] = L[new, 2], L[new, 3]
     R = pd.concat([R, P], ignore_index=True); R["ground"] = Dem()(R.x, R.y); R["measured"] = R.height.notna()
-    R.to_parquet(WORK / "trees.parquet"); print(R.groupby("src").agg(n=("x", "size"), measured=("measured", "sum"), h=("height", "median"), crown=("crown", "median")))
+    R.to_parquet(WORK / "trees_found.parquet"); R = curb(R); R.to_parquet(WORK / "trees.parquet"); print(R.groupby("src").agg(n=("x", "size"), measured=("measured", "sum"), h=("height", "median"), crown=("crown", "median")))
