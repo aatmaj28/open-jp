@@ -26,6 +26,7 @@ export const U = {
   uPeek: { value: new THREE.Vector4(0, 0, 0, 0) },
   // The shade of the clouds on the ground: the picture, how far it has drifted, one over its size, and how strongly it counts.
   uShadeC: { value: new THREE.Vector3(1.0, 1.0, .97) },      // the color of the light in the shade by day
+  uCloudS: { value: black as THREE.Texture }, uCloudD: { value: new THREE.Vector2() },      // the painted clouds themselves, for windows to reflect
   uCloudT: { value: black as THREE.Texture }, uCloudM: { value: new THREE.Vector4(0, 0, 1 / 9000, 0) },
   // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
   uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },

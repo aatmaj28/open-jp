@@ -1,5 +1,6 @@
 // Materials and meshes for buildings: siding, masonry, roofing, glass with rooms behind it, and shop signs.
 import * as THREE from 'three';
+import { CLOUD_AT } from '../engine/clouds';
 import { materials, surface } from '../engine/shared';
 import type { SignSpec } from './buildgen';
 
@@ -8,10 +9,16 @@ export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }
   surf: `int k=int(vK+.5);vec3 c=pow(vC,vec3(2.2));vec3 n=sN;vec2 t=normalize(vec2(n.z,-n.x)+1e-5);float u=dot(vW.xz,t),v=vW.y;vec2 p=vec2(u,v);sPorous=abs(n.y)>.5?.6:.35;float up=n.y;
  if(k<=6&&v<vB&&up<.5){k=30;}
  float big=fbm(vec2(u*.35+t.x*7.,v*.3)),streak=fbm(vec2(u*3.1,v*.22+t.y*5.));
- if(k==0){ // clapboard: each board leans out over the one below
-  float e=.108,f=fract(v/e),id=floor(v/e);float d=fadeTo(e*.5,vec2(v,v));float sh=smoothstep(.80,.99,f);c*=.90+.12*big+.05*(h21(vec2(id,floor(u/3.1+h11(id)*3.)))-.5);c*=mix(1.-.055,1.-.44*sh,d);sN=normalize(n+vec3(0,.11*d,0));c*=1.-.10*smoothstep(.5,.8,streak);c=mix(c,c*vec3(.86,.84,.78),smoothstep(1.4,0.,v-vB)*.45);sRough=.72;
- }else if(k==1){ // wood shingles
-  float e=.135,id=floor(v/e),f=fract(v/e);float w=.13;float q=u/w+h11(id*1.7)*5.;q+=.35*sin(q*2.1+id);float ix=floor(q);float r=h21(vec2(ix,id));float d=fadeTo(e*.6,p);float sh=smoothstep(.80,.98,f+.06*(r-.5));float gp=grid(q,.05);c*=mix(1.,(.80+.38*r),d)*(.88+.2*big);c*=mix(.93,1.-.5*max(sh,gp*.8),d);sN=normalize(n+vec3(t.x*(r-.5)*.14,.10,t.y*(r-.5)*.14)*d);c*=1.-.12*smoothstep(.5,.8,streak);sRough=.88;
+ // How far the shadow of a small ledge falls down the wall, in metres for each metre it stands out.
+ float lit=dot(uKey,n),fall=lit>.02?clamp(max(uKey.y,0.)/max(lit,.12),0.,3.):.9;
+ if(k==0){ // clapboard: each board leans out over the one below, and its lower edge throws a line of shade
+  float e=.108,f=fract(v/e),id=floor(v/e),pv=fwidth(v),d=1.-smoothstep(.018,.075,pv);float tn=h21(vec2(id,floor(u/3.1+h11(id)*3.)));c*=.92+.10*big+.07*(tn-.5);
+  float dr=clamp(.016*fall/e,.07,.42)*(lit>.02?1.:1.6),sh=smoothstep(1.-dr-pv/e*.6,1.-dr+pv/e*.6,f),ln=1.-smoothstep(0.,.05+pv/e*.7,f);float avg=1.-dr*.50;c*=mix(avg,(1.-(lit>.02?.56:.30)*sh)*(1.-.30*ln)*(.97+.07*f),d);
+  float jn=(1.-smoothstep(.002,.004+pv*.5,min(fract(u/3.1+h11(id)*3.),1.-fract(u/3.1+h11(id)*3.))*3.1));c*=1.-.35*jn*(1.-smoothstep(.004,.02,pv));
+  float gr=1.-smoothstep(.002,.007,pv);if(gr>.01)c*=1.+(vn(vec2(u*7.,v*160.))-.5)*.12*gr;sN=normalize(n+vec3(0,mix(0.,.16,d)*(1.-sh),0));c*=1.-.12*smoothstep(.5,.8,streak);c=mix(c,c*vec3(.84,.82,.76),smoothstep(1.2,0.,v-vB)*.45);sRough=.66;
+ }else if(k==1){ // wood shingles, each one a little different, with shade under every butt
+  float e=.135,id=floor(v/e),f=fract(v/e),pv=fwidth(v);float w=.13;float q=u/w+h11(id*1.7)*5.;q+=.35*sin(q*2.1+id);float ix=floor(q);float r=h21(vec2(ix,id)),r2=h21(vec2(ix+31.,id));float d=1.-smoothstep(.022,.085,pv);float dr=clamp(.018*fall/e,.08,.38)*(lit>.02?1.:1.5),ed=.05*(r2-.5),sh=smoothstep(1.-dr-pv/e*.6,1.-dr+pv/e*.6,f+ed);float gp=grid(q,.045);c*=mix(vec3(1.-dr*.45),(.76+.46*r)*mix(vec3(1.),vec3(1.06,1.,.92),r2),d)*(.88+.2*big);c*=mix(1.,(1.-(lit>.02?.58:.34)*max(sh,gp*.85))*(1.-.22*smoothstep(.06,0.,f)),d);
+  float gr=1.-smoothstep(.002,.007,pv);if(gr>.01)c*=1.+(vn(vec2(u*150.,v*6.+r*9.))-.5)*.26*gr;sN=normalize(n+vec3(t.x*(r-.5)*.22,.10,t.y*(r-.5)*.22)*d*(1.-sh));c*=1.-.14*smoothstep(.5,.8,streak);sRough=.86;
  }else if(k==2){ // brick in running bond with lime mortar
   // Close up each brick shows. Further off, what the eye keeps is the darker header courses, clouded firing and weathering, so those carry on at larger sizes.
   vec2 b=vec2(u/.2032,v/.0677);float row=floor(b.y);b.x+=.5*mod(row,2.);vec2 i=floor(b);float r=h21(i),d=fadeTo(.085,p),j=max(grid(b.x,.028),grid(b.y,.075));c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.86)*.92;
@@ -24,7 +31,7 @@ export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }
   float ch=.36,row=floor(v/ch),r0=h11(row*1.31),bl=mix(.55,.95,r0),x=u/bl+r0*7.;x+=.22*sin(x*2.3+row);float ix=floor(x),r=h21(vec2(ix,row)),r2=h21(vec2(ix+9.,row)),d=fadeTo(.22,p);float j=max(grid(x,.016),grid(v/ch,.035));vec3 sc=c*(.84+.32*r)*mix(vec3(1.03,1.,.94),vec3(.97,1.,1.04),r2);sc*=.88+.24*vn(p*11.+r*9.)*fadeTo(.09,p)+.12*(1.-fadeTo(.09,p));c=mix(c*1.03,mix(sc,c*1.28+.02,j*.8),d);c*=.90+.18*big;c*=1.-.16*smoothstep(.5,.8,streak);sN=normalize(n+(vec3(t.x,0,t.y)*(vn(p*7.+r*5.)-.5)+vec3(0,vn(p*7.+3.)-.5,0))*.30*d*fadeTo(.1,p));sAO=1.-.25*j*d;sRough=.9;
  }else if(k==4||k==5){c*=.86+.2*big+.10*(vn(p*24.)-.5)*fadeTo(.05,p);c*=1.-.2*smoothstep(.5,.82,streak);if(k==5){float j=max(grid(u/1.8,.004),grid(v/1.2,.005));c*=1.-.35*j*step(up,.5);}sRough=.92;
  }else if(k==6){float f=abs(fract(u/.3)-.5)*2.;float d=fadeTo(.15,p)*step(up,.5);c*=mix(1.,.86+.2*smoothstep(.75,.95,f),d);c*=.9+.14*big;sRough=.5;sMetal=.35;
- }else if(k==7){c*=.93+.10*vn(vec2(u*2.,v*2.)+vW.xz);sRough=.58;
+ }else if(k==7){c*=.95+.08*vn(vec2(u*2.,v*2.)+vW.xz);float gr=1.-smoothstep(.002,.008,fwidth(v)+fwidth(u));if(gr>.01)c*=1.+(vn(vec2(u*9.+vW.y*3.,v*9.)*vec2(12.,1.5))-.5)*.07*gr;sRough=.48;
  }else if(k==8||k==9||k==19){ // laid roofing: shingle, slate or tile, in courses running along the slope
   vec3 r=normalize(cross(vec3(0,1,0),n)+vec3(1e-5,0,0)),s=cross(n,r);vec2 q=vec2(dot(vW,r),dot(vW,s));float e=k==9?.20:.142,w=k==9?.26:.32;float id=floor(q.y/e),f=fract(q.y/e);float x=q.x/w+.5*mod(id,2.)+h11(id)*.18;float rr=h21(vec2(floor(x),id));float d=fadeTo(e*.6,q);float bb=fbm(q*.45);c*=.83+.34*bb;c*=mix(1.,(k==9?.68:.80)+(k==9?.62:.40)*rr,d);if(k==9)c=mix(c,c*vec3(1.08,.95,1.02),step(.7,h21(vec2(floor(x),id)+9.))*d);float ed=smoothstep(.86,.99,f);c*=mix(.95,1.-.52*max(ed,grid(x,.018)*.8),d);c*=1.-.22*smoothstep(.5,.85,fbm(vec2(q.x*2.6,q.y*.24)));c*=.92+.16*(vn(q*70.)-.5)*fadeTo(.02,q)*2.;sN=normalize(n+s*(.05-.10*ed)*d+r*(rr-.5)*.05*d);sRough=k==9?.55:.93;
  }else if(k==10||k==11){vec2 q=vW.xz;float bb=fbm(q*.35),pd=smoothstep(.48,.62,fbm(q*.16+5.));c*=k==10?.80+.28*bb:.75+.35*vn(q*30.)*fadeTo(.05,q)+.15*bb;c=mix(c,c*vec3(.72,.72,.70),pd*.6);if(k==10)c*=1.-.22*max(grid(q.x/3.05,.006),grid(q.y/9.,.003));sRough=k==10?.72:.95;
@@ -43,8 +50,14 @@ export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }
   vec2 q=vC.xy*2.-1.;float r=length(q),px=max(fwidth(q.x),fwidth(q.y)),a=atan(q.x,q.y)*.15915494;if(r>1.01)discard;float sg=abs(fract(a*12.-.5)-.5)/12.*6.2832*r,g=(1.-smoothstep(.028,.028+px,sg))*step(.66,r)*step(r,.88);g=max(g,1.-smoothstep(.012,.012+px,abs(r-.93)));float hd=0.;float hr=uClock/12.,mn=fract(uClock);for(int i=0;i<2;i++){float t2=(i==0?hr:mn)*6.2832;vec2 e=vec2(sin(t2),cos(t2));float al=dot(q,e),ac=abs(q.x*e.y-q.y*e.x);hd=max(hd,(1.-smoothstep(i==0?.045:.03,(i==0?.045:.03)+px,ac+max(al,0.)*.02))*step(-.14,al)*step(al,i==0?.5:.8));}if(vC.z>.5){c=mix(mix(vec3(.72,.71,.68),vec3(.03),g),vec3(.62,.05,.03),hd);sRough=.4;sEmi=c*uNight*1.1;}else{g=max(g,hd);c=mix(vec3(.018,.019,.022),vec3(.62,.45,.16),g);sRough=mix(.5,.35,g);sMetal=.3*g;sEmi=c*uNight*.5;}}
  else if(k==22){vec2 q=vec2(u+v,u-v)/.075;float l=max(grid(q.x,.05),grid(q.y,.05));if(l<.42*fadeTo(.12,p))discard;c*=.7;sMetal=.6;sRough=.5;}
  else if(k==23){sEmi=vC*vC*1.6;sRough=.3;}
+ else if(k==27){ // plants in pots and window boxes: leaves in summer, gone in the cold months
+  if(uGrass<.45)discard;vec3 q3=vW*1.;float a1=vn(q3.xy*34.+q3.z*21.),a2=vn(q3.zy*61.+q3.x*17.);if(a1*.6+a2*.4<.36)discard;bool fl=vC.r>vC.g*1.05;vec3 lf=mix(vec3(.035,.085,.018),vec3(.10,.19,.04),a2);c=fl?mix(lf,c,step(.52,a1)):lf*(.6+c.g*2.2);sN=normalize(n+vec3(a1-.5,a2-.2,h11(floor(a1*40.))-.5)*1.1);sTrans=.25;sRough=.8;}
  else if(k==30){ // foundation: rubble, brick or parged concrete under the first floor
-  float h=h11(floor(vB*13.));float d=fadeTo(.2,p);vec3 z=d>.01&&h<.6?cells(vec2(u/.46,v/.27)):vec3(.3,.5,0.);vec3 fs=vec3(.27,.255,.235)*(.65+.6*z.y)*(.85+.3*vn(p*8.));fs=mix(vec3(.25,.24,.22),mix(fs,vec3(.33,.315,.29),1.-smoothstep(.02,.07,z.x)),d);vec3 pg=vec3(.32,.31,.29)*(.84+.3*big);c=h<.6?fs:pg;c*=1.-.25*smoothstep(.6,0.,v-(vB-1.));sRough=.95;}
+  float h=h11(floor(vB*13.));float d=fadeTo(.14,p);
+  if(h<.40){vec3 z=d>.01?cells(vec2(u/.40,v/.25)+vec2(0.,h*9.)):vec3(.3,.5,0.);float j=1.-smoothstep(.015,.055+fwidth(z.x),z.x);vec3 fs=mix(vec3(.23,.215,.20),vec3(.36,.335,.30),z.y);fs=mix(fs,fs*vec3(1.16,.96,.80),step(.7,h11(z.y*17.)));fs*=.74+.42*vn(p*11.)+.12*(vn(p*47.)-.5)*fadeTo(.03,p);c=mix(vec3(.265,.25,.225),mix(fs,vec3(.36,.345,.32),j*.8),d);c*=mix(1.,.72+.28*smoothstep(0.,.20,z.x),d);sN=normalize(n+(vec3(t.x,0.,t.y)*(vn(p*8.)-.5)+vec3(0.,vn(p*8.+4.)-.35,0.))*.55*d);}
+  else if(h<.74){vec2 b=vec2(u/.2032,v/.0677);float row=floor(b.y);b.x+=.5*mod(row,2.);vec2 i=floor(b);float r=h21(i),d2=fadeTo(.085,p),j=max(grid(b.x,.03),grid(b.y,.08));vec3 bc=mix(vec3(.20,.070,.045),vec3(.34,.135,.088),r)*mix(vec3(1.),vec3(.60,.56,.62),step(.88,h21(i+7.)));bc*=.86+.24*vn(p*42.);c=mix(vec3(.235,.105,.075),mix(bc,vec3(.30,.275,.24),j),d2)*(.84+.3*big);c=mix(c,vec3(.36,.33,.30),smoothstep(.62,.85,vn(p*1.7+5.))*.30);sN=normalize(n+vec3(t.x*(r-.5),(h21(i+5.)-.5),t.y*(r-.5))*.09*d2);sAO=1.-.35*j*d2;}
+  else{c=vec3(.33,.32,.30)*(.80+.34*big)*(.93+.14*vn(p*26.));float cr=abs(fbm(p*vec2(.9,.5)+h*40.)-.47);c*=1.-.35*(1.-smoothstep(.002,.007,cr))*fadeTo(.2,p);}
+  c*=1.-.30*smoothstep(.6,0.,v-(vB-1.));c*=mix(1.,.62,smoothstep(vB-.07*fall-.02,vB-.01,v));sRough=.95;}
  sAlb=c;`,
 });
 shellMat.side = THREE.FrontSide;
@@ -52,7 +65,7 @@ shellMat.side = THREE.FrontSide;
 const uLit = { value: .45 };
 export const windowsLit = uLit;
 export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06, envMapIntensity: 1 }), {
-  key: 'glass', ink: 'ink(inkOf(vI0),.62);', vpars: 'attribute float aI;flat varying highp float vI0;attribute vec4 aUV;attribute vec4 aS;attribute vec4 aC;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', vmain: 'vI0=aI;vU=aUV;vS=aS;vC=aC.rgb;', pars: 'flat varying highp float vI0;uniform float uLit;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', noWeather: true,
+  key: 'glass', ink: 'ink(inkOf(vI0),.62);', vpars: 'attribute float aI;flat varying highp float vI0;attribute vec4 aUV;attribute vec4 aS;attribute vec4 aC;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', vmain: 'vI0=aI;vU=aUV;vS=aS;vC=aC.rgb;', pars: 'uniform sampler2D uCloudS;uniform vec2 uCloudD;flat varying highp float vI0;uniform float uLit;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;' + CLOUD_AT, noWeather: true,
   surf: `float kd=vS.x,sd=vS.y,shop=vS.z;vec2 p=vU.xy,s=vU.zw;vec3 n=sN,t=vec3(n.z,0,-n.x);float pix=max(fwidth(p.x),fwidth(p.y));
  float fr=0.;float e=kd>4.5&&kd<6.5?.045:kd>5.5?.02:.052;vec2 b=min(p,s-p);fr=1.-smoothstep(e-pix*.5,e+pix*.5,min(b.x,b.y));float mid=s.y*.5;bool sash=kd<2.5||kd>11.5;vec3 fcol=pow(vC,vec3(2.2));
  if(sash){float r=abs(p.y-mid);fr=max(fr,1.-smoothstep(.026-pix*.5,.026+pix*.5,r));float mw=.0125,cov=clamp(mw*2./pix,0.,1.);float nx=kd>1.5?3.:kd>.5?2.:0.,ny=kd>1.5?2.:0.;if(nx>0.){vec2 q=vec2((p.x-e)/(s.x-2.*e)*nx,mod(p.y,mid)/mid*max(ny,1.));vec2 w=vec2((s.x-2.*e)/nx,mid/max(ny,1.));float lx=abs(fract(q.x-.5)-.5)*w.x,ly=ny>0.?abs(fract(q.y-.5)-.5)*w.y:9.;fr=max(fr,(1.-smoothstep(mw-pix*.5,mw+pix*.5,min(lx,ly)))*cov);}}
@@ -123,7 +136,7 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
  vec3 inside=mix(room,cur,cv)*shade;vec3 fc=fcol;
  vec3 R=reflect(V,n);float az=atan(R.z,R.x);float sky=.07+.16*vn(vec2(az*3.+vW.x*.03,3.))+.07*vn(vec2(az*11.+vW.z*.05,9.))+.035*vn(vec2(az*47.,2.))+.02*vn(vec2(az*130.,R.y*40.));float vis=smoothstep(sky-.012,sky+.03,R.y);
  float wob=(vn(p*3.1+sd*50.)-.5)*.012+(sd-.5)*.012;sAlb=mix(vec3(.006),fc*.9,fr);sEmi=inside*(1.-fr)*.92;if(uNight>.001&&fr<.99){float up=smoothstep(sky+.02,sky-.10,R.y)*smoothstep(-.55,-.02,R.y);sEmi+=(1.-fr)*uNight*lampAt(vW,n)*up*(.05+.22*vn(vec2(az*23.,R.y*5.))*vn(vec2(az*5.,R.y*2.)))*(.35+.65*pow(1.-abs(dot(V,n)),3.));}sRough=mix(.035,.55,fr);sN=normalize(n+(t*wob+vec3(0,wob*.7,0))*(1.-fr));sAO=mix(mix(.27,1.,vis),shade*.5+.5,fr);sPorous=0.;if(fr<.5)sMetal=.0;`,
-  light: 'reflectedLight.indirectSpecular*=1.25;reflectedLight.directDiffuse*=mix(1.,1.,sAO);',
+  light: `reflectedLight.indirectSpecular*=1.25;{vec3 V0=normalize(vW-cameraPosition),R0=reflect(V0,sN);if(R0.y>.01&&sRough<.3){vec4 cl=cloudAt(uCloudS,R0,uCloudD);float F=.045+.955*pow(1.-saturate(-dot(V0,sN)),5.);reflectedLight.indirectSpecular=reflectedLight.indirectSpecular*mix(1.,cl.a,.85)+cl.rgb*F*sAO*(1.-uNight*.7);}}`,
 });
 glassMat.userData.uniforms = { uLit };
 
