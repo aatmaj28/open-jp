@@ -77,9 +77,9 @@ Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather servi
 - It stops asking when the tab is hidden or another time is chosen.
 - Real vehicles are shown only in live time. Nothing on the road moves otherwise. The people on the sidewalks and the boats on the pond are simulated at all times, and can be switched off under Layers.
 
-**Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, there is a small caching proxy that holds a free MBTA key, because a key must never be in browser code. The page turns to it only when a network has run out, and goes back to the MBTA itself if the proxy does not answer: see [proxy/README.md](proxy/README.md).
+**Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, the site has a small caching proxy that holds a free MBTA key as a secret, because a key must never be in browser code. The page turns to it only when a network has run out, and goes back to the MBTA itself if the proxy does not answer: see [proxy/README.md](proxy/README.md).
 
-**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/proxy.mjs` checks that the proxy never gives the key away.
+**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/proxy.mjs` checks that the proxy never gives the key away, and `node tools/online.mjs` tests the public site with the real feeds.
 
 ## The Arboretum layer
 

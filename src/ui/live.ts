@@ -12,7 +12,7 @@ import type { Card } from './ui';
 const clock = (t: number) => new Date(t).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
 /** How far off a moment is, in plain words. */
 export const due = (t: number, now = Date.now()) => { const s = (t - now) / 1000; return s < 40 ? 'now' : s < 3570 ? `${Math.max(1, Math.round(s / 60))} min` : clock(t); };
-const past = (t: number, now = Date.now()) => { const s = Math.max(0, Math.round((now - t) / 1000)); return s < 90 ? `${s} seconds ago` : s < 5400 ? `${Math.round(s / 60)} minutes ago` : `at ${clock(t)}`; };
+const past = (t: number, now = Date.now()) => { const s = Math.max(0, Math.round((now - t) / 1000)); return s < 90 ? `${s} ${s === 1 ? 'second' : 'seconds'} ago` : s < 5400 ? `${Math.round(s / 60)} minutes ago` : `at ${clock(t)}`; };
 const FULL: Record<string, string> = { EMPTY: 'Nearly empty', MANY_SEATS_AVAILABLE: 'Many seats free', FEW_SEATS_AVAILABLE: 'Few seats free', STANDING_ROOM_ONLY: 'Standing room only', CRUSHED_STANDING_ROOM_ONLY: 'Very crowded', FULL: 'Full', NOT_ACCEPTING_PASSENGERS: 'Not taking passengers' };
 const F = (c: number) => `${Math.round(c * 1.8 + 32)} °F (${Math.round(c)} °C)`, WAY = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 

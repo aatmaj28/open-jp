@@ -259,7 +259,7 @@ Most of the building details come from the colour photographs taken since 1985. 
 
 ### No key in the page
 
-- The page works without an MBTA key. `proxy/worker.js` is there for a busier site. It keeps the key on the server and passes on only the four feeds the page uses.
+- The page works without an MBTA key. `proxy/worker.js` is there for crowded networks, and runs on Cloudflare's free plan since phase 9. It keeps the key on the server and passes on only the four feeds the page uses.
 - The MBTA counts by internet address and by whole minute, and a page cannot read how much is left. So each page slows down when it is refused (to 60% of its speed, at least once a minute), waits for the next minute, and speeds up again a little after each quiet minute. The numbers come from `tools/share.mjs`, which runs this code for up to 40 people at once.
 - The page asks the MBTA first and the proxy only when its network is full. Asking the proxy first would use up a free plan with visitors who do not need it.
 - When updates come less often, vehicles are drawn further behind the clock (up to 75 seconds), so they still move and do not stop and jump. The card says how far behind.
@@ -350,7 +350,8 @@ Twelve fixed cameras (`cameras.json`) at 1600×900 on High, and three of them at
 - **The glow of the sky is a choice.** Low clouds and haze over a city do send light back, but no measurement for these streets was used. The glow is set so that a path can be followed, and it fades with height, in rain and at dusk.
 - **No lamp was invented.** OpenStreetMap has 37 lamps here. 27 are already in the City's list within 1.5 m, and 10 stand on Brookline streets outside the detailed area, so none was added. Lamps on short park posts now throw their light a little wider, as such lamps do.
 - **A pale wedge and stripes on the pond** showed on tall, phone-shaped screens in the opening view. The corner shading took rounding steps in the depth of far, flat water for real corners. Depth is now worked out more exactly, and steps too small to be measured at that distance are ignored.
-- **Before publishing, the whole git history was searched**, not only the current files: 1,845 versions of files. No key, token, owner name, mailing address or reference photo was found in them.
+- **Before publishing, the whole git history was searched**, not only the current files: 1,886 versions of files. No key, token, email, owner name, mailing address or reference photo was found in them. The checks were then run on a build from a fresh clone.
+- **The MBTA key is a secret at Cloudflare.** It is not in the code, in the settings of the repository or in anything a browser receives. If the proxy does not answer, the page asks the MBTA itself for the next five minutes before it tries the proxy again.
 - **The code is under the MIT license, the data is not.** See the README.
 
 ## Reference photos for phases 5 and 6

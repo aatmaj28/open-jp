@@ -12,3 +12,4 @@ photos/
 docs/review/tmp/
 data/.lock
 roofer.log.json
+.wrangler/

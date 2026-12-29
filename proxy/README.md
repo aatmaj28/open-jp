@@ -25,12 +25,15 @@ node proxy/local.mjs 8787     # runs it on this computer, with MBTA_API_KEY from
 VITE_MBTA_PROXY=http://localhost:8787/ npx vite
 ```
 
-## Put it online (not done)
+## Put it online
+
+The public site has used it since December 28, 2026. To set it up for a copy of the site:
 
 1. Ask for a free MBTA key at https://api-v3.mbta.com. It needs an email address.
 2. Make a free Cloudflare account. No card is needed.
 3. In `wrangler.toml`, set `ALLOW` to the address of the site, without a path: `https://name.github.io`.
 4. In this folder: `npx wrangler login`, `npx wrangler secret put MBTA_API_KEY`, `npx wrangler deploy`.
-5. Build the site with the address that prints: `VITE_MBTA_PROXY=https://jp-mbta.name.workers.dev/ npm run build`.
+5. Build the site with the address that prints: `VITE_MBTA_PROXY=https://jp-mbta.name.workers.dev/ npm run build`. On GitHub, save the address as the repository variable `MBTA_PROXY` and run the Pages workflow again.
+6. `node tools/online.mjs https://name.github.io/open-jp/` checks the public site, the turn to the proxy, and the way back to the MBTA when the proxy is down.
 
 The key is stored as a secret on the host. Never put it in the site, in `wrangler.toml` or in git.
