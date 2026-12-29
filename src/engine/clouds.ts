@@ -49,7 +49,7 @@ void main(){float az=(u.x-.5)*6.2831853,el=u.y*u.y*1.5707963;vec3 v=vec3(cos(el)
  vec3 up=skyAt(normalize(vec3(-sun.x*.25,.8,-sun.z*.25))),low=skyAt(normalize(vec3(v.x,.12,v.z)));float ug=dot(up,vec3(.3,.5,.2)),k0=max(max(cS.r,cS.g),cS.b);
  vec3 glow=night*vec3(.030,.0215,.0145)*(1.+.8*mood.z);vec3 moonC=moonK*night*vec3(.020,.025,.034);
  float t0=shell(v,LO),t1=min(shell(v,HI),t0+9000.);
- if(t0<52000.&&mood.x+mood.z>.01){int N=steps;float dt=(t1-t0)/float(N),t=t0+dt*ign(gl_FragCoord.xy);float T=1.;vec3 c=vec3(0);float dist=0.,wd=0.;float ph0=mix(hg(m,.78),hg(m,-.18),.42)*1.0,ph1=mix(hg(m,.42),hg(m,-.10),.5),ph2=.0795775;
+ if(t0<52000.&&mood.x+mood.z>.01){int N=steps;float dt=(t1-t0)/float(N),t=t0+dt*(.35+.3*ign(gl_FragCoord.xy));float T=1.;vec3 c=vec3(0);float dist=0.,wd=0.;float ph0=mix(hg(m,.78),hg(m,-.18),.42)*1.0,ph1=mix(hg(m,.42),hg(m,-.10),.5),ph2=.0795775;
   float sig=mix(.021,.0075,mood.z*(1.-mood.w));
   for(int i=0;i<96;i++){if(i>=N||T<.012)break;vec3 p=v*t;float h=(sqrt(p.x*p.x+p.z*p.z+(p.y+RE)*(p.y+RE))-RE-LO)/(HI-LO);if(h>1.)break;float d=dens(vec3(p.x,h*(HI-LO),p.z),h,clamp(t/26000.,0.,1.));
    if(d>.004){float tau=0.,ls=70.;vec3 q=vec3(p.x,h*(HI-LO),p.z);for(int j=0;j<5;j++){q+=sun*ls;float hh=q.y/(HI-LO);if(hh>1.||hh<0.)break;tau+=dens(q,hh,1.)*ls;ls*=1.75;}tau*=sig;

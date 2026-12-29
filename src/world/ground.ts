@@ -7,29 +7,40 @@ const SURF = /* glsl */`
 int m=int(vMat+.5);vec2 p=vW.xz;float a=vAng*3.14159265;vec2 t=vec2(cos(a),-sin(a));vec2 q=vec2(dot(p,t),dot(p,vec2(-t.y,t.x)));
 float big=fbm(p*.09),mid=fbm(p*.7),fz=fadeTo(.03,p),fine=fz>.01?vn(p*38.):.5;float dist=vDist*8.;
 if(m==1||m==4||m==6||m==13||m==9||m==7){
- // Asphalt: aggregate, tyre wear, old patches and tar-sealed cracks.
- float age=m==1?.5:m==6?.62:m==7?.7:.8;vec3 base=mix(vec3(.070,.070,.071),vec3(.150,.146,.139),age*.75+(big-.5)*.7);
- float fa=fadeTo(.02,p);if(fa>.01)base*=mix(1.,.74+.52*(vn(p*95.)*.6+vn(p*210.)*.4),fa);base*=.90+.20*mid;base*=.88+.24*smoothstep(.3,.7,fbm(p*.31+21.));
+ // Asphalt: stones in tar, wheel polish, old repairs, sealed and open cracks. The kind of surface is recorded. Its wear is illustration.
+ float px=max(length(dFdx(p)),length(dFdy(p))),blot=fbm(p*.23+21.),old=vn(p*.031+40.);float age=m==1?.42:m==6?.55:m==7?.66:.72;
+ vec3 base=mix(vec3(.047,.048,.051),vec3(.128,.125,.119),clamp(age*.50+(big-.5)*.75+(old-.5)*.65+.02,0.,1.));base*=(.80+.40*blot)*(.90+.20*mid);
+ float fa=1.-smoothstep(.005,.020,px);if(fa>.01){float s1=vn(p*118.),s2=vn(p*251.+7.);base*=mix(1.,.80+.30*s2+.80*smoothstep(.64,.90,s1)*(.35+.65*s2)-.30*smoothstep(.34,.10,s1),fa);}
+ float fm=1.-smoothstep(.02,.07,px);if(fm>.01)base*=mix(1.,.90+.20*vn(p*31.),fm);
  if(m==1)sPlow=.30+.62*smoothstep(.5,1.6,dist)*smoothstep(.28,.60,vn(p*.55+3.)*.45+vn(p*1.9)*.55);else if(m==6||m==4)sPlow=.20*smoothstep(.45,.7,mid);
- float seal=0.;
- if(m==1){float w=smoothstep(.9,2.,dist)*(1.-smoothstep(2.2,3.4,dist));base*=1.+.08*w;base*=mix(.80,1.,smoothstep(.0,.55,dist));
+ float seal=0.,rough=.92,dip=0.;
+ if(m==1){base*=1.+.10*smoothstep(.9,2.,dist)*(1.-smoothstep(2.2,3.4,dist));
+  // Grit and fine dirt gather in the gutter.
+  float gut=smoothstep(.85,.10,dist+(vn(p*1.3)-.5)*.35);base=mix(base,vec3(.115,.102,.083)*(.55+.55*vn(p*23.)),gut*.45);base*=1.-.35*smoothstep(.16,.02,dist);
   // Wheels polish two lines in each lane and engines drip between them. Cars at the curb leave their own stains.
-  float wv=.5*(vn(p*.06+3.)-.5),dl=dist+wv,wp=min(abs(dl-3.2),min(abs(dl-4.8),abs(dl-6.5))),wear=smoothstep(.55,.12,wp);base*=1.+.15*wear*(.5+.8*vn(p*.7+5.));base*=1.-.15*smoothstep(.55,.1,abs(dl-4.))*(.4+.9*vn(p*.9+7.));base*=1.-.14*smoothstep(2.3,1.6,dl)*smoothstep(.4,.75,vn(p*vec2(.9)+13.));
+  float wv=.5*(vn(p*.06+3.)-.5),dl=dist+wv,wp=min(abs(dl-3.2),min(abs(dl-4.8),abs(dl-6.5))),wear=smoothstep(.62,.10,wp);base*=1.+.20*wear*(.45+.8*vn(p*.7+5.));rough-=.20*wear;base*=1.-.26*smoothstep(.55,.08,abs(dl-4.))*(.35+.9*vn(p*.9+7.));
+  float drip=smoothstep(.50,.80,vn(p*.62+13.)*.6+vn(p*2.7+3.)*.4)*smoothstep(2.4,1.7,dl)*smoothstep(.45,.9,dl);base*=1.-.50*drip;rough-=.25*drip;
   if(uSnow>.001)sPlow=max(sPlow,wear*step(dist,7.6)*(.80+.2*vn(p*2.3)));
-  // Old trench repairs and tarred joints. Where they are is not in any record, so this is illustration. Each one is laid out from its own spot: the road's stored direction is a little coarse, and measured from far away that would cut them in two.
-  vec2 cp=floor(p/11.),hp=h22(cp+3.),r0=p-(cp*11.+5.5+(hp-.5)*2.)+(vec2(vn(p*.9),vn(p*.9+5.))-.5)*.16,lq=vec2(dot(r0,t),dot(r0,vec2(-t.y,t.x)));float ph=h21(cp+8.);
-  if(ph<.40){float e=min(1.2+2.9*hp.x-abs(lq.x),.45+.9*hp.y-abs(lq.y));base*=mix(1.,ph<.16?.80:ph<.29?1.12:.90,smoothstep(-.02,.05,e));seal=(1.-smoothstep(.02,.07,abs(e)))*smoothstep(.30,.5,vn(p*1.7+9.))*.8;}
-  else if(ph>.46)seal=(1.-smoothstep(.02,.055,abs(lq.x+(fbm(p*.45)-.47)*1.3)))*smoothstep(4.3,3.5,abs(lq.y))*smoothstep(.25,.5,vn(p*.8+2.));
-  seal=max(seal,(1.-smoothstep(.02,.055,abs(dist-4.7+(fbm(p*.4+9.)-.47)*.5)))*smoothstep(.50,.62,vn(p*.045+60.))*smoothstep(.2,.45,vn(p*.8+12.)));}
- // Hairline cracks: angular, broken up, and gone a few metres away.
- float cn=fadeTo(.10,p),ck=0.;if(cn>.01){float mask=smoothstep(.52,.68,vn(p*.17+4.));if(mask>.01){vec3 ce=cells(p*.62+(vec2(fbm(p*2.1),fbm(p*2.1+7.))-.47)*.42);ck=(1.-smoothstep(.0,.0065,ce.x))*mask*smoothstep(.35,.62,vn(p*1.9+6.));}}
- base*=1.-.46*seal*(.7+.6*vn(p*9.))*fadeTo(.34,p);
- if(m==1&&fadeTo(.7,p)>.01){ // cast iron covers in the lanes, also illustration
-  vec2 ci=floor(p/21.),cc=(ci+.15+.7*h22(ci+17.))*21.,r=p-cc;float d=length(r);vec2 ex=dFdx(p),ey=dFdy(p),dg=vec2(dFdx(dist),dFdy(dist));float dt=ex.x*ey.y-ex.y*ey.x,dc=dist-dot(r,vec2(dg.x*ey.y-dg.y*ex.y,dg.y*ex.x-dg.x*ey.x)/(abs(dt)>1e-9?dt:1e9));
-  if(d<.62&&dc>2.5&&dc<7.4){float ring=smoothstep(.62,.55,d),lid=smoothstep(.36,.345,d),stud=step(.5,fract(r.x*9.))*step(.5,fract(r.y*9.))*fadeTo(.11,p);base*=mix(1.,.80,ring*(1.-lid));base=mix(base,vec3(.062,.058,.054)*(.8+.7*stud)*(1.-.6*smoothstep(.02,.0,abs(d-.31))),lid);}}base*=1.-.42*ck*cn;
- float oil=smoothstep(.76,.86,vn(p*.9+31.))*vn(p*3.);base*=1.-.26*oil*(m==6||m==4?1.:.5);
- if(m==9){base=vec3(.042,.112,.090)*(.88+.16*mid+.12*big);}
- sAlb=base;sRough=.9-.12*seal;if(fz>.01)sN=normalize(vec3((vn(p*70.)-.5)*.22*fz,1.,(vn(p*70.+17.)-.5)*.22*fz)+vec3(sN.x,0.,sN.z));
+  // Trench repairs and tarred joints. Where they are is not in any record. Each one is laid out from its own spot: the road's stored direction is a little coarse, and measured from far away that would cut them in two.
+  vec2 cp=floor(p/11.),hp=h22(cp+3.),r0=p-(cp*11.+5.5+(hp-.5)*2.)+(vec2(vn(p*.9),vn(p*.9+5.))-.5)*.10,lq=vec2(dot(r0,t),dot(r0,vec2(-t.y,t.x)));float ph=h21(cp+8.);
+  if(ph<.46){float e=min(.9+3.4*hp.x*hp.x-abs(lq.x),.40+1.1*hp.y-abs(lq.y)),in1=smoothstep(-px*.5,px*.5+.01,e);float tone=ph<.20?.60:ph<.34?1.34:.80;vec3 pc=base*tone*(ph<.20?vec3(.96,.98,1.04):vec3(1.));base=mix(base,mix(pc,vec3(dot(pc,vec3(.33))),.3),in1);rough=mix(rough,ph<.20?.80:.94,in1);
+   float bd=(1.-smoothstep(.030,.045+px*.6,abs(e-.005)))*min(1.,.075/max(px,.02));seal=bd*smoothstep(.22,.42,vn(p*1.7+9.));dip=in1*.0+bd;}
+  else if(ph>.50)seal=(1.-smoothstep(.022,.040+px*.6,abs(lq.x+(fbm(p*.45)-.47)*1.7)))*min(1.,.06/max(px,.02))*smoothstep(4.6,3.9,abs(lq.y))*smoothstep(.22,.42,vn(p*.8+2.));
+  seal=max(seal,(1.-smoothstep(.022,.040+px*.6,abs(dist-4.7+(fbm(p*.4+9.)-.47)*.6)))*min(1.,.06/max(px,.02))*smoothstep(.44,.56,vn(p*.045+60.))*smoothstep(.2,.42,vn(p*.8+12.)));}
+ // Open cracks wander for tens of metres. Where the road has worn most they join into a net.
+ float near=1.-smoothstep(.03,.14,px),ck=0.;if(near>.01){float f=fbm(p*.155+3.)+.045*fbm(p*2.9)-.49,gd=fwidth(f)/max(px,1e-4);float d=abs(f)/max(gd,.012),w=.007+.010*vn(p*.8);float on=smoothstep(.28,.50,vn(p*.10+(m==1?9.:4.)))*smoothstep(.22,.46,vn(p*1.6+6.));ck=clamp((w+px*.5-d)/max(px,.004),0.,1.)*min(1.,w*2.6/max(px,.004))*on;
+  float net=smoothstep(.50,.68,vn(p*.17+4.));float n2=1.-smoothstep(.010,.034,px);if(net*n2>.01){vec3 ce=cells(p*1.55+(vec2(vn(p*3.1),vn(p*3.1+7.))-.5)*.5);ck=max(ck,(1.-smoothstep(.0,.030+px*1.2,ce.x))*net*n2*smoothstep(.30,.60,vn(p*1.9+6.))*.8);}}
+ base=mix(base,vec3(.022,.022,.024)*(.8+.5*vn(p*9.)),clamp(seal*.85,0.,1.));rough=mix(rough,.55,seal*.8);
+ if(m==1&&px<.35){ // cast iron covers in the lanes and grates along the curb, also illustration
+  vec2 ci=floor(p/21.),cc=(ci+.15+.7*h22(ci+17.))*21.,r=p-cc;float d=length(r);vec2 ex=dFdx(p),ey=dFdy(p),dg=vec2(dFdx(dist),dFdy(dist));float dt=ex.x*ey.y-ex.y*ey.x;dg=abs(dt)>1e-9?vec2(dg.x*ey.y-dg.y*ex.y,dg.y*ex.x-dg.x*ey.x)/dt:vec2(0);float dc=dist-dot(r,dg);
+  if(d<.62&&dc>2.5&&dc<7.4){float ring=smoothstep(.62,.55,d),lid=smoothstep(.36,.345,d),stud=step(.5,fract(r.x*9.))*step(.5,fract(r.y*9.))*fadeTo(.11,p);base*=mix(1.,.72,ring*(1.-lid));base=mix(base,vec3(.062,.058,.054)*(.8+.7*stud)*(1.-.6*smoothstep(.02,.0,abs(d-.31))),lid);ck*=1.-lid;seal*=1.-lid;}
+  float mv=.40-dc;if(abs(mv)<6.5&&h21(ci+29.)<.8){vec2 g2=normalize(dg+1e-6),rr=r-g2*mv;vec2 l2=vec2(dot(rr,vec2(-g2.y,g2.x)),dot(rr,g2));float bx=max(abs(l2.x)-.36,abs(l2.y)-.24);if(bx<.12){float ins=smoothstep(.004+px*.5,-.004-px*.5,bx);float bar=mix(.45,smoothstep(.30,.42,abs(fract(l2.x/.058)-.5))*step(abs(l2.y),.205),1.-smoothstep(.008,.03,px));base=mix(base*mix(.70,1.,smoothstep(0.,.12,bx)),mix(vec3(.075,.068,.060),vec3(.006),1.-bar),ins);ck*=1.-ins;}}}
+ base*=1.-.72*ck;
+ if(m!=1){float oil=smoothstep(.70,.86,vn(p*.9+31.))*vn(p*3.);base*=1.-.50*oil*(m==6||m==4?1.:.4);rough-=.2*oil;}
+ // Dried road salt in the cold months.
+ float salt=smoothstep(.40,.16,uGrass)*(m==1?1.:.6);if(salt>.01){float sl=salt*(.28+.5*smoothstep(.35,.7,blot))*(.45+.55*vn(p*vec2(7.3)))*(m==1?1.-.55*smoothstep(.5,.1,abs(fract(dist/1.7)-.5)):1.);base=mix(base,vec3(.30,.31,.32),sl*.42*(1.-.7*uWet));}
+ if(m==9){base=vec3(.030,.150,.082)*(.80+.22*mid+.20*big);if(fa>.01)base*=mix(1.,.78+.42*vn(p*118.),fa);base=mix(base,vec3(.09,.092,.09),smoothstep(.60,.80,vn(p*2.2+3.)*.55+vn(p*9.)*.45)*.75);base*=1.-.6*ck;}
+ sAlb=base;sRough=clamp(rough,.42,.96);{float nz=1.-smoothstep(.004,.018,px);if(nz>.01)sN=normalize(vec3((vn(p*96.)-.5)*.55*nz,1.,(vn(p*96.+17.)-.5)*.55*nz)+vec3(sN.x,0.,sN.z));}
 }else if(m==2||m==12){
  // Concrete flags about five feet long, or granite kerb stone in long pieces.
  bool g=m==12;vec2 s=g?vec2(q.x/1.83,.5):q/1.52;float jx=grid(s.x,g?.004:.006),jy=g?0.:grid(s.y,.006);float j=max(jx,jy);vec2 id=floor(s);float r=h21(id+7.);

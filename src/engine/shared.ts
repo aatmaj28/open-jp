@@ -25,6 +25,7 @@ export const U = {
   // Where the walker stands who must not disappear behind leaves, and how much that matters, from 0 to 1.
   uPeek: { value: new THREE.Vector4(0, 0, 0, 0) },
   // The shade of the clouds on the ground: the picture, how far it has drifted, one over its size, and how strongly it counts.
+  uShadeC: { value: new THREE.Vector3(1.0, 1.0, .97) },      // the color of the light in the shade by day
   uCloudT: { value: black as THREE.Texture }, uCloudM: { value: new THREE.Vector4(0, 0, 1 / 9000, 0) },
   // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
   uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },
@@ -54,7 +55,7 @@ uniform sampler2D uSky;uniform vec4 uHaze;uniform vec3 uSun,uSunCol,uKey;uniform
 vec3 skyAt(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
 vec3 haze(vec3 c,vec3 w){vec3 v=w-cameraPosition;float L=length(v);vec3 d=v/max(L,1e-4);
  float b=uHaze.y,h0=max(cameraPosition.y-uHaze.z,0.),k=b*d.y*L;float od=uHaze.x*exp(-b*h0)*L*(abs(k)<1e-3?1.:(1.-exp(-k))/k);
- float f=1.-exp(-od);vec3 s=skyAt(normalize(vec3(d.x,max(d.y,.035)+.02,d.z)));return mix(c,s,clamp(f*uHaze.w,0.,1.));}`;
+ od*=mix(smoothstep(60.,1500.,L),1.,uHaze.w<.99?1.:smoothstep(.00012,.0009,uHaze.x));float f=1.-exp(-od);vec3 s=skyAt(normalize(vec3(d.x,max(d.y,.035)+.02,d.z)));return mix(c,s,clamp(f*uHaze.w,0.,1.));}`;
 
 export interface Surface { key: string; pars?: string; vpars?: string; vmain?: string; surf: string; vpost?: string; light?: string; noWeather?: boolean; cheap?: boolean; /** Snow also clings to sloping sides, as on branches. */ cling?: boolean; /** On a colored map: what a building or tree of this kind is painted with, given as ink(number). Everything else turns to paper. */ ink?: string }
 
@@ -104,7 +105,7 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
       .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
-      .replace('#include <common>', `#include <common>\nuniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+      .replace('#include <common>', `#include <common>\nuniform vec3 uShadeC;uniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
 ${HERE}
 ${BYTES}
 ${HAZE}\n${FAST}
@@ -139,7 +140,7 @@ ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);')
       .replace('#include <lights_fragment_maps>', s.cheap ? THREE.ShaderChunk.lights_fragment_maps.replace('vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = irradiance * .08;') : THREE.ShaderChunk.lights_fragment_maps)
       .replace('#include <lights_fragment_begin>', far ? WIDE : s.cheap ? MATT : LIGHTS)
-      .replace('#include <lights_fragment_end>', `${s.cheap ? THREE.ShaderChunk.lights_fragment_end.replace(/#if defined\( RE_IndirectSpecular \)[\s\S]*?#endif/, '') : '#include <lights_fragment_end>'}\n reflectedLight.indirectDiffuse*=sAO*mix(vec3(1.13,1.02,.84),vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
+      .replace('#include <lights_fragment_end>', `${s.cheap ? THREE.ShaderChunk.lights_fragment_end.replace(/#if defined\( RE_IndirectSpecular \)[\s\S]*?#endif/, '') : '#include <lights_fragment_end>'}\n reflectedLight.indirectDiffuse*=sAO*mix(uShadeC,vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
       .replace('#include <fog_fragment>', '')
       .replace('#include <tonemapping_fragment>', `
 #if defined(BAKE) && BAKE == 1

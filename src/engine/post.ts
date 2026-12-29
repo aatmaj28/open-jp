@@ -11,7 +11,7 @@ vec3 pos(vec2 q){vec2 s=q*2.-1.;return vec3(iP[0][0]*s.x+iP[3][0],iP[1][1]*s.y+i
 
 export class Post {
   hdr!: THREE.WebGLRenderTarget; private ao!: THREE.WebGLRenderTarget; private ao2!: THREE.WebGLRenderTarget; private chain: THREE.WebGLRenderTarget[] = []; private q = new FullScreenQuad();
-  exposure = 1; bloom = 0.06; aoOn = true; samples: number; aoScale = 1.5;
+  exposure = 1; bloom = 0.06; /** contrast, color, depth of shade, and warmth of the light by day */ grade = new THREE.Vector4(1.36, 1.22, 1, .8); aoOn = true; samples: number; aoScale = 1.5;
   /** How many directions and steps the ambient shading looks in. */
   aoQuality(dirs: number, steps: number) { const d = this.mAO.defines ?? (this.mAO.defines = {}); if (d.DIRS === dirs && d.STEPS === steps) return; d.DIRS = dirs; d.STEPS = steps; this.mAO.needsUpdate = true; }
   private mAO = mk(`${DEPTH}uniform float asp,time;
@@ -37,17 +37,17 @@ void main(){gl_FragColor=vec4(0);float d0=texture2D(tD,u).x;if(d0>.99999)return;
  vec3 v=normalize(p),R=reflect(v,n);float F=.03+.97*pow(1.-max(dot(-v,n),0.),5.);float st=.35+h21(gl_FragCoord.xy+3.)*.25,L=st*.6;vec3 hit=vec3(0);float ok=0.;for(int i=0;i<34;i++){vec3 q=p+R*L;vec4 c=P*vec4(q,1.);vec2 s=c.xy/c.w*.5+.5;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||q.z>-.3)break;float z=lin(texture2D(tD,s).x),dz=-q.z-z;if(dz>0.&&dz<st*2.2+.25){vec2 e=smoothstep(vec2(0),vec2(.09),s)*smoothstep(vec2(1),vec2(.93),s);hit=texture2D(tC,s).rgb;ok=e.x*e.y;break;}st*=1.135;L+=st;}
  float k=ok*uWet*hold*clamp(F*mix(.42,1.7,pud)+mix(.010,.03,pud),0.,.8);gl_FragColor=vec4(min(hit,vec3(3.))*k,k);}`, { tD: { value: null }, tC: { value: null }, px: { value: new THREE.Vector2() }, iP: { value: new THREE.Matrix4() }, nf: { value: new THREE.Vector2() }, P: { value: new THREE.Matrix4() }, VI: { value: new THREE.Matrix4() }, uWet: U.uWet, uRain: U.uRain });
   private wet!: THREE.WebGLRenderTarget;
-  private mOut = mk(`uniform sampler2D tC,tA,tB,tW;uniform float ev,bl,aoK,uNight,asp,uWet;uniform vec2 wp;
+  private mOut = mk(`uniform sampler2D tC,tA,tB,tW;uniform vec4 gr;uniform float ev,bl,aoK,uNight,asp,uWet;uniform vec2 wp;
 // AgX-style curve: colours stay believable as they brighten, with no harsh clipping.
 vec3 agx(vec3 v){const mat3 m=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);v=m*v;v=clamp((log2(max(v,1e-10))+12.47393)/16.5,0.,1.);vec3 x2=v*v,x4=x2*x2;return 15.5*x4*x2-40.14*x4*v+31.96*x4-6.868*x2*v+.4298*x2+.1191*v-.00232;}
 vec3 agxEnd(vec3 v){const mat3 m=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);return pow(max(m*v,0.),vec3(2.2));}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;i<=4;i++){float g=exp(-float(i*i)*.09)*.1735;w+=(texture2D(tW,u+vec2(.7*float(i-2*(i/2)),float(i)*2.4)*wp)+texture2D(tW,u+vec2(-1.1,float(i)*2.4+1.1)*wp))*g*.5;}if(w.a>.001)c=w.rgb+c*(1.-w.a);}float a=mix(1.,texture2D(tA,u).x,aoK);float l=dot(c,vec3(.25,.6,.15));c*=mix(vec3(a),mix(vec3(a),vec3(1.),.12),.5)*mix(1.,1.,l);c=mix(c,texture2D(tB,u).rgb,bl);
  if(uNight>.01){float l=dot(c,vec3(.25,.6,.15));c=mix(c,l*vec3(.80,.98,1.38),uNight*.66*(1.-smoothstep(.004,.065,l))*(1.-smoothstep(.35,.75,(c.r-c.b)/max(max(c.r,c.g),1e-5))*smoothstep(.22,.42,c.g/max(c.r,1e-5))));}      // in dim light eyes lose color, and what is left leans toward blue; lit windows keep theirs
- c*=ev*mix(vec3(1.42,1.37,1.30),vec3(1.),uNight);vec3 g=agx(c);float y=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(y),g,mix(1.12,1.2,uNight));g=pow(max(g,0.),vec3(mix(1.30,1.13,uNight)));g=agxEnd(g);
+ c*=ev*mix(mix(vec3(1.36),vec3(1.42,1.37,1.30),gr.w),vec3(1.),uNight);vec3 g=agx(c);float y=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(y),g,mix(gr.y,1.2,uNight));g=pow(max(g,0.),vec3(mix(gr.x,1.13,uNight)));g=agxEnd(g);
  vec2 q=(u-.5)*vec2(min(asp,1.6),1.);g*=1.-.22*smoothstep(.35,1.05,length(q)*1.15);
  g=clamp(g,0.,1.);g=mix(12.92*g,1.055*pow(g,vec3(1./2.4))-.055,step(.0031308,g));gl_FragColor=vec4(g+(h(gl_FragCoord.xy)-.5)/255.,1.);}`,
-    { tC: { value: null }, tA: { value: null }, tB: { value: null }, ev: { value: 1 }, bl: { value: .06 }, aoK: { value: 1 }, uNight: U.uNight, asp: { value: 1 }, tW: { value: null }, wp: { value: new THREE.Vector2() }, uWet: U.uWet });
+    { tC: { value: null }, tA: { value: null }, tB: { value: null }, gr: { value: new THREE.Vector4() }, ev: { value: 1 }, bl: { value: .06 }, aoK: { value: 1 }, uNight: U.uNight, asp: { value: 1 }, tW: { value: null }, wp: { value: new THREE.Vector2() }, uWet: U.uWet });
   constructor(private r: THREE.WebGLRenderer, samples = 4) { this.samples = samples; this.aoQuality(4, 4); }
   size(w: number, h: number) {
     for (const t of [this.hdr, this.ao, this.ao2, this.wet, ...this.chain]) t?.dispose(); const H = THREE.HalfFloatType;
@@ -72,6 +72,6 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
     let src = this.hdr.texture, sw = w, sh = h; const D = this.mDown.uniforms;
     for (let i = 0; i < 6; i++) { const t = this.chain[i]; D.t.value = src; D.px.value.set(1 / sw, 1 / sh); D.first.value = i ? 0 : 1; this.pass(this.mDown, t); src = t.texture; sw = t.width; sh = t.height; }
     for (let i = 5; i > 0; i--) { const a = this.chain[i]; this.mUp.uniforms.t.value = a.texture; this.mUp.uniforms.px.value.set(1 / a.width, 1 / a.height); this.pass(this.mUp, this.chain[i - 1], true); }
-    const O = this.mOut.uniforms; O.tC.value = this.hdr.texture; O.tA.value = this.ao.texture; O.tB.value = this.chain[0].texture; O.ev.value = this.exposure; O.bl.value = this.bloom / 4.5; O.aoK.value = this.aoOn ? 1 : 0; O.asp.value = w / h; O.tW.value = this.wet.texture; O.wp.value.set(1 / this.wet.width, 1 / this.wet.height); this.pass(this.mOut, null);
+    const O = this.mOut.uniforms; O.tC.value = this.hdr.texture; O.tA.value = this.ao.texture; O.tB.value = this.chain[0].texture; O.ev.value = this.exposure; O.gr.value.copy(this.grade); O.bl.value = this.bloom / 4.5; O.aoK.value = this.aoOn ? 1 : 0; O.asp.value = w / h; O.tW.value = this.wet.texture; O.wp.value.set(1 / this.wet.width, 1 / this.wet.height); this.pass(this.mOut, null);
   }
 }
