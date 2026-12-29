@@ -51,6 +51,11 @@ export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }
   vec2 q=vC.xy*2.-1.;float r=length(q),px=max(fwidth(q.x),fwidth(q.y)),a=atan(q.x,q.y)*.15915494;if(r>1.01)discard;float sg=abs(fract(a*12.-.5)-.5)/12.*6.2832*r,g=(1.-smoothstep(.028,.028+px,sg))*step(.66,r)*step(r,.88);g=max(g,1.-smoothstep(.012,.012+px,abs(r-.93)));float hd=0.;float hr=uClock/12.,mn=fract(uClock);for(int i=0;i<2;i++){float t2=(i==0?hr:mn)*6.2832;vec2 e=vec2(sin(t2),cos(t2));float al=dot(q,e),ac=abs(q.x*e.y-q.y*e.x);hd=max(hd,(1.-smoothstep(i==0?.045:.03,(i==0?.045:.03)+px,ac+max(al,0.)*.02))*step(-.14,al)*step(al,i==0?.5:.8));}if(vC.z>.5){c=mix(mix(vec3(.72,.71,.68),vec3(.03),g),vec3(.62,.05,.03),hd);sRough=.4;sEmi=c*uNight*1.1;}else{g=max(g,hd);c=mix(vec3(.018,.019,.022),vec3(.62,.45,.16),g);sRough=mix(.5,.35,g);sMetal=.3*g;sEmi=c*uNight*.5;}}
  else if(k==22){vec2 q=vec2(u+v,u-v)/.075;float l=max(grid(q.x,.05),grid(q.y,.05));if(l<.42*fadeTo(.12,p))discard;c*=.7;sMetal=.6;sRough=.5;}
  else if(k==23){sEmi=vC*vC*1.6;sRough=.3;}
+ else if(k==28){ // the raised dots of a curb ramp
+  vec2 q=vW.xz/.061,e=fract(q)-.5;float r=length(e),d=fadeTo(.05,vW.xz);c*=.80+.25*vn(vW.xz*3.);c=mix(c,vec3(.20,.18,.14),.45*smoothstep(.45,.8,vn(vW.xz*5.+3.)));c*=mix(.9,mix(.74,1.12,smoothstep(.34,.22,r)),d);sN=normalize(n+vec3(e.x,0.,e.y)*1.6*smoothstep(.36,.28,r)*step(.12,r)*d);sRough=.8;sPlow=.6;}
+ else if(k==29){ // soil and bark around a street tree
+  c*=.62+.75*vn(vW.xz*34.)*(.5+vn(vW.xz*11.));c=mix(c,vec3(.075,.11,.03),uGrass*.55*smoothstep(.52,.72,vn(vW.xz*4.+7.)));sN=normalize(n+vec3(vn(vW.xz*30.)-.5,0.,vn(vW.xz*30.+9.)-.5)*.9*fadeTo(.06,vW.xz));sRough=.97;}
+ else if(k==31){if(uGrass<.45)discard;sRough=.6;}
  else if(k==27){ // plants in pots and window boxes: leaves in summer, gone in the cold months
   if(uGrass<.45)discard;vec3 q3=vW*1.;float a1=vn(q3.xy*34.+q3.z*21.),a2=vn(q3.zy*61.+q3.x*17.);if(a1*.6+a2*.4<.36)discard;bool fl=vC.r>vC.g*1.05;vec3 lf=mix(vec3(.035,.085,.018),vec3(.10,.19,.04),a2);c=fl?mix(lf,c,step(.52,a1)):lf*(.6+c.g*2.2);sN=normalize(n+vec3(a1-.5,a2-.2,h11(floor(a1*40.))-.5)*1.1);sTrans=.25;sRough=.8;}
  else if(k==30){ // foundation: rubble, brick or parged concrete under the first floor
@@ -143,11 +148,11 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
   if(kd<5.5){if(st==3.&&pane>.35){vec2 u=vec2(p.x-.12-.25*pane,p.y-.12);vec2 id=floor(u/vec2(.52,.72));if(id.x>=0.&&id.x<2.&&id.y>=0.&&id.y<1.){vec2 f=fract(u/vec2(.52,.72));if(f.x<.9&&f.y<.93){float k=h21(id+pane*37.);cv=1.;cc=k<.35?vec3(.55,.06,.04):k<.6?vec3(.62,.48,.08):k<.8?vec3(.62,.62,.60):vec3(.05,.16,.34);cc=mix(cc,vec3(.7),step(.55,f.y)*step(f.y,.75)*step(.15,f.x)*step(f.x,.8)*.8);}}}
    else if(st==5.){cv=step(abs(p.y-.95),.30)*.62;cc=vec3(.60,.62,.62);}else if(st==4.&&r2>.45){cv=step(p.y,.85)*.7;}else if(st==1.&&pane>.6){float k=step(abs(p.y-1.25),.055)*step(abs(p.x-s.x*.5),s.x*.28)*step(.4,h21(floor(vec2(p.x/.035,p.y/.055))));cv=k*.9;cc=vec3(.55,.42,.16);}else if(st==0.){cv=r1<.35?1.:r1<.6?step(.45+.3*r2,g.y):0.;cc=r1<.2?vec3(.42,.30,.18)*(.9+.15*vn(p*3.)):vec3(.50,.49,.46)*(.9+.1*step(.5,fract(p.y/.05)));}
    if(open<.5&&st>0.&&r4>.62){cv=1.;cc=mix(vec3(.40,.39,.37),vec3(.22,.23,.24),r1)*(.86+.14*step(.35,fract(p.y/.075)));}}
-  room=rc*sk*mix(.30,.05,smoothstep(0.,.55,dep))*ao*mix(1.,.35,dep);cur=cc*sk*.26;
+  room=rc*sk*mix(.62,.16,smoothstep(0.,.7,dep))*ao*mix(1.,.5,dep);cur=cc*sk*.26;
   float after=step(.45,r2)*(.05+.10*r1)*uNight,lit=mix(after,max(uNight,.5),open);float spot;
   if(panel>.5){spot=.55+.55*smoothstep(-.2,2.6,h.y);if(tt==tw.y&&d.y>0.)spot=.35+2.6*step(abs(fract(h.x/1.8)-.5),.17)*step(abs(fract(h.z/1.5)-.5),.36);}
   else{spot=.34+1.0*exp(-pow((fract(h.x/1.35)-.5)*3.2,2.))*mix(1.,.45,dep)*smoothstep(-.2,2.4,h.y);if(tt==tw.y&&d.y>0.)spot=.35+3.2*smoothstep(.09,.05,length(vec2(fract(h.x/1.35)-.5,fract(h.z/1.6)-.5)));}
-  room+=(rc*spot+glow*.9)*lamp*lit*pw;cur+=cc*lamp*lit*pw*.40;
+  room+=(rc*spot+glow*.9)*lamp*lit*pw*mix(2.6,1.,uNight);cur+=cc*lamp*lit*pw*.40;
   // A lit OPEN sign in some windows.
   if(open>.5&&pane>.66&&kd<5.5&&(st==1.||st==3.||st==6.||st==4.)){vec2 u=(p-vec2(s.x*.5,s.y-.86))/.034;float bx=max(abs(u.x)-9.5,abs(u.y)-4.2);float gl=exp(-max(bx,0.)*.35)*.10;vec2 c=floor(u+vec2(7.5,2.5));float k=floor(c.x/4.),m=c.x-k*4.;if(k>=0.&&k<4.&&m<3.&&c.y>=0.&&c.y<5.){int bits=k<.5?31599:k<1.5?31716:k<2.5?31143:27501;float on=float((bits>>int(c.y*3.+(2.-m)))&1);room=mix(room,vec3(1.,.07,.04)*2.2,on);cv*=1.-on;}else if(abs(bx)<.5){room=vec3(.10,.25,1.)*2.;cv=0.;}room+=vec3(1.,.15,.12)*gl*max(uNight,.3);}
  }

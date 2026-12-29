@@ -7,7 +7,7 @@ import LAND from './landmarks.json';
 import { cutter, hand } from './hand';
 import { archOpening, balustrade, cornice, dormer, pilasters, planned, tower, type Arch } from './landmarks';
 
-export const M = { clapboard: 0, shingle: 1, brick: 2, stone: 3, stucco: 4, concrete: 5, metal: 6, trim: 7, asphalt: 8, slate: 9, rubber: 10, gravel: 11, deck: 12, ceiling: 13, door: 14, awning: 15, lattice: 16, dark: 17, granite: 18, tile: 19, wood: 20, ashlar: 24, clock: 25, carved: 26, plant: 27, glow: 21 } as const;
+export const M = { clapboard: 0, shingle: 1, brick: 2, stone: 3, stucco: 4, concrete: 5, metal: 6, trim: 7, asphalt: 8, slate: 9, rubber: 10, gravel: 11, deck: 12, ceiling: 13, door: 14, awning: 15, lattice: 16, dark: 17, granite: 18, tile: 19, wood: 20, ashlar: 24, clock: 25, carved: 26, plant: 27, dots: 28, soil: 29, summer: 31, glow: 21 } as const;
 type V2 = [number, number]; type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mixc = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

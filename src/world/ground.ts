@@ -18,7 +18,7 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
   // Grit and fine dirt gather in the gutter.
   float gut=smoothstep(.85,.10,dist+(vn(p*1.3)-.5)*.35);base=mix(base,vec3(.115,.102,.083)*(.55+.55*vn(p*23.)),gut*.45);base*=1.-.35*smoothstep(.16,.02,dist);
   // Wheels polish two lines in each lane and engines drip between them. Cars at the curb leave their own stains.
-  float wv=.5*(vn(p*.06+3.)-.5),dl=dist+wv,wp=min(abs(dl-3.2),min(abs(dl-4.8),abs(dl-6.5))),wear=smoothstep(.62,.10,wp);base*=1.+.20*wear*(.45+.8*vn(p*.7+5.));rough-=.20*wear;base*=1.-.26*smoothstep(.55,.08,abs(dl-4.))*(.35+.9*vn(p*.9+7.));
+  float wv=.5*(vn(p*.06+3.)-.5),dl=dist+wv,wp=min(abs(dl-3.2),min(abs(dl-4.8),abs(dl-6.5))),wear=smoothstep(.62,.10,wp)*mix(.12,1.,smoothstep(24.,5.,cameraPosition.y-vW.y));base*=1.+.20*wear*(.45+.8*vn(p*.7+5.));rough-=.20*wear;base*=1.-.26*smoothstep(.55,.08,abs(dl-4.))*(.35+.9*vn(p*.9+7.));
   if(uFine>.5){float drip=smoothstep(.50,.80,vn(p*.62+13.)*.6+vn(p*2.7+3.)*.4)*smoothstep(2.4,1.7,dl)*smoothstep(.45,.9,dl);base*=1.-.50*drip;rough-=.25*drip;}
   if(uSnow>.001)sPlow=max(sPlow,wear*step(dist,7.6)*(.80+.2*vn(p*2.3)));
   // Trench repairs and tarred joints. Where they are is not in any record. Each one is laid out from its own spot: the road's stored direction is a little coarse, and measured from far away that would cut them in two.

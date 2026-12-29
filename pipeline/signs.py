@@ -106,8 +106,18 @@ def main():
             ok = [(np.hypot(dx, dy), p[0] + dx, p[1] + dy) for dx in np.arange(-9, 9.1, .75) for dy in np.arange(-9, 9.1, .75) if clear(p[0] + dx, p[1] + dy, .7) and (not road.contains(Point(p[0] + dx, p[1] + dy)))]
             if not ok: tally["station sign without room"] += 1; continue
             _, x, y = min(ok); k = lines.nearest(Point(x, y)); g = seg[k]["g"]; t = g.project(Point(x, y)); a, b = (np.array(g.interpolate(w).coords[0]) for w in (max(0, t - 3), min(g.length, t + 3))); d = (b - a) / (np.hypot(*(b - a)) + 1e-9); stations.append([round(float(x), 2), round(float(y), 2), round(float(dem(np.array([x]), np.array([y]))[0]), 2), round(float(d[0]), 3), round(float(d[1]), 3), v["name"], v["modes"]])
-    (SITE / "signs.json").write_text(json.dumps(dict(names=[list(n) for n in names], posts=posts, stops=stops, stations=stations), separators=(",", ":")))
-    print(len(posts), "posts with", sum(len(p[4]) for p in posts), "name signs of", len(names), "streets;", dict(tally), ";", len(stops), "bus stops,", len(stations), "station signs,", round((SITE / "signs.json").stat().st_size / 1e3), "KB"); print(collections.Counter(n[1] for n in names)); print(sorted(n[0] for n in names)[:400])
+    # Lanes that OpenStreetMap maps as bus only. The lettering repeats at an estimated distance. No source records a paint color, so none is drawn.
+    lanes = []
+    for e in json.loads((RAW / "osm/osm.json").read_text())["elements"]:
+        t = e.get("tags", {})
+        if e["type"] != "way" or t.get("highway") != "busway" or t.get("tunnel") or t.get("bridge") or t.get("covered") == "yes": continue
+        g = LineString(np.c_[ll([p["lon"] for p in e["geometry"]], [p["lat"] for p in e["geometry"]])])
+        for v in np.arange(10, max(10.1, g.length - 8), 42):
+            if g.length < 18: break
+            a, b = (np.array(g.interpolate(q).coords[0]) for q in (v - 1.5, v + 1.5)); d = (b - a) / np.hypot(*(b - a)); q = (a + b) / 2
+            if full.contains(Point(q)) and road.contains(Point(q)): lanes.append([round(float(q[0]), 2), round(float(q[1]), 2), round(float(dem(np.array([q[0]]), np.array([q[1]]))[0]) - .055, 2), round(float(d[0]), 3), round(float(d[1]), 3)])
+    (SITE / "signs.json").write_text(json.dumps(dict(names=[list(n) for n in names], posts=posts, stops=stops, stations=stations, lanes=lanes), separators=(",", ":")))
+    print(len(posts), "posts with", sum(len(p[4]) for p in posts), "name signs of", len(names), "streets;", dict(tally), ";", len(stops), "bus stops,", len(stations), "station signs,", len(lanes), "bus lane marks,", round((SITE / "signs.json").stat().st_size / 1e3), "KB"); print(collections.Counter(n[1] for n in names)); print(sorted(n[0] for n in names)[:400])
 
 
 if __name__ == "__main__": main()

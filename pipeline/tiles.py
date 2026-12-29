@@ -7,6 +7,8 @@ from area import SITE, TILES, grid
 
 def one(ij):
     i, j = ij; p = [(TILES / f"{k}_{i}_{j}.{e}").read_bytes() for k, e in (("g", "bin"), ("b", "json"), ("p", "json"), ("s", "json"))]; p = [b + b" " * (-len(b) % 4) for b in p]
+    x = TILES / f"x_{i}_{j}.json"
+    if x.exists(): e = json.loads(x.read_text()); p[2] = json.dumps(json.loads(p[2]) | e.pop("move", {}) | dict(x=e), separators=(",", ":")).encode(); p[2] += b" " * (-len(p[2]) % 4)      # small things on the sidewalks (extras.py)
     b = gzip.compress(np.array([len(q) for q in p], "<u4").tobytes() + b"".join(p), 9); (SITE / "full" / f"{i}_{j}.bin.gz").write_bytes(b); return len(b)
 
 

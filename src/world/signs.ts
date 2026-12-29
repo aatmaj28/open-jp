@@ -7,7 +7,8 @@ type V3 = [number, number, number];
 type Post = [number, number, number, number, [number, number, number][], [number, number][]];
 type Stop = [number, number, number, number, number, string, string[]];
 type Station = [number, number, number, number, number, string, number[]];
-interface Data { names: [string, string][]; posts: Post[]; stops: Stop[]; stations: Station[] }
+interface Data { names: [string, string][]; posts: Post[]; stops: Stop[]; stations: Station[]; lanes: number[][] }
+interface Cell { posts: Post[]; stops: Stop[]; stations: Station[]; lanes: number[][]; mesh: THREE.Mesh | null; solid: Block[] }
 interface Glyph { u: number; v: number; w: number; h: number; a: number }
 
 const CELL = 125, NEAR = 175, GREEN: V3 = [22, 126, 88], WHITE: V3 = [236, 238, 234], BLACK: V3 = [18, 19, 20], STEEL: V3 = [128, 133, 134], YELLOW: V3 = [250, 190, 24], ORANGE: V3 = [222, 124, 8], LINE: V3 = [0, 120, 58], PURPLE: V3 = [118, 34, 98];
@@ -36,6 +37,8 @@ class Sheet {
   /** Width of a line of text whose capitals are h tall. */
   wide(s: string, h: number) { let a = 0; for (const q of s) a += q === ' ' ? 15 : (this.G.get(q)?.a ?? 0) + 4; return a * h / 43; }
   text(s: string, o: V3, X: V3, h: number, z: number, c: V3, k: V3, side = 0, up = 0) { const m = h / 43; let e = side - this.wide(s, h) / 2; for (const q of s) { const g = this.G.get(q); if (g) { this.face(o, X, g.w * m, g.h * m, z, c, k, false, g, up + (60 - 21.5 - g.h / 2) * m, e + g.a * m / 2); e += (g.a + 4) * m; } else e += 15 * m; } }
+  /** Letters lying on the road. X runs along the word, U toward its top. */
+  flat(s: string, o: V3, X: V3, U0: V3, h: number, squeeze: number) { const m = h / 43; let e = -this.wide(s, h) / 2 * squeeze; for (const q of s) { const g = this.G.get(q); if (!g) continue; const w = g.w * m * squeeze, c = e + g.a * m * squeeze / 2, up = (60 - 21.5 - g.h / 2) * m, n = this.p.length / 3; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const f = c + a * w / 2, k = up + b * g.h * m / 2; this.v([o[0] + X[0] * f + U0[0] * k, o[1], o[2] + X[2] * f + U0[2] * k], [0, 1, 0], WHITE, WHITE, (g.u + (a > 0 ? g.w : 0)) / W, 1 - (g.v + (b < 0 ? g.h : 0)) / H0, [0, 0, 0, -2]); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); e += (g.a + 4) * m * squeeze; } }
   /** A thin plate seen from both sides, drawn by a function that is called once for each side. */
   plate(o: V3, X: V3, w: number, h: number, c: V3, k: V3, edge: boolean, put: (X: V3, z: number) => void) { for (const f of [1, -1]) { const Y: V3 = [X[0] * f, 0, X[2] * f]; this.face(o, Y, w, h, .004, c, k, edge); put(Y, .007); } }
   pipe(a: V3, h: number, r: number, c = STEEL, n = 7) { const s = this.p.length / 3; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, x = Math.cos(t), z = Math.sin(t); for (const y of [0, h]) this.v([a[0] + x * r, a[1] + y, a[2] + z * r], [x, 0, z], c, c, -1, -1, [0, 0, 0, -1]); if (i) { const q = s + i * 2; this.i.push(q - 2, q - 1, q, q - 1, q + 1, q); } } }
@@ -44,18 +47,18 @@ class Sheet {
 }
 
 export class Signs {
-  group = new THREE.Group(); private D: Data | null = null; private G!: Map<string, Glyph>; private mat!: THREE.Material; private cells = new Map<string, { posts: Post[]; stops: Stop[]; stations: Station[]; mesh: THREE.Mesh | null; solid: Block[] }>(); private busy = false;
+  group = new THREE.Group(); private D: Data | null = null; private G!: Map<string, Glyph>; private mat!: THREE.Material; private cells = new Map<string, Cell>(); private busy = false;
   constructor(private base: string) {}
   private async load() {
     this.busy = true; const D: Data = await (await fetch(this.base + 'signs.json')).json(); await document.fonts.load('700 64px Atkinson').catch(() => {}); const { t, G } = letters(); this.G = G; const m = new THREE.MeshStandardMaterial(); m.userData.uniforms = { uGlyph: { value: t } };
     this.mat = surface(m, { key: 'signs', vpars: 'attribute vec3 aC,aI;attribute vec2 aT;attribute vec4 aR;varying vec3 vC,vI;varying vec2 vT;varying vec4 vR;', vmain: 'vC=aC;vI=aI;vT=aT;vR=aR;', pars: 'varying vec3 vC,vI;varying vec2 vT;varying vec4 vR;uniform sampler2D uGlyph;', surf: `sPorous=.2;sPlow=1.;sRough=.42;float g=vT.x<0.?0.:texture2D(uGlyph,vT).r;
  if(vR.w>0.){vec2 q=abs(vR.xy)-vR.zw+.028;float e=length(max(q,0.))+min(max(q.x,q.y),0.)-.028,a=fwidth(e)+1e-5;if(e>0.)discard;g=smoothstep(-.013-a,-.013+a,e)*(1.-smoothstep(-.004-a,-.004+a,e)*.6);}
- sAlb=pow(mix(vC,vI,g),vec3(2.2));if(vR.w<0.){sMetal=.5;sRough=.5;}` });
-    const at = (x: number, y: number) => { const k = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { posts: [], stops: [], stations: [], mesh: null, solid: [] }); return c; };
-    for (const p of D.posts) at(p[0], p[1]).posts.push(p); for (const p of D.stops) at(p[0], p[1]).stops.push(p); for (const p of D.stations) at(p[0], p[1]).stations.push(p);
+ sAlb=pow(mix(vC,vI,g),vec3(2.2));if(vR.w<-1.5){if(g<.5||vn(vW.xz*7.)*.6+vn(vW.xz*31.)*.4<.34)discard;sRough=.7;sPlow=.6;sAlb*=.8;}else if(vR.w<0.){sMetal=.5;sRough=.5;}` });
+    const at = (x: number, y: number) => { const k = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`; let c = this.cells.get(k); if (!c) this.cells.set(k, c = { posts: [], stops: [], stations: [], lanes: [], mesh: null, solid: [] }); return c; };
+    for (const p of D.posts) at(p[0], p[1]).posts.push(p); for (const p of D.stops) at(p[0], p[1]).stops.push(p); for (const p of D.stations) at(p[0], p[1]).stations.push(p); for (const p of D.lanes) at(p[0], p[1]).lanes.push(p);
     for (const c of this.cells.values()) c.solid = [...c.posts.filter(p => !p[3]), ...c.stops, ...c.stations].map(p => ({ x: p[0], z: -p[1], c: 1, s: 0, l: .04, w: .04, h: 2.6 })); this.D = D;
   }
-  private build(c: { posts: Post[]; stops: Stop[]; stations: Station[] }) {
+  private build(c: Cell) {
     const S = new Sheet(this.G), N = this.D!.names;
     for (const [x, y, z, kind, blades, ways] of c.posts) {
       const o: V3 = [x, z, -y], R = [.03, .07, .085, .06, .15][kind]; if (!kind) S.pipe([x, z - .1, -y], 3.42, .03);
@@ -74,6 +77,8 @@ export class Signs {
     for (const [x, y, z, dx, dy, name, modes] of c.stations) {
       S.pipe([x, z - .1, -y], 3.7, .05, [70, 74, 76]); const X: V3 = [dx, 0, -dy], o: V3 = [x, z + 3.75, -y], T = this.G.get('#T')!, b: V3 = [x, z + 2.95, -y], L = modes.includes(1) ? ORANGE : modes.includes(0) ? LINE : PURPLE, h = .15, w = S.wide(name, h) + .3; for (const f of [1, -1]) { const Y: V3 = [X[0] * f, 0, X[2] * f]; S.face(o, Y, .8, .8, .056, WHITE, WHITE, true); S.face(o, Y, .74, .74, .06, BLACK, WHITE, false, T); S.face(b, Y, w, .34, .056, L, WHITE, true); S.text(name, b, Y, h, .06, L, WHITE); }
     }
+    // Letters on a lane are stretched along it, so a driver can read them. The first word lies nearest.
+    for (const [x, y, z, dx, dy] of c.lanes) ['BUS', 'ONLY'].forEach((s, j) => S.flat(s, [x + dx * j * 3.1, z, -(y + dy * j * 3.1)], [dy, 0, dx], [dx, 0, -dy], 2.3, .5));
     return S.p.length ? S.mesh(this.mat) : null;
   }
   /** Near the ground only: from above nobody could read them. */

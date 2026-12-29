@@ -41,6 +41,7 @@ def regions(b):
     """Material -> polygon for one tile, highest priority first."""
     big = b.buffer(3); P = {k: pick(v, big) for k, v in G["plan"].items()}; o = pick(G["osm"], big)
     road = U(pick(G["roads"], big).geometry.tolist()).intersection(big)
+    road = polys(road.buffer(.06, join_style=2).buffer(-.06, join_style=2)) if not road.is_empty else road      # the City draws a crossing as several pieces. Hairline gaps between them are not curbs.
     floor = G["cut"].floor.intersection(big); road = polys(road.difference(floor)) if not floor.is_empty and not road.is_empty else road      # the railway cut goes under the street
     swk_all = [g for g in P["Sidewalk"].geometry if g.geom_type in ("Polygon", "MultiPolygon")]
     inv = pick(G["swk"], big); brick_zone = U([g.buffer(.3) for g, m in zip(inv.geometry, inv.material) if m and "BR" in str(m).upper()])
