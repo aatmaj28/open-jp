@@ -13,6 +13,7 @@ import { Ui, type Card, type Layer } from './ui/ui';
 import { Finder, type Hit } from './ui/find';
 import { h } from './ui/dom';
 import { homeCard } from './ui/home';
+import { placesIn, tell } from './world/hours';
 import { golden } from './engine/sun';
 import { read, write, type View } from './link';
 import { AHEAD, Walk } from './walk';
@@ -98,7 +99,7 @@ export class App {
     const g = this.edge.geometry; g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); this.ring.visible = false; this.edge.visible = true;
   }
   /** The card of a building, with its outline marked. */
-  home(i: number): Card { const c = homeCard(this.homes.get(i), this.paint.class(i), () => this.front(i)); queueMicrotask(() => this.outline(i)); return { ...c, gone: () => { this.edge.visible = false; } }; }
+  home(i: number): Card { const c = homeCard(this.homes.get(i), this.paint.class(i), () => this.front(i), placesIn((x, y) => this.homes.inside(i, x, y)).slice(0, 6).map(p => [p.name, tell(p.id, (this.when.getDay() + 6) % 7, this.when.getHours() + this.when.getMinutes() / 60)])); queueMicrotask(() => this.outline(i)); return { ...c, gone: () => { this.edge.visible = false; } }; }
   /** Stand across from the front of a building, on the first spot with a clear line to it. */
   front(i: number) {
     const b = this.homes.get(i), r = this.homes.ring(i); let [fx, fy] = b.face; if (!fx && !fy) { fx = 0; fy = -1; } const F = Math.max(...r.map(p => (p[0] - b.mid[0]) * fx + (p[1] - b.mid[1]) * fy)), half = Math.max(...r.map(p => Math.abs(-(p[0] - b.mid[0]) * fy + (p[1] - b.mid[1]) * fx))), ex = b.mid[0] + fx * (F + .6), ey = b.mid[1] + fy * (F + .6), D = Math.min(48, Math.max(11, b.height * 1.15 + 3, half * Math.min(2.8, Math.max(1.5, 2.4 / this.w.cam.aspect)))), clear = (x: number, y: number) => this.homes.at(x, y, .8) < 0 && !this.homes.crosses(ex, ey, x, y, i) && !this.solid.wet(x, -y);

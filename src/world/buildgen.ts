@@ -1,6 +1,7 @@
 // Dresses recorded building shells with openings, trim, porches and shopfronts. Pure functions, so it can run in a worker.
 // Recorded: walls, roofs, heights, chimneys, material classes, shop names. Illustrated: window layout, paint, trim, porch detail.
 import earcut from 'earcut';
+import { hoursOf } from './hours';
 import FRONTS from './fronts.json';      // colours of shop fronts and houses, looked up by eye in openly licensed street photos
 import LAND from './landmarks.json';
 import { cutter, hand } from './hand';
@@ -160,7 +161,7 @@ function one(B: any, S: Buf, D: Buf, G: Glass, signs: SignSpec[], ix: number, tr
     for (let i = 1; i < N; i++) { const e = w.u0 + even * i, m = uniq.length ? (uniq[i - 1].u + uniq[i].u) / 2 : e; cut.push(Math.max(cut[i - 1] + Math.min(2.6, even * .7), Math.min(m * .45 + e * .55, w.u1 - (N - i) * Math.min(2.6, even * .7)))); } cut.push(w.u1 - .18);
     const zg = w.g + .02, wt = Math.min(w.z1, topOf(w)), zt = Math.min(zg + 2.75, wt - 1.0), band = Math.min(.62, wt - zt - .28), hasBand = band > .28, seen = (n?: string) => { if (n) for (const k in L.shops ?? {}) if (n.toLowerCase().startsWith(k.toLowerCase())) return (L.shops[k] as (string | 0)[]).map(v => v ? worn(hex(v as string)) : null); return null; };
     for (let i = 0; i < N; i++) {
-      const u0 = cut[i] + .16, u1 = cut[i + 1] - .16, W0 = u1 - u0; if (W0 < 1.3) continue; const look = seen(uniq[i]?.s.name), c0 = pick(DOOR), col = look?.[3] ?? c0, dw = .95, use = shopUse(uniq[i]?.s.kind), dpos = W0 > 4.2 && R() < .55 ? u0 + W0 / 2 - dw / 2 : R() < .5 ? u0 + .05 : u1 - dw - .05, seed = R();
+      const u0 = cut[i] + .16, u1 = cut[i + 1] - .16, W0 = u1 - u0; if (W0 < 1.3) continue; const look = seen(uniq[i]?.s.name), c0 = pick(DOOR), col = look?.[3] ?? c0, dw = .95, use = shopUse(uniq[i]?.s.kind) + 16 * hoursOf(uniq[i]?.s.name, uniq[i]?.s.p[0], uniq[i]?.s.p[1]), dpos = W0 > 4.2 && R() < .55 ? u0 + W0 / 2 - dw / 2 : R() < .5 ? u0 + .05 : u1 - dw - .05, seed = R();
       const seg: [number, number][] = [[u0, dpos - .09], [dpos + dw + .09, u1]]; add({ u0: dpos, u1: dpos + dw, z0: zg + .03, z1: zt, k: 'shopdoor', seed, use }, 0);
       for (const [s0, s1] of seg) { if (s1 - s0 < .5) continue; const m = Math.max(1, Math.round((s1 - s0) / 1.9)); for (let j = 0; j < m; j++) add({ u0: s0 + (s1 - s0) * j / m + (j ? .035 : 0), u1: s0 + (s1 - s0) * (j + 1) / m - (j < m - 1 ? .035 : 0), z0: zg + .52, z1: zt, k: 'shop', glass: 5, seed, use }, 0, 0); }
       f.box(S, u0 - .1, u1 + .1, zg - .3, zg + .5, 0, .05, col, M.trim); for (const u of [u0 - .15, u1 + .03]) f.box(S, u, u + .12, zg - .3, zt + .1, 0, .09, mixc(col, tc, .12), M.trim);

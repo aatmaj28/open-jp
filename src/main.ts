@@ -11,7 +11,7 @@ import { bodyDir, cover, season } from './engine/sun';
 import { Stars } from './engine/stars';
 import type { Weather } from './live/feed';
 import { Fall } from './world/fall';
-import { windowsLit } from './world/buildings';
+import { setHours, windowsLit } from './world/buildings';
 import { Far } from './world/far';
 import { Heights } from './world/ground';
 import { Boats } from './world/boats';
@@ -45,7 +45,7 @@ function setTime(when: Date, cloud = .25, haze = .3, wet = 0, snow = 0, sight = 
   const n = U.uNight.value, el = d.y, moon = stars.info; sun.position.copy(d.y > .004 ? d : new THREE.Vector3(d.x, .01, d.z)); sun.color.copy(sky.sunColor); sun.intensity = num('sunk', 23); sun.visible = d.y > -.02;
   // After dusk the moon takes over and casts the shadows, from where it really stands and as strongly as its phase and the clouds allow. Under a closed sky there is no moonlight, and no shadow pass to pay for. The glow of the city's sky lights the rest, so a path without lamps can still be made out.
   glow0 = THREE.MathUtils.lerp(num('env', THREE.MathUtils.lerp(.84, 1.45, gray)), 7.6 * (1 - .5 * wet), THREE.MathUtils.smoothstep(n, .6, 1)); const mk = flat || sun.visible ? 0 : THREE.MathUtils.smoothstep(n, .5, 1) * THREE.MathUtils.smoothstep(moon.at.y, .04, .25) * (.3 + .7 * moon.lit) * (1 - THREE.MathUtils.smoothstep(cloud, .5, .92)); if (mk > .02) { sun.position.copy(moon.at); sun.color.setRGB(.66, .78, 1); sun.intensity = moon0 = mk; sun.visible = true; } else moon0 = 0; U.uKey.value.copy(mk > .02 ? moon.at : d);
-  post.exposure = num('ev', THREE.MathUtils.lerp(THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(el, 0, .5), 0, .5, 1.12, .60) * (1 + cloud * .25), 2.6, THREE.MathUtils.smoothstep(n, .35, 1))); if (flat) post.exposure = num('ev', .88); post.bloom = flat ? .01 : .035 + .10 * n; const h = when.getHours() + when.getMinutes() / 60; U.uClock.value = h; windowsLit.value = num('lit', lit(h));
+  post.exposure = num('ev', THREE.MathUtils.lerp(THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(el, 0, .5), 0, .5, 1.12, .60) * (1 + cloud * .25), 3.0, THREE.MathUtils.smoothstep(n, .35, 1))); if (flat) post.exposure = num('ev', .88); post.bloom = flat ? .01 : .035 + .10 * n; const h = when.getHours() + when.getMinutes() / 60; U.uClock.value = h; setHours((when.getDay() + 6) % 7, h); windowsLit.value = num('lit', lit(h));
   if (far.trees.season()) far.shadow.dirty = true; trees.dirty = true;
 }
 

@@ -6,7 +6,7 @@ import type { Lamp } from '../world/street';
 const mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, blendEquationAlpha: THREE.MaxEquation,
   uniforms: { box: { value: new THREE.Vector4() } },
   vertexShader: 'attribute vec4 aL;attribute vec4 aC;uniform vec4 box;varying vec2 q;varying vec4 vL;varying vec3 vC;void main(){q=position.xy*aL.z;vL=aL;vC=aC.rgb;gl_Position=vec4(((aL.xy+q-box.xy)*box.zw)*2.-1.,0.,1.);vL.w=aC.w;}',
-  fragmentShader: 'varying vec2 q;varying vec4 vL;varying vec3 vC;void main(){float d=length(q),r=vL.z;if(d>r)discard;float h=max(1.2,abs(vL.w)>0.?fract(vL.w)*20.:8.);float k=d/(h*(h>5.?.60:1.35));float t=1.-pow(d/r,4.);gl_FragColor=vec4(vC*pow(1.+k*k,-1.5)*t*t,floor(vL.w));}' });
+  fragmentShader: 'varying vec2 q;varying vec4 vL;varying vec3 vC;void main(){float d=length(q),r=vL.z;if(d>r)discard;float h=max(1.2,abs(vL.w)>0.?fract(vL.w)*20.:8.);float k=d/(h*(h>5.?.52:1.35));float t=1.-pow(d/r,4.);gl_FragColor=vec4(vC*(h>5.?1.5:1.)*pow(1.+k*k,-1.75)*t*t,floor(vL.w));}' });
 
 /** box: west, south, east, north in local metres. */
 export class LampMap {

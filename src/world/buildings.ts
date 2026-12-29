@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CLOUD_AT } from '../engine/clouds';
 import { materials, surface } from '../engine/shared';
 import type { SignSpec } from './buildgen';
+import { COUNT, isOpen } from './hours';
 
 export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }), {
   key: 'shell', ink: 'ink(inkOf(vI0),1.);', vpost: 'if(aB<-776.&&aB>-778.){float d=distance(wp0.xyz,cameraPosition),r=-777.-aB,m=max(r,.55*d*uPix*(1.-smoothstep(90.,170.,d)));wp0.xyz+=vWN*(m-r);vC=mix(vec3(.62,.66,.70),vC,.25+.75*r/m);}', vpars: 'uniform float uPix;attribute vec4 aC;attribute float aB,aI;flat varying float vK;varying vec3 vC;flat varying float vB;flat varying highp float vI0;', vmain: 'vK=aC.w*255.;vC=aC.rgb;vB=aB;vI0=aI;', pars: 'flat varying float vK;varying vec3 vC;flat varying float vB;flat varying highp float vI0;',
@@ -62,10 +63,15 @@ export const shellMat = surface(new THREE.MeshStandardMaterial({ roughness: .9 }
 });
 shellMat.side = THREE.FrontSide;
 
+// One dot for each place with recorded hours, lit when it is open.
+const openNow = new Uint8Array(256), uOpen = { value: new THREE.DataTexture(openNow, 256, 1, THREE.RedFormat) }; let minute = -1;
+/** Opens and closes the shops. day: 0 is Monday. */
+export function setHours(day: number, h: number) { const k = day * 1440 + Math.floor(h * 60); if (k === minute) return; minute = k; for (let i = 1; i <= COUNT; i++) openNow[i] = isOpen(i, day, h) ? 255 : 0; uOpen.value.needsUpdate = true; }
+
 const uLit = { value: .45 };
 export const windowsLit = uLit;
 export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06, envMapIntensity: 1 }), {
-  key: 'glass', ink: 'ink(inkOf(vI0),.62);', vpars: 'attribute float aI;flat varying highp float vI0;attribute vec4 aUV;attribute vec4 aS;attribute vec4 aC;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', vmain: 'vI0=aI;vU=aUV;vS=aS;vC=aC.rgb;', pars: 'uniform sampler2D uCloudS;uniform vec2 uCloudD;flat varying highp float vI0;uniform float uLit;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;' + CLOUD_AT, noWeather: true,
+  key: 'glass', ink: 'ink(inkOf(vI0),.62);', vpars: 'attribute float aI;flat varying highp float vI0;attribute vec4 aUV;attribute vec4 aS;attribute vec4 aC;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;', vmain: 'vI0=aI;vU=aUV;vS=aS;vC=aC.rgb;', pars: 'uniform sampler2D uOpen;uniform sampler2D uCloudS;uniform vec2 uCloudD;flat varying highp float vI0;uniform float uLit;varying vec4 vU;flat varying vec4 vS;flat varying vec3 vC;' + CLOUD_AT, noWeather: true,
   surf: `float kd=vS.x,sd=vS.y,shop=vS.z;vec2 p=vU.xy,s=vU.zw;vec3 n=sN,t=vec3(n.z,0,-n.x);float pix=max(fwidth(p.x),fwidth(p.y));
  float fr=0.;float e=kd>4.5&&kd<6.5?.045:kd>5.5?.02:.052;vec2 b=min(p,s-p);fr=1.-smoothstep(e-pix*.5,e+pix*.5,min(b.x,b.y));float mid=s.y*.5;bool sash=kd<2.5||kd>11.5;vec3 fcol=pow(vC,vec3(2.2));
  if(sash){float r=abs(p.y-mid);fr=max(fr,1.-smoothstep(.026-pix*.5,.026+pix*.5,r));float mw=.0125,cov=clamp(mw*2./pix,0.,1.);float nx=kd>1.5?3.:kd>.5?2.:0.,ny=kd>1.5?2.:0.;if(nx>0.){vec2 q=vec2((p.x-e)/(s.x-2.*e)*nx,mod(p.y,mid)/mid*max(ny,1.));vec2 w=vec2((s.x-2.*e)/nx,mid/max(ny,1.));float lx=abs(fract(q.x-.5)-.5)*w.x,ly=ny>0.?abs(fract(q.y-.5)-.5)*w.y:9.;fr=max(fr,(1.-smoothstep(mw-pix*.5,mw+pix*.5,min(lx,ly)))*cov);}}
@@ -107,8 +113,8 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
    // Cloth lit from behind glows, most of all near the lamp.
    vec2 cq=p+vec2(rs.x*.5-s.x*.5+(sd-.5),.75)-lp.xy;cur+=cc*lamp*lit*pw*(.16+.42*exp(-dot(cq,cq)*.9));}
  }else{
-  // Shops, by the kind recorded for them. What stands inside, the opening hours and the lighting are illustration.
-  float st=floor(vS.w+.5),hr=uClock<5.?uClock+24.:uClock,open=1.,pw=.5,panel=0.,pane=h11(floor((along-p.x)*7.)*.37+sd*91.);vec3 wall=vec3(.45,.43,.40),flo=mix(vec3(.20,.12,.07),vec3(.30,.20,.12),r2),lamp=vec3(1.,.80,.56);
+  // Shops, by the kind recorded for them. Hours are the recorded ones where OpenStreetMap has them, else an estimate by kind. What stands inside is illustration.
+  float st=floor(vS.w+.5),rec=floor(st/16.);st-=rec*16.;float hr=uClock<5.?uClock+24.:uClock,open=1.,pw=.5,panel=0.,pane=h11(floor((along-p.x)*7.)*.37+sd*91.);vec3 wall=vec3(.45,.43,.40),flo=mix(vec3(.20,.12,.07),vec3(.30,.20,.12),r2),lamp=vec3(1.,.80,.56);
   if(st==1.){wall=r1<.3?vec3(.30,.105,.07):r1<.55?vec3(.55,.45,.31):r1<.8?vec3(.10,.17,.125):vec3(.42,.26,.10);lamp=vec3(1.,.58,.27);pw=.34+.3*r2;open=step(hr,21.+2.5*r3);}
   else if(st==2.){wall=r1<.4?vec3(.60,.58,.54):r1<.6?vec3(.30,.38,.42):r1<.8?vec3(.52,.36,.27):vec3(.22,.24,.22);lamp=mix(vec3(1.,.74,.48),vec3(1.,.90,.76),r2);pw=.45+.4*r3;open=step(hr,18.2+2.2*r2);}
   else if(st==3.){wall=vec3(.62,.63,.62);flo=vec3(.42,.42,.40);lamp=mix(vec3(.84,.95,1.),vec3(1.,.95,.86),r2);pw=.95;panel=1.;open=step(hr,21.5+2.*r1);}
@@ -116,7 +122,7 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
   else if(st==5.){wall=mix(vec3(.50,.52,.53),vec3(.44,.40,.35),r1);flo=vec3(.14,.16,.19);lamp=vec3(.93,.96,1.);pw=.5;panel=1.;open=step(hr,17.2+1.6*r3);}
   else if(st==6.){wall=vec3(.12,.065,.05);flo=vec3(.10,.06,.04);lamp=r1<.6?vec3(1.,.36,.13):vec3(.75,.32,.55);pw=.26;open=step(hr,25.);}
   else{open=0.;}
-  open*=step(6.5+3.*r3,hr);vec3 rc=wall;vec2 q=h.xy;float glow=0.;
+  open*=step(6.5+3.*r3,hr);if(rec>.5)open=st>0.?step(.5,texelFetch(uOpen,ivec2(int(rec),0),0).r):0.;vec3 rc=wall;vec2 q=h.xy;float glow=0.;
   if(tt==tw.y)rc=d.y>0.?vec3(.70,.69,.66)*(st==6.?.15:1.):flo*(.85+.3*step(.5,fract(h.x/.6))*step(.5,fract(h.z/.6)));
   else{rc*=.92;float x=mod(q.x,2.75);
    if(st==2.||st==3.){float row=floor(q.y/.36),gw=.05+.11*h11(row*3.1+sd*17.+floor(q.x/1.1));vec2 gi=vec2(floor(q.x/gw),row);float sh=step(.2,q.y)*step(q.y,2.35)*step(fract(q.y/.36),.42+.42*h21(gi+11.))*step(.06,fract(q.x/1.1));vec3 pk=mix(vec3(.30,.21,.13),mix(vec3(.42,.12,.09),mix(vec3(.12,.22,.26),vec3(.50,.44,.32),h21(gi+3.)),step(.4,h21(gi+1.))),.8);rc=mix(rc*(1.-.45*step(.2,q.y)*step(q.y,2.35)),pk*(.35+.7*h21(gi+7.))*(st==3.?1.3:.9),sh*.9);}
@@ -151,7 +157,7 @@ export const glassMat = surface(new THREE.MeshStandardMaterial({ roughness: .06,
  float wob=(vn(p*3.1+sd*50.)-.5)*.012+(sd-.5)*.012;sAlb=mix(vec3(.006),fc*.9,fr);sEmi=inside*(1.-fr)*.92;if(uNight>.001&&fr<.99){float up=smoothstep(sky+.02,sky-.10,R.y)*smoothstep(-.55,-.02,R.y);sEmi+=(1.-fr)*uNight*lampAt(vW,n)*up*(.05+.22*vn(vec2(az*23.,R.y*5.))*vn(vec2(az*5.,R.y*2.)))*(.35+.65*pow(1.-abs(dot(V,n)),3.));}sRough=mix(.035,.55,fr);sN=normalize(n+(t*wob+vec3(0,wob*.7,0))*(1.-fr));sAO=mix(mix(.27,1.,vis),shade*.5+.5,fr);sPorous=0.;if(fr<.5)sMetal=.0;`,
   light: `reflectedLight.indirectSpecular*=1.25;{vec3 V0=normalize(vW-cameraPosition),R0=reflect(V0,sN);if(R0.y>.01&&sRough<.3){vec4 cl=cloudAt(uCloudS,R0,uCloudD);float F=.045+.955*pow(1.-saturate(-dot(V0,sN)),5.);reflectedLight.indirectSpecular=reflectedLight.indirectSpecular*mix(1.,cl.a,.85)+cl.rgb*F*sAO*(1.-uNight*.7);}}`,
 });
-glassMat.userData.uniforms = { uLit };
+glassMat.userData.uniforms = { uLit, uOpen };
 
 const G = (o: any, list: [string, number, boolean][]) => (l: any) => { const g = new THREE.BufferGeometry(); for (const [n, k, q] of list) g.setAttribute(n, o.attr[n] ??= new THREE.BufferAttribute(o[{ position: 'p', normal: 'n', aC: 'c', aB: 'b', aUV: 'uv', aS: 's' }[n]!], k, q)); if (o.attr.aI) g.setAttribute('aI', o.attr.aI); g.setIndex(new THREE.BufferAttribute(l.i, 1)); const b = new THREE.Box3(new THREE.Vector3(l.b[0], l.b[1], l.b[2]), new THREE.Vector3(l.b[3], l.b[4], l.b[5])); g.boundingBox = b; g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); return g; };
 /** Meshes for the square cells a worker cut a tile into. All cells of a tile share one vertex buffer. first: number of the tile's first building, so each vertex knows whose it is. */
