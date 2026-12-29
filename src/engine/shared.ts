@@ -142,7 +142,7 @@ ${s.noWeather ? '' : `float up=clamp(gN.y,0.,1.);
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sRough,.03,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=sMetal;')
       .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(sN,0.)).xyz);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);if(uBeamP.w>.0005)totalEmissiveRadiance+=sAlb*beam(vW,normalize(mix(sN,vec3(0.,1.,0.),sTrans*.5)));')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=sEmi;if(uNight>.001)totalEmissiveRadiance+=uNight*sAlb*lampAt(vW,sN);' + (s.key === 'leaf' ? '' : 'if(uBeamP.w>.0005)totalEmissiveRadiance+=sAlb*beam(vW,normalize(mix(sN,vec3(0.,1.,0.),sTrans*.5)));'))
       .replace('#include <lights_fragment_maps>', s.cheap ? THREE.ShaderChunk.lights_fragment_maps.replace('vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = irradiance * .08;') : THREE.ShaderChunk.lights_fragment_maps)
       .replace('#include <lights_fragment_begin>', far ? WIDE : s.cheap ? MATT : LIGHTS)
       .replace('#include <lights_fragment_end>', `${s.cheap ? THREE.ShaderChunk.lights_fragment_end.replace(/#if defined\( RE_IndirectSpecular \)[\s\S]*?#endif/, '') : '#include <lights_fragment_end>'}\n reflectedLight.indirectDiffuse*=sAO*mix(uShadeC,vec3(1.),uNight);reflectedLight.indirectSpecular*=mix(1.,sAO,.7);${s.light ?? ''}`)
