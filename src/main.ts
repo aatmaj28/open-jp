@@ -44,7 +44,7 @@ function setTime(when: Date, cloud = .25, haze = .3, wet = 0, snow = 0, sight = 
   const n = U.uNight.value, el = d.y, moon = stars.info; sun.position.copy(d.y > .004 ? d : new THREE.Vector3(d.x, .01, d.z)); sun.color.copy(sky.sunColor); sun.intensity = num('sunk', 23); sun.visible = d.y > -.02;
   // After dusk the moon takes over and casts the shadows, from where it really stands and as strongly as its phase and the clouds allow. Under a closed sky there is no moonlight, and no shadow pass to pay for. The glow of the city's sky lights the rest, so a path without lamps can still be made out.
   glow0 = THREE.MathUtils.lerp(num('env', THREE.MathUtils.lerp(.84, 1.45, gray)), 7.6 * (1 - .5 * wet), THREE.MathUtils.smoothstep(n, .6, 1)); const mk = flat || sun.visible ? 0 : THREE.MathUtils.smoothstep(n, .5, 1) * THREE.MathUtils.smoothstep(moon.at.y, .04, .25) * (.3 + .7 * moon.lit) * (1 - THREE.MathUtils.smoothstep(cloud, .5, .92)); if (mk > .02) { sun.position.copy(moon.at); sun.color.setRGB(.66, .78, 1); sun.intensity = moon0 = mk; sun.visible = true; } else moon0 = 0; U.uKey.value.copy(mk > .02 ? moon.at : d);
-  post.exposure = num('ev', THREE.MathUtils.lerp(THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(el, 0, .5), 0, .5, 1.12, .60) * (1 + cloud * .25), 2.6, THREE.MathUtils.smoothstep(n, .35, 1))); if (flat) post.exposure = num('ev', .88); post.bloom = flat ? .01 : .035 + .10 * n; const h = when.getHours() + when.getMinutes() / 60; U.uClock.value = h; windowsLit.value = num('lit', h > 16 && h < 23 ? .5 : h >= 23 || h < 5.5 ? .1 : .3);
+  post.exposure = num('ev', THREE.MathUtils.lerp(THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(el, 0, .5), 0, .5, 1.12, .60) * (1 + cloud * .25), 2.6, THREE.MathUtils.smoothstep(n, .35, 1))); if (flat) post.exposure = num('ev', .88); post.bloom = flat ? .01 : .035 + .10 * n; const h = when.getHours() + when.getMinutes() / 60; U.uClock.value = h; windowsLit.value = num('lit', lit(h));
   if (far.trees.season()) far.shadow.dirty = true; trees.dirty = true;
 }
 
@@ -53,6 +53,9 @@ function mood(when: Date, el: number, cloud: number) {
   const day = Math.floor((Date.UTC(when.getFullYear(), when.getMonth(), when.getDate()) - Date.UTC(when.getFullYear(), 0, 0)) / 864e5), pick = (k: number) => { const v = Math.sin(day * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, low = 1 - THREE.MathUtils.smoothstep(el, .12, .42), gray = THREE.MathUtils.smoothstep(cloud, .66, 1), wild = app?.live || q.has('cloud');
   return { cover: num('cover', Math.min(1, cloud < .5 ? cloud * 1.5 + (wild ? 0 : (pick(1) - .5) * .16) : .75 + (cloud - .5) * .6)), high: num('high', (1 - gray) * Math.min(1, .18 + .34 * pick(2) + .42 * low)), gray, storm: num('storm', Math.min(1, weather.rain * 1.1)), seed: num('seed', pick(3)) };
 }
+
+/** The share of rooms with a light on, by the hour: most in the evening, few after midnight, more again before work. An estimate of how people live. */
+const LIT: [number, number][] = [[0, .22], [1, .11], [2.5, .05], [5, .06], [6.2, .26], [7.5, .34], [9, .14], [15.5, .14], [17, .42], [19, .60], [21, .62], [22.3, .50], [23.2, .34], [24, .22]]; function lit(h: number) { const i = Math.max(1, LIT.findIndex(p => p[0] >= h)), a = LIT[i - 1], b = LIT[i]; return a[1] + (b[1] - a[1]) * (h - a[0]) / (b[0] - a[0]); }
 
 const ctl = new MapControls(cam, canvas); ctl.enableDamping = true; ctl.maxPolarAngle = 2.75; ctl.minDistance = 3; ctl.maxDistance = 4500;
 /** Camera in local metres: x east, y north, height above ground, compass heading and pitch in degrees. */
