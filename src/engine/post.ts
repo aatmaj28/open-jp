@@ -11,7 +11,7 @@ vec3 pos(vec2 q){vec2 s=q*2.-1.;return vec3(iP[0][0]*s.x+iP[3][0],iP[1][1]*s.y+i
 
 export class Post {
   hdr!: THREE.WebGLRenderTarget; private ao!: THREE.WebGLRenderTarget; private ao2!: THREE.WebGLRenderTarget; private chain: THREE.WebGLRenderTarget[] = []; private q = new FullScreenQuad();
-  exposure = 1; bloom = 0.06; /** contrast, color, depth of shade, and warmth of the light by day */ grade = new THREE.Vector4(1.36, 1.22, 1, .8); aoOn = true; samples: number; aoScale = 1.5;
+  exposure = 1; bloom = 0.06; /** contrast, color, depth of shade, and warmth of the light by day */ grade = new THREE.Vector4(1.36, 1.22, 1, .8); aoOn = true; /** Its strength. At 0 the step is skipped. */ aoK = 1; samples: number; aoScale = 1.5;
   /** How many directions and steps the ambient shading looks in. */
   aoQuality(dirs: number, steps: number) { const d = this.mAO.defines ?? (this.mAO.defines = {}); if (d.DIRS === dirs && d.STEPS === steps) return; d.DIRS = dirs; d.STEPS = steps; this.mAO.needsUpdate = true; }
   private mAO = mk(`${DEPTH}uniform float asp,time;
@@ -48,7 +48,7 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 void main(){float z=lin(texture2D(tD,u).x),c=coc(z),t=1.,a=ign(gl_FragCoord.xy)*6.2831853;vec3 s=see(u);float one=1./hgt,most=.024*open+one;
  for(int i=1;i<96;i++){float r=sqrt(float(i)/96.)*most;a+=2.3999632;vec2 q=u+vec2(cos(a)*asp,sin(a))*r;float zq=lin(texture2D(tD,q).x),cq=coc(zq);if(zq>z)cq=min(cq,c*1.6);float k=smoothstep(r-one*1.5,r+one*1.5,cq);s+=mix(s/t,see(q),k);t+=1.;}
  gl_FragColor=vec4(s/t,1.);}`, { tC: { value: null }, tA: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, iP: { value: new THREE.Matrix4() }, nf: { value: new THREE.Vector2() }, focus: { value: 5 }, open: { value: 0 }, asp: { value: 1 }, aoK: { value: 1 }, hgt: { value: 1 } }), q = m.uniforms;
-    q.tC.value = this.hdr.texture; q.tA.value = this.ao.texture; q.tD.value = this.hdr.depthTexture; q.nf.value.set(cam.near, cam.far); q.focus.value = Math.max(.4, L.focus); q.open.value = L.open; q.asp.value = h / w; q.hgt.value = h; q.aoK.value = this.aoOn ? 1 : 0; this.pass(m, this.sharp); return this.sharp.texture;
+    q.tC.value = this.hdr.texture; q.tA.value = this.ao.texture; q.tD.value = this.hdr.depthTexture; q.nf.value.set(cam.near, cam.far); q.focus.value = Math.max(.4, L.focus); q.open.value = L.open; q.asp.value = h / w; q.hgt.value = h; q.aoK.value = this.aoOn ? this.aoK : 0; this.pass(m, this.sharp); return this.sharp.texture;
   }
   private mOut = mk(`uniform sampler2D tC,tA,tB,tW;uniform vec4 gr;uniform float ev,bl,aoK,uNight,asp,uWet;uniform vec2 wp;
 // AgX-style curve: colours stay believable as they brighten, with no harsh clipping.
@@ -79,7 +79,7 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
   private pass(m: THREE.ShaderMaterial, t: THREE.WebGLRenderTarget | null, blend = false) { m.blending = blend ? THREE.AdditiveBlending : THREE.NoBlending; this.q.material = m; this.r.setRenderTarget(t); this.q.render(this.r); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const r = this.r, w = this.hdr.width, h = this.hdr.height; r.autoClear = true; r.setRenderTarget(this.hdr); r.render(scene, cam); r.autoClear = false;
-    if (this.aoOn) {
+    if (this.aoOn && this.aoK > 0) {
       const A = this.mAO.uniforms; A.tD.value = this.hdr.depthTexture; A.px.value.set(1 / this.ao.width, 1 / this.ao.height); A.iP.value.copy(cam.projectionMatrixInverse); A.nf.value.set(cam.near, cam.far); A.asp.value = w / h; this.pass(this.mAO, this.ao);
       const B = this.mBlur.uniforms; B.tD.value = this.hdr.depthTexture; B.nf.value.copy(A.nf.value); B.tA.value = this.ao.texture; B.dir.value.set(1 / this.ao.width, 0); this.pass(this.mBlur, this.ao2); B.tA.value = this.ao2.texture; B.dir.value.set(0, 1 / this.ao.height); this.pass(this.mBlur, this.ao);
     }
@@ -88,6 +88,6 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
     let src = seen, sw = w, sh = h; const D = this.mDown.uniforms;
     for (let i = 0; i < 6; i++) { const t = this.chain[i]; D.t.value = src; D.px.value.set(1 / sw, 1 / sh); D.first.value = i ? 0 : 1; this.pass(this.mDown, t); src = t.texture; sw = t.width; sh = t.height; }
     for (let i = 5; i > 0; i--) { const a = this.chain[i]; this.mUp.uniforms.t.value = a.texture; this.mUp.uniforms.px.value.set(1 / a.width, 1 / a.height); this.pass(this.mUp, this.chain[i - 1], true); }
-    const O = this.mOut.uniforms; O.tC.value = seen; O.tA.value = this.ao.texture; O.tB.value = this.chain[0].texture; O.ev.value = this.exposure; O.gr.value.copy(this.grade); O.bl.value = this.bloom / 4.5; O.aoK.value = this.aoOn && !L ? 1 : 0; O.asp.value = w / h; O.tW.value = this.wet.texture; O.wp.value.set(1 / this.wet.width, 1 / this.wet.height); this.pass(this.mOut, null);
+    const O = this.mOut.uniforms; O.tC.value = seen; O.tA.value = this.ao.texture; O.tB.value = this.chain[0].texture; O.ev.value = this.exposure; O.gr.value.copy(this.grade); O.bl.value = this.bloom / 4.5; O.aoK.value = this.aoOn && !L ? this.aoK : 0; O.asp.value = w / h; O.tW.value = this.wet.texture; O.wp.value.set(1 / this.wet.width, 1 / this.wet.height); this.pass(this.mOut, null);
   }
 }
