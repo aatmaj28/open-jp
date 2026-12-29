@@ -54,7 +54,8 @@ void main(){float az=(u.x-.5)*6.2831853,el=u.y*u.y*1.5707963;vec3 v=vec3(cos(el)
  if(t0<52000.&&mood.x+mood.z>.01){float dt=(t1-t0)/float(steps),t=t0+dt*(.35+.3*mix(ign(gl_FragCoord.xy),.5,rough));float T=1.;vec3 c=vec3(0);float dist=0.,wd=0.;float ph0=mix(hg(m,.78),hg(m,-.18),.42)*1.0,ph1=mix(hg(m,.42),hg(m,-.10),.5),ph2=.0795775;
   float sig=mix(.021,.0075,mood.z*(1.-mood.w));
   float st=dt,gap=0.;for(int i=0;i<190;i++){if(t>t1||T<.012)break;vec3 p=v*t;float h=(sqrt(p.x*p.x+p.z*p.z+(p.y+RE)*(p.y+RE))-RE-LO)/(HI-LO);if(h>1.)break;float d=dens(vec3(p.x,h*(HI-LO),p.z),h,max(rough,clamp(t/26000.,0.,1.)));
-   if(d>.004&&st>dt*.9){st=dt*.3;gap=0.;t-=dt-st;continue;}gap=d>.004?0.:gap+1.;if(gap>4.)st=dt;if(d>.004){float tau=0.,ls=70.*(.6+.8*mix(ign(gl_FragCoord.yx+17.),.5,rough));vec3 q=vec3(p.x,h*(HI-LO),p.z);for(int j=0;j<5;j++){q+=sun*ls;float hh=q.y/(HI-LO);if(hh>1.||hh<0.)break;tau+=dens(q,hh,j<2?1.:2.)*ls;ls*=1.75;}tau*=sig;
+   if(d>.004&&st>dt*.9){st=dt*.3;gap=0.;t-=dt-st;continue;}gap=d>.004?0.:gap+1.;if(gap>4.)st=dt;if(d>.004){/* Where the light is sampled differs from step to step, so that no edge of a sample shows. */
+    float tau=0.,ls=70.*(.6+.8*fract(ign(gl_FragCoord.yx+17.)*(1.-rough)+float(i)*.618));vec3 q=vec3(p.x,h*(HI-LO),p.z);for(int j=0;j<5;j++){q+=sun*ls;float hh=q.y/(HI-LO);if(hh>1.||hh<0.)break;tau+=dens(q,hh,j<2?1.:2.)*ls;ls*=1.75;}tau*=sig;
     // Light that has bounced around inside keeps the thick parts from going black.
     float a=exp(-tau)*ph0+.50*exp(-tau*.30)*ph1+mix(.15,.24,max(h*1.4,mood.z))*exp(-tau*.075)*ph2;float pw=1.-.55*exp(-d*sig*260.)*(1.-smoothstep(-.2,.9,m));
     vec3 amb=mix(mix(up,vec3(ug),.45)*.55+low*.10,mix(up,vec3(ug),.25)*1.15,smoothstep(0.,.85,h))*mix(1.,.62,mood.z*(1.-h))*mix(vec3(1.),vec3(.34,.37,.42)+.40*h,mood.w);amb+=glow*(1.15-h*.75)+moonC*(.35+.65*h)*exp(-tau*.2);
