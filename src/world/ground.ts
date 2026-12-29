@@ -8,7 +8,7 @@ int m=int(vMat+.5);vec2 p=vW.xz;float a=vAng*3.14159265;vec2 t=vec2(cos(a),-sin(
 float big=fbm(p*.09),mid=fbm(p*.7),fz=fadeTo(.03,p),fine=fz>.01?vn(p*38.):.5;float dist=vDist*8.;
 if(m==1||m==4||m==6||m==13||m==9||m==7){
  // Asphalt: stones in tar, wheel polish, old repairs, sealed and open cracks. The kind of surface is recorded. Its wear is illustration.
- float px=max(length(dFdx(p)),length(dFdy(p))),blot=fbm(p*.23+21.),old=vn(p*.031+40.);float age=m==1?.42:m==6?.55:m==7?.66:.72;
+ float px=max(length(dFdx(p)),length(dFdy(p)))*(uFine>.5?1.:3.),blot=uFine>.5?fbm(p*.23+21.):mid,old=vn(p*.031+40.);float age=m==1?.42:m==6?.55:m==7?.66:.72;
  vec3 base=mix(vec3(.047,.048,.051),vec3(.128,.125,.119),clamp(age*.50+(big-.5)*.75+(old-.5)*.65+.02,0.,1.));base*=(.80+.40*blot)*(.90+.20*mid);
  float fa=1.-smoothstep(.005,.020,px);if(fa>.01){float s1=vn(p*118.),s2=vn(p*251.+7.);base*=mix(1.,.80+.30*s2+.80*smoothstep(.64,.90,s1)*(.35+.65*s2)-.30*smoothstep(.34,.10,s1),fa);}
  float fm=1.-smoothstep(.02,.07,px);if(fm>.01)base*=mix(1.,.90+.20*vn(p*31.),fm);
@@ -19,14 +19,14 @@ if(m==1||m==4||m==6||m==13||m==9||m==7){
   float gut=smoothstep(.85,.10,dist+(vn(p*1.3)-.5)*.35);base=mix(base,vec3(.115,.102,.083)*(.55+.55*vn(p*23.)),gut*.45);base*=1.-.35*smoothstep(.16,.02,dist);
   // Wheels polish two lines in each lane and engines drip between them. Cars at the curb leave their own stains.
   float wv=.5*(vn(p*.06+3.)-.5),dl=dist+wv,wp=min(abs(dl-3.2),min(abs(dl-4.8),abs(dl-6.5))),wear=smoothstep(.62,.10,wp);base*=1.+.20*wear*(.45+.8*vn(p*.7+5.));rough-=.20*wear;base*=1.-.26*smoothstep(.55,.08,abs(dl-4.))*(.35+.9*vn(p*.9+7.));
-  float drip=smoothstep(.50,.80,vn(p*.62+13.)*.6+vn(p*2.7+3.)*.4)*smoothstep(2.4,1.7,dl)*smoothstep(.45,.9,dl);base*=1.-.50*drip;rough-=.25*drip;
+  if(uFine>.5){float drip=smoothstep(.50,.80,vn(p*.62+13.)*.6+vn(p*2.7+3.)*.4)*smoothstep(2.4,1.7,dl)*smoothstep(.45,.9,dl);base*=1.-.50*drip;rough-=.25*drip;}
   if(uSnow>.001)sPlow=max(sPlow,wear*step(dist,7.6)*(.80+.2*vn(p*2.3)));
   // Trench repairs and tarred joints. Where they are is not in any record. Each one is laid out from its own spot: the road's stored direction is a little coarse, and measured from far away that would cut them in two.
-  vec2 cp=floor(p/11.),hp=h22(cp+3.),r0=p-(cp*11.+5.5+(hp-.5)*2.)+(vec2(vn(p*.9),vn(p*.9+5.))-.5)*.10,lq=vec2(dot(r0,t),dot(r0,vec2(-t.y,t.x)));float ph=h21(cp+8.);
+  if(uFine>.5){vec2 cp=floor(p/11.),hp=h22(cp+3.),r0=p-(cp*11.+5.5+(hp-.5)*2.)+(vec2(vn(p*.9),vn(p*.9+5.))-.5)*.10,lq=vec2(dot(r0,t),dot(r0,vec2(-t.y,t.x)));float ph=h21(cp+8.);
   if(ph<.46){float e=min(.9+3.4*hp.x*hp.x-abs(lq.x),.40+1.1*hp.y-abs(lq.y)),in1=smoothstep(-px*.5,px*.5+.01,e);float tone=ph<.20?.60:ph<.34?1.34:.80;vec3 pc=base*tone*(ph<.20?vec3(.96,.98,1.04):vec3(1.));base=mix(base,mix(pc,vec3(dot(pc,vec3(.33))),.3),in1);rough=mix(rough,ph<.20?.80:.94,in1);
    float bd=(1.-smoothstep(.030,.045+px*.6,abs(e-.005)))*min(1.,.075/max(px,.02));seal=bd*smoothstep(.22,.42,vn(p*1.7+9.));dip=in1*.0+bd;}
   else if(ph>.50)seal=(1.-smoothstep(.022,.040+px*.6,abs(lq.x+(fbm(p*.45)-.47)*1.7)))*min(1.,.06/max(px,.02))*smoothstep(4.6,3.9,abs(lq.y))*smoothstep(.22,.42,vn(p*.8+2.));
-  seal=max(seal,(1.-smoothstep(.022,.040+px*.6,abs(dist-4.7+(fbm(p*.4+9.)-.47)*.6)))*min(1.,.06/max(px,.02))*smoothstep(.44,.56,vn(p*.045+60.))*smoothstep(.2,.42,vn(p*.8+12.)));}
+  seal=max(seal,(1.-smoothstep(.022,.040+px*.6,abs(dist-4.7+(fbm(p*.4+9.)-.47)*.6)))*min(1.,.06/max(px,.02))*smoothstep(.44,.56,vn(p*.045+60.))*smoothstep(.2,.42,vn(p*.8+12.)));}}
  // Open cracks wander for tens of metres. Where the road has worn most they join into a net.
  float near=1.-smoothstep(.03,.14,px),ck=0.;if(near>.01){float f=fbm(p*.155+3.)+.045*fbm(p*2.9)-.49,gd=fwidth(f)/max(px,1e-4);float d=abs(f)/max(gd,.012),w=.007+.010*vn(p*.8);float on=smoothstep(.28,.50,vn(p*.10+(m==1?9.:4.)))*smoothstep(.22,.46,vn(p*1.6+6.));ck=clamp((w+px*.5-d)/max(px,.004),0.,1.)*min(1.,w*2.6/max(px,.004))*on;
   float net=smoothstep(.50,.68,vn(p*.17+4.));float n2=1.-smoothstep(.010,.034,px);if(net*n2>.01){vec3 ce=cells(p*1.55+(vec2(vn(p*3.1),vn(p*3.1+7.))-.5)*.5);ck=max(ck,(1.-smoothstep(.0,.030+px*1.2,ce.x))*net*n2*smoothstep(.30,.60,vn(p*1.9+6.))*.8);}}

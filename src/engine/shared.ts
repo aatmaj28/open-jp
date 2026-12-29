@@ -25,6 +25,7 @@ export const U = {
   // Where the walker stands who must not disappear behind leaves, and how much that matters, from 0 to 1.
   uPeek: { value: new THREE.Vector4(0, 0, 0, 0) },
   // The shade of the clouds on the ground: the picture, how far it has drifted, one over its size, and how strongly it counts.
+  uFine: { value: 1 },      // 0 on Low: small surface detail is left out
   uShadeC: { value: new THREE.Vector3(1.0, 1.0, .97) },      // the color of the light in the shade by day
   uCloudS: { value: black as THREE.Texture }, uCloudD: { value: new THREE.Vector2() },      // the painted clouds themselves, for windows to reflect
   uCloudT: { value: black as THREE.Texture }, uCloudM: { value: new THREE.Vector4(0, 0, 1 / 9000, 0) },
@@ -106,7 +107,7 @@ function wire(mat: THREE.MeshStandardMaterial, s: Surface) {
       .replace('#include <shadowmap_pars_vertex>', '').replace('#include <shadowmap_vertex>', '').replace('#include <normal_pars_vertex>', '').replace('#include <normal_vertex>', '')
       .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=wp0;\n#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vViewPosition;', '')
-      .replace('#include <common>', `#include <common>\nuniform vec3 uShadeC;uniform float uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
+      .replace('#include <common>', `#include <common>\nuniform vec3 uShadeC;uniform float uFine,uTime,uClock,uWet,uSnow,uRain,uLeaf,uAutumn,uGrass,uFall,uPaper;uniform highp sampler2D uInk;uniform sampler2D uLamp,uLampF;uniform vec4 uLampBox,uLampFBox,uFarR,uCloudM;uniform sampler2D uCloudT;uniform highp sampler2DShadow uFarS;uniform mat4 uFarM;varying vec3 vW;varying vec3 vWN;
 ${HERE}
 ${BYTES}
 ${HAZE}\n${FAST}
