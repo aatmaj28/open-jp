@@ -444,6 +444,7 @@ Brookline's street signs look different and are not drawn. The signs in the map 
 ### Walk, bike, drive and drone
 
 - **One bar, four ways to move.** Each starts from where the visitor is. The bar is at the bottom, so that one thumb reaches it on a phone.
+- **Coming down from the air** always ends on the nearest sidewalk or path, looking along it, so nobody lands in a back yard, on a roof or in the pond. In open country the spot itself will do. Outside the neighborhood it is the nearest street inside it, and the page says so.
 - **The car** is a made up one and copies no maker. It turns, grips and brakes as an ordinary car does: from 30 mph it stops in 32 feet, and it reaches 30 mph in 4 seconds. Rain and snow make it slip. Where the streets ahead have not loaded, it slows down.
 - **Nothing solid lets the car through.** 14,544 driven steps from 24 places went through no wall. It brakes by itself for people, so nobody is ever hit. Trains stop it. Simulated cars see it, wait for it and leave it room: in the test no two cars touched.
 - **There is no score and no penalty** for driving against the rules.
@@ -467,7 +468,7 @@ Brookline's street signs look different and are not drawn. The signs in the map 
 
 ### What was tried and not kept
 
-- **Rough edges on clouds from fine noise alone** left loose crumbs around them.
+- **Rough edges on clouds from fine noise alone** left loose crumbs around them. The clouds now have a firm outline with round heaps and a flat, shaded base, and are followed in short steps only where there is cloud.
 - **Darker shade for more contrast** looked strong at first and was wrong beside the photographs.
 - **Red paint on the bus lanes** was left out for lack of a record.
 

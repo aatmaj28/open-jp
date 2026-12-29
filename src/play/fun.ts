@@ -21,7 +21,7 @@ export class Fun {
   /** Go to a spot on the map. For a place to discover, arrive a few steps before it and face it. */
   travel(x: number, y: number, find?: string) {
     const a = this.app, p = find && PLACES.find(q => q.id === find), m = a.mode, now = a.spot.h * 180 / Math.PI; if (p) { if (this.finds.got[p.id]) { const q = this.atlas.snap(p.x, p.y, m === 'drive', 14); a.visit(q.x, q.y, p.h); return; } const back = p.h * Math.PI / 180, q = this.atlas.snap(p.x - Math.sin(back) * 24, p.y - Math.cos(back) * 24, m === 'drive', 0); a.visit(q.x, q.y, Math.hypot(p.x - q.x, p.y - q.y) > 3 ? Math.atan2(p.x - q.x, p.y - q.y) * 180 / Math.PI : p.h); return; }
-    const bad = a.solid.wet(x, -y) || a.homes.ready && a.homes.at(x, y) >= 0, q = m === 'drone' ? { x, y, a: now } : this.atlas.snap(x, y, m === 'drive' || m === 'bike', bad ? 0 : 9); let d = q.a; if (Math.cos((d - now) * Math.PI / 180) < 0) d += 180; a.visit(q.x, q.y, d);
+    if (m === 'walk' || m === 'air') { const n = a.land(x, y, now); if (n.x !== x || n.y !== y) { a.visit(n.x, n.y, n.head); return; } } const bad = a.solid.wet(x, -y) || a.homes.ready && a.homes.at(x, y) >= 0, q = m === 'drone' ? { x, y, a: now } : this.atlas.snap(x, y, m === 'drive' || m === 'bike', bad ? 0 : 9); let d = q.a; if (Math.cos((d - now) * Math.PI / 180) < 0) d += 180; a.visit(q.x, q.y, d);
   }
   card() { return this.finds.card([h('h3', {}, 'Things to do'), h('ul', {}, this.tour.entry(), this.loop.entry(), h('li', {}, h('button', { type: 'button', onclick: () => { this.app.ui.close(); this.app.photo(); } }, 'Take a picture', h('small', {}, 'Lens, focus, weather, poses and a frame'))))]); }
   /** A small button over the bar for whatever is within reach. */

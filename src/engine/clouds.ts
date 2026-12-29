@@ -31,18 +31,18 @@ float dens(vec3 p,float h,float lod){vec2 q=p.xz+off;float f=field(q);float cv=c
  // Each heap has a footprint. The middle of it rises highest, and all of them start at the same height, where the air cools enough for vapor to show.
  vec3 s=vec3(q.x,p.y*1.15,q.y)/3300.;s.z+=seed;vec4 n=textureLod(tN,s,0.);vec2 k=q+(vec2(n.a,textureLod(tN,s+.37,0.).a)-.5)*mix(1500.,2200.,h);
  float a=textureLod(tN,vec3(k/12500.,.37+seed),0.).r*.62+textureLod(tN,vec3(k.yx/5600.+.4,.77+seed),0.).a*.38;float c0=mix(.86,.30,cv);if(a<c0-.05)return 0.;
- vec4 e=textureLod(tN,s*4.7+vec3(0.,h*.4,0.),0.);float e2=lod<.5?textureLod(tN,s*16.,0.).b:.5;float c=rm(a+((e.g-.5)*.10+(n.r-.5)*.07+(e2-.5)*.02)*(1.-mood.z)+.012,c0,mix(1.0,.62,cv));if(c<=0.)return 0.;
+ vec4 e=lod<1.5?textureLod(tN,s*4.7+vec3(0.,h*.4,0.),0.):vec4(.5);float e2=lod<.5?textureLod(tN,s*16.,0.).b:.5;float c=rm(a+((e.g-.5)*.05+(n.r-.5)*.12+(e2-.5)*.015)*(1.-mood.z)+.012,c0,mix(1.0,.62,cv));if(c<=0.)return 0.;
  float w=min(1.,c*1.9),top=mix(sqrt(w*(2.-w))*(.16+.36*f)+.62*f*c*c,.30+.42*c,mood.z*(1.-mood.w));float g=top-h;if(g<=0.)return 0.;float lo=smoothstep(0.,mix(.03,.14,mood.z),h);
- float d=rm(g,0.,mix(.20,.34,mood.z))*lo*smoothstep(0.,mix(.13,.10,mood.z),c);d=rm(d,(1.-n.r)*mix(.80,.62,mood.z),1.);if(d<=0.)return 0.;
- d=rm(d,mix(e.g,1.-e.g,clamp(h*6.,0.,1.))*mix(.34,.30,mood.z)*(1.-d*.6),1.);
- if(lod<.5&&d<.6){d=rm(d,(1.-e2)*.15*(1.-d*1.6),1.);}
- return min(1.,d*1.7)*mix(mix(.012,1.,pow(smoothstep(0.,.40,c),1.6)),1.,mood.z)*mix(1.,.55,mood.z*(1.-mood.w));}
+ float d=rm(g,0.,mix(.20,.34,mood.z))*lo*smoothstep(0.,mix(.05,.10,mood.z),c);d=rm(d,(1.-n.r)*mix(.70,.62,mood.z),1.);if(d<=0.)return 0.;
+ d=rm(d,mix(e.g,1.-e.g,clamp(h*6.,0.,1.))*mix(.42,.30,mood.z)*(1.-d*.6),1.);
+ if(lod<.5&&d<.6){d=rm(d,(1.-e2)*.34*(1.-d*1.6),1.);}
+ return min(1.,d*1.7)*mix(mix(.0,1.,smoothstep(.02,.14,c)),1.,mood.z)*mix(1.,.55,mood.z*(1.-mood.w));}
 `;
 const ATM = /* glsl */`const vec3 BR=vec3(5.8e-6,13.5e-6,33.1e-6);const vec3 BO=vec3(.65e-6,1.881e-6,.085e-6);
 vec3 sunAt(float alt,vec3 s){vec3 p=vec3(0,RE+alt,0);float b=dot(p,s),c=dot(p,p)-(RE-900.)*(RE-900.);if(b<0.&&b*b-c>0.)return vec3(0);float R=6420e3,L=(-b+sqrt(b*b-dot(p,p)+R*R))/14.;vec3 o=vec3(0);for(int i=0;i<14;i++){float h=max(0.,length(p+s*L*(float(i)+.5))-RE);o+=vec3(exp(-h/8000.),exp(-h/1200.),max(0.,1.-abs(h-25000.)/15000.))*L;}return exp(-(BR*o.x+3.6e-6*o.y+BO*o.z));}`;
 
 const FLATV = `${SHAPE}${ATM}out vec2 u;flat out vec3 cS,cH;uniform vec4 part;void main(){u=mix(part.xy,part.zw,uv);cS=sunAt(1900.,sun);cH=sunAt(8600.,sun);gl_Position=vec4(position.xy,0.,1.);}`.replace('precision highp float;precision highp sampler3D;', 'precision highp sampler3D;');
-const PAINT = `${SHAPE}in vec2 u;flat in vec3 cS,cH;out vec4 o;uniform float dim;uniform int steps;
+const PAINT = `${SHAPE}in vec2 u;flat in vec3 cS,cH;out vec4 o;uniform float dim,rough;uniform int steps;
 vec3 skyAt(vec3 d){return texture(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
 float hg(float m,float g){float g2=g*g;return .0795775*(1.-g2)/pow(1.+g2-2.*g*m,1.5);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -50,15 +50,16 @@ void main(){float az=(u.x-.5)*6.2831853,el=u.y*u.y*1.5707963;vec3 v=vec3(cos(el)
  vec3 up=skyAt(normalize(vec3(-sun.x*.25,.8,-sun.z*.25))),low=skyAt(normalize(vec3(v.x,.12,v.z)));float ug=dot(up,vec3(.3,.5,.2)),k0=max(max(cS.r,cS.g),cS.b);
  vec3 glow=night*vec3(.030,.0215,.0145)*(1.+.8*mood.z);vec3 moonC=moonK*night*vec3(.020,.025,.034);
  float t0=shell(v,LO),t1=min(shell(v,HI),t0+9000.);
- if(t0<52000.&&mood.x+mood.z>.01){int N=steps;float dt=(t1-t0)/float(N),t=t0+dt*(.35+.3*ign(gl_FragCoord.xy));float T=1.;vec3 c=vec3(0);float dist=0.,wd=0.;float ph0=mix(hg(m,.78),hg(m,-.18),.42)*1.0,ph1=mix(hg(m,.42),hg(m,-.10),.5),ph2=.0795775;
+ /* Long steps through clear air. Where a step ends inside a cloud, back to its start and on in short ones, so that the edges come out round and not in slices. */
+ if(t0<52000.&&mood.x+mood.z>.01){float dt=(t1-t0)/float(steps),t=t0+dt*(.35+.3*mix(ign(gl_FragCoord.xy),.5,rough));float T=1.;vec3 c=vec3(0);float dist=0.,wd=0.;float ph0=mix(hg(m,.78),hg(m,-.18),.42)*1.0,ph1=mix(hg(m,.42),hg(m,-.10),.5),ph2=.0795775;
   float sig=mix(.021,.0075,mood.z*(1.-mood.w));
-  for(int i=0;i<96;i++){if(i>=N||T<.012)break;vec3 p=v*t;float h=(sqrt(p.x*p.x+p.z*p.z+(p.y+RE)*(p.y+RE))-RE-LO)/(HI-LO);if(h>1.)break;float d=dens(vec3(p.x,h*(HI-LO),p.z),h,clamp(t/26000.,0.,1.));
-   if(d>.004){float tau=0.,ls=70.;vec3 q=vec3(p.x,h*(HI-LO),p.z);for(int j=0;j<5;j++){q+=sun*ls;float hh=q.y/(HI-LO);if(hh>1.||hh<0.)break;tau+=dens(q,hh,1.)*ls;ls*=1.75;}tau*=sig;
+  float st=dt,gap=0.;for(int i=0;i<190;i++){if(t>t1||T<.012)break;vec3 p=v*t;float h=(sqrt(p.x*p.x+p.z*p.z+(p.y+RE)*(p.y+RE))-RE-LO)/(HI-LO);if(h>1.)break;float d=dens(vec3(p.x,h*(HI-LO),p.z),h,max(rough,clamp(t/26000.,0.,1.)));
+   if(d>.004&&st>dt*.9){st=dt*.3;gap=0.;t-=dt-st;continue;}gap=d>.004?0.:gap+1.;if(gap>4.)st=dt;if(d>.004){float tau=0.,ls=70.*(.6+.8*mix(ign(gl_FragCoord.yx+17.),.5,rough));vec3 q=vec3(p.x,h*(HI-LO),p.z);for(int j=0;j<5;j++){q+=sun*ls;float hh=q.y/(HI-LO);if(hh>1.||hh<0.)break;tau+=dens(q,hh,j<2?1.:2.)*ls;ls*=1.75;}tau*=sig;
     // Light that has bounced around inside keeps the thick parts from going black.
     float a=exp(-tau)*ph0+.50*exp(-tau*.30)*ph1+mix(.15,.24,max(h*1.4,mood.z))*exp(-tau*.075)*ph2;float pw=1.-.55*exp(-d*sig*260.)*(1.-smoothstep(-.2,.9,m));
     vec3 amb=mix(mix(up,vec3(ug),.45)*.55+low*.10,mix(up,vec3(ug),.25)*1.15,smoothstep(0.,.85,h))*mix(1.,.62,mood.z*(1.-h))*mix(vec3(1.),vec3(.34,.37,.42)+.40*h,mood.w);amb+=glow*(1.15-h*.75)+moonC*(.35+.65*h)*exp(-tau*.2);
-    vec3 L=cS*dim*a*pw*mix(1.,.30,mood.w)*66.+amb*mix(mix(.34,.60,mood.z),1.,smoothstep(0.,.55,h));float s=d*sig*dt,Ts=exp(-s);c+=T*(1.-Ts)*L;dist+=T*(1.-Ts)*t;wd+=T*(1.-Ts);T*=Ts;}
-   t+=dt;}
+    vec3 L=cS*dim*a*pw*mix(1.,.30,mood.w)*66.+amb*mix(mix(.34,.60,mood.z),1.,smoothstep(0.,.55,h));float s=d*sig*st,Ts=exp(-s);c+=T*(1.-Ts)*L;dist+=T*(1.-Ts)*t;wd+=T*(1.-Ts);T*=Ts;}
+   t+=st;}
   if(wd>0.){float D=dist/wd,f=1.-exp(-pow(D/24000.,1.35));vec3 far=skyAt(normalize(vec3(v.x,max(v.y,.02),v.z)));c=mix(c,far*wd,f);}
   T=mix(1.,T,1.-smoothstep(36000.,52000.,t0));o=vec4(c*(1.-smoothstep(36000.,52000.,t0)),T);}
  // Ice clouds: thin veils combed out by the wind, far above the rest. The low sun still reaches them after it has left the ground.
@@ -74,7 +75,8 @@ const SHADOW = `${SHAPE}in vec2 u;out vec4 o;uniform float size;void main(){vec3
 /** Reads the painted clouds, moved along to where the wind has carried them since. Red, green and blue: their light. Alpha: how much of what lies behind shows through. */
 export const CLOUD_AT = `vec4 cloudAt(sampler2D t,vec3 v,vec2 d){float b=6360e3*v.y,L=-b+sqrt(b*b+2.*6360e3*1900.);vec2 p=v.xz*L+d;vec3 w=normalize(vec3(p.x,1900.-dot(p,p)/12720e3,p.y));float e=asin(clamp(w.y,0.,1.));vec2 u=vec2(atan(w.z,w.x)*.15915494+.5,sqrt(e*.63661977));
 #ifdef CLOUD_FINE
-vec2 s=1./vec2(textureSize(t,0));return .25*(texture2D(t,u+s*vec2(.95,.35))+texture2D(t,u+s*vec2(-.95,-.35))+texture2D(t,u+s*vec2(-.35,.95))+texture2D(t,u+s*vec2(.35,-.95)));
+/* A smooth curve through sixteen texels, read with four samples: no grid shows, however much the picture is enlarged. */
+vec2 z=vec2(textureSize(t,0)),q=u*z-.5,i=floor(q),f=q-i,g=1.-f,m=(4.-6.*f*f+3.*f*f*f)/6.,k=g*g*g/6.+m,e0=(i-.5+m/k)/z,e1=(i+1.5+f*f*f/6./(1.-k))/z;return mix(mix(texture2D(t,e1),texture2D(t,vec2(e0.x,e1.y)),k.x),mix(texture2D(t,vec2(e1.x,e0.y)),texture2D(t,e0),k.x),k.y);
 #else
 return texture2D(t,u);
 #endif
@@ -86,10 +88,10 @@ export class Clouds {
   mood: Mood = { cover: .35, high: .35, gray: 0, storm: 0, seed: 0 }; private noise!: THREE.WebGL3DRenderTarget; private quad = new FullScreenQuad(); private big: THREE.WebGLRenderTarget[] = []; private quick!: THREE.WebGLRenderTarget; private shade: THREE.WebGLRenderTarget[] = [];
   private paint: THREE.ShaderMaterial; private under: THREE.ShaderMaterial; private at = 0; private next = 0; private off = new THREE.Vector2(); private from = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()]; private show = [2, 2]; private blend = 1; private size = 0; private dirty = true; private wait = 0; private work = new THREE.Vector2(); private cur = 0;
   /** Strips to a picture. More strips cost less in each frame and take longer. */
-  strips = 96;
+  strips = 96; private hurry = 1; private seen = false;
   constructor(private r: THREE.WebGLRenderer) {
     const s = { tN: { value: null as THREE.Texture | null }, uSky: U.uSky, sun: { value: new THREE.Vector3(0, 1, 0) }, mood: { value: new THREE.Vector4() }, off: { value: new THREE.Vector2() }, seed: { value: 0 }, night: U.uNight, moonK: { value: 0 } };
-    this.paint = mk(PAINT, { ...s, part: { value: new THREE.Vector4(0, 0, 1, 1) }, dim: { value: 1 }, steps: { value: 60 } }, FLATV); this.under = mk(SHADOW, { ...s, size: { value: SHADE_SIZE } });
+    this.paint = mk(PAINT, { ...s, part: { value: new THREE.Vector4(0, 0, 1, 1) }, dim: { value: 1 }, steps: { value: 60 }, rough: { value: 0 } }, FLATV); this.under = mk(SHADOW, { ...s, size: { value: SHADE_SIZE } });
   }
   private draw(m: THREE.ShaderMaterial, t: THREE.WebGLRenderTarget | THREE.WebGL3DRenderTarget, layer = 0, view?: [number, number, number, number]) { const old = this.r.getRenderTarget(), auto = this.r.autoClear; this.r.autoClear = false; if (view) { t.viewport.set(...view); t.scissor.set(...view); t.scissorTest = true; } else { t.viewport.set(0, 0, t.width, t.height); t.scissorTest = false; } this.quad.material = m; this.r.setRenderTarget(t as THREE.WebGLRenderTarget, layer); this.quad.render(this.r); this.r.setRenderTarget(old); this.r.autoClear = auto; }
   /** Width of the finished picture, which goes all the way round. */
@@ -106,12 +108,13 @@ export class Clouds {
   update(x: number, y: number, dt: number, whole = false) {
     if (!this.size) return; this.off.x -= x; this.off.y -= y; const P = this.paint.uniforms;
     if (this.dirty) { this.dirty = false; this.set(this.off); this.next = 0; this.at = 0;
-      if (whole) { const t = this.big[0]; P.steps.value = 84; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, t); this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.at = 1; this.wait = 1e9; }
-      else { P.steps.value = 40; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
+      /* The very first picture is painted whole, before the page has shown anything. */
+      if (whole || !this.seen) { const t = this.big[0]; P.steps.value = whole ? 84 : 64; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, t); this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.at = 1; this.wait = whole ? 1e9 : 4; this.hurry = 1; this.seen = true; }
+      else { /* After a change of light: a soft draft at once, and the fine picture soon after. */ P.steps.value = 40; P.rough.value = 1; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); P.rough.value = 0; this.hurry = 3; this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
       this.ground(this.off); }
     else if (!whole) {
       // The next picture is painted for the moment when it will be halfway through its time on show.
-      if (this.wait > 0) this.wait -= dt; else { const t = this.big[this.at], n = this.strips; if (this.next === 0) this.from[this.at].copy(this.off); this.set(this.from[this.at]); P.steps.value = 64; const w = this.size, a = Math.round(w * this.next / n), b = Math.round(w * (this.next + 1) / n); P.part.value.set(a / w, 0, b / w, 1); this.draw(this.paint, t, 0, [a, 0, b - a, w / 4]); if (++this.next >= n) { this.next = 0; this.show = [this.show[1], this.at]; this.blend = 0; this.at ^= 1; this.ground(this.off); this.wait = 4; } }
+      if (this.wait > 0) this.wait -= dt; else { const t = this.big[this.at], n = Math.ceil(this.strips / this.hurry); if (this.next === 0) this.from[this.at].copy(this.off); this.set(this.from[this.at]); P.steps.value = 64; const w = this.size, a = Math.round(w * this.next / n), b = Math.round(w * (this.next + 1) / n); P.part.value.set(a / w, 0, b / w, 1); this.draw(this.paint, t, 0, [a, 0, b - a, w / 4]); if (++this.next >= n) { this.next = 0; this.show = [this.show[1], this.at]; this.blend = 0; this.hurry = 1; this.at ^= 1; this.ground(this.off); this.wait = 4; } }
       if (this.blend < 1) this.blend = Math.min(1, this.blend + dt / (this.show[0] === 2 ? 1.2 : 6));
     }
     const T = (i: number) => (i === 2 ? this.quick : this.big[i]).texture, u = this.u; u.cA.value = T(this.show[0]); u.cB.value = T(this.show[1]); u.cMix.value = this.blend; u.dA.value.subVectors(this.off, this.from[this.show[0]]); u.dB.value.subVectors(this.off, this.from[this.show[1]]); u.cOn.value = 1; U.uCloudM.value.x = this.off.x - this.work.x; U.uCloudM.value.y = this.off.y - this.work.y; U.uCloudS.value = T(this.show[1]); U.uCloudD.value = u.dB.value;

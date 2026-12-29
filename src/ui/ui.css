@@ -4,7 +4,9 @@ canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-acti
 #aim { position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; margin: -8px; border: 2px solid var(--white); border-radius: 50%; box-shadow: 0 0 0 1px #0007; display: none; pointer-events: none; }
 canvas:focus-visible ~ #aim { display: block; }
 body:not(.ui) canvas { outline: none; } .going #aim, .ride #aim { display: none !important; }
-#note { z-index: 2; position: fixed; left: 16px; bottom: 14px; color: var(--white); font-size: 14px; text-shadow: 0 1px 3px #000a; pointer-events: none; }
+/* A short message: above the bar at the bottom, and above whatever else stands there. */
+#note { z-index: 2; position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); width: max-content; max-width: min(620px, calc(100vw - 28px)); box-sizing: border-box; padding: 9px 15px; background: var(--white); color: var(--pond); border-radius: 3px; box-shadow: 0 1px 5px #0003; font-size: 15px; line-height: 1.35; text-align: center; pointer-events: none; } #note:empty { display: none; }
+body:has(:is(#hint, #offer:not([hidden]), #run:not([hidden]))) #note { bottom: 134px; } body:has(#hint):has(:is(#offer, #run):not([hidden])) #note { bottom: 184px; }
 #bar { position: fixed; left: 14px; top: 14px; display: flex; align-items: center; background: var(--white); color: var(--pond); border-radius: 3px; box-shadow: 0 1px 5px #0003; padding: 0 4px 0 14px; }
 #bar h1 { font: 400 19px/44px YoungSerif, Georgia, serif; margin: 0 12px 0 0; white-space: nowrap; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -55,7 +57,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   #card { left: 0; right: 0; top: auto; bottom: calc(52px + env(safe-area-inset-bottom)); width: auto; max-height: 52dvh; border-radius: 0; border-left: 0; border-top: 5px solid var(--tint); padding: 12px 18px 18px; }
   /* Search opens at the top, clear of the keyboard. */
   #card[data-of=Search] { top: 0; bottom: auto; max-height: calc(var(--seen, 100dvh) - 60px); padding-top: calc(12px + env(safe-area-inset-top)); border-top: 0; border-bottom: 5px solid var(--tint); }
-  #note { bottom: calc(112px + env(safe-area-inset-bottom)); } .walk #note, .ride #note { bottom: calc(262px + env(safe-area-inset-bottom)); }
+  #note, body:has(#hint) #note, body:has(#run:not([hidden])) #note { left: 10px; right: auto; transform: none; text-align: left; max-width: calc(100vw - 20px); bottom: calc(114px + env(safe-area-inset-bottom)); } :is(.walk, .ride) #note, body:is(.walk, .ride):has(:is(#hint, #run:not([hidden]))) #note { max-width: calc(100vw - 126px); bottom: calc(248px + env(safe-area-inset-bottom)); } body:is(.walk, .ride):has(#offer:not([hidden])) #note { bottom: calc(318px + env(safe-area-inset-bottom)); }
   #modes { left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); transform: none; border-radius: 0; box-shadow: 0 -1px 5px #0003; border-bottom: 1px solid #1f4e5a22; } #modes button { flex: 1; min-width: 0; padding: 0 4px; } #modes .mute { flex: 0 0 52px; min-width: 52px; } #gauge { left: auto; right: 12px; top: -40px; line-height: 40px; }
   #stroll { right: 10px; bottom: calc(150px + env(safe-area-inset-bottom)); flex-direction: column; } #stroll button { padding: 0 10px; }
   #hint { width: auto; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); bottom: auto; transform: none; justify-content: space-between; } #hint ul { padding: 8px 0 8px 12px; } #hint li { min-height: 30px; white-space: normal; }
@@ -65,5 +67,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 @media (max-width: 375px) { #bar button { font-size: 14px; padding: 0 3px; } }
 @media (max-height: 480px) and (min-width: 561px) { #card { top: 66px; max-height: calc(100dvh - 74px); } #stick { left: auto; right: 20px; bottom: 16px; margin: 0; } #stroll { right: 150px; } #hello { padding-bottom: 20px; } }
-@media (max-width: 1000px) and (min-width: 561px) { #stroll { bottom: 74px; } #hint { bottom: 134px; } }
+@media (max-width: 1000px) and (min-width: 561px) { #stroll { bottom: 74px; } #hint { bottom: 134px; } :is(.walk, .ride) #note { bottom: 134px; } body:has(:is(#hint, #offer:not([hidden]), #run:not([hidden]))) #note { bottom: 194px; } body:has(#hint):has(:is(#offer, #run):not([hidden])) #note { bottom: 248px; } }
 @media (forced-colors: active) { .chip { forced-color-adjust: none; } #card .set button[aria-pressed=true], #bar button[aria-pressed=true] { outline: 2px solid; } }

@@ -37,6 +37,12 @@ export class Life {
     const put = (k: number, per: number, ok: (f: number) => boolean, busy: (e: number) => number) => { let sum = 0; for (let e = 0; e < n; e++) { if (!ok(A.f[e])) continue; sum += lens[e] * busy(e) / per; while (sum > 1) { sum--; const seed = (this.all.length + 1) * 7919 + k * 101, q = this.start[e] * 2, u = rnd(seed), sp = k === 0 ? 1.18 + .42 * u : k === 1 ? 2.6 + .9 * u : 3.8 + 1.7 * u; this.all.push({ k, e, seed, speed: sp, x: A.p[q] / 10, y: A.p[q + 1] / 10, reach: k === 0 ? 420 : 1300, off: .12 + .34 * rnd(seed + 1), pal: k === 0 && rnd(seed + 2) < .24, walk: null, len: 0, s0: rnd(seed + 3) * 4000 }); } } };
     put(KIND.walk, 270, f => !(f & 8), e => Math.pow(A.w[e] / 10, 1.32)); put(KIND.run, 90, f => !!(f & 4), () => 1); put(KIND.run, 1500, f => !(f & 13), () => 1); put(KIND.bike, 420, f => !!(f & 2) && !(f & 1), () => 1);
   }
+  /** The nearest spot on a sidewalk or a path, and the way it runs, as near as can be to where one was looking. Sidewalks are preferred to paths behind houses. */
+  beside(x: number, y: number, head: number, most: number) {
+    const A = this.A; if (!A) return null; let b = most, r: { x: number; y: number; h: number } | null = null;
+    for (let e = 0; e < A.n.length; e++) { const f = A.f[e]; if (f & 9) continue; const s = this.start[e], more = f & 16 ? 0 : 8; for (let k = 1; k < A.n[e]; k++) { const i = (s + k) * 2, X = A.p[i - 2] / 10, Y = A.p[i - 1] / 10, u = A.p[i] / 10 - X, v = A.p[i + 1] / 10 - Y, l = u * u + v * v; if (l < .04) continue; const t = THREE.MathUtils.clamp(((x - X) * u + (y - Y) * v) / l, 0, 1), q = Math.hypot(X + u * t - x, Y + v * t - y) + more; if (q >= b) continue; b = q; const side = u * Math.sin(head) + v * Math.cos(head) < 0 ? -1 : 1; r = { x: X + u * t, y: Y + v * t, h: Math.atan2(u * side, v * side) }; } }
+    return r;
+  }
   /** Lay out one walk: at every corner a turn by lot, mostly straight on, and back only at a dead end. */
   private plan(p: Person) {
     const A = this.A!, out: number[] = []; let e = p.e, dir = rnd(p.seed + 9) < .5 ? 0 : 1, len = 0, px = 0, py = 0, i = 0; const ok = (f: number) => p.k === 2 ? !!(f & 2) || !!(f & 1) : p.k === 1 && A.f[p.e] & 4 ? !!(f & 4) : !(f & 8);
