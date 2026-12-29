@@ -71,7 +71,13 @@ void main(){float az=(u.x-.5)*6.2831853,el=u.y*u.y*1.5707963;vec3 v=vec3(cos(el)
 const SHADOW = `${SHAPE}in vec2 u;out vec4 o;uniform float size;void main(){vec3 s=normalize(vec3(sun.x,max(sun.y,.16),sun.z));vec2 g=(u-.5)*size;float tau=0.;for(int i=0;i<14;i++){float h=(float(i)+.5)/14.;vec2 q=g+s.xz/s.y*(LO+h*(HI-LO));tau+=dens(vec3(q.x,h*(HI-LO),q.y),h,1.)*(HI-LO)/14./s.y;}o=vec4(mix(exp(-tau*.0042),1.,.02));}`;
 
 /** Reads the painted clouds, moved along to where the wind has carried them since. Red, green and blue: their light. Alpha: how much of what lies behind shows through. */
-export const CLOUD_AT = `vec4 cloudAt(sampler2D t,vec3 v,vec2 d){float b=6360e3*v.y,L=-b+sqrt(b*b+2.*6360e3*1900.);vec2 p=v.xz*L+d;vec3 w=normalize(vec3(p.x,1900.-dot(p,p)/12720e3,p.y));float e=asin(clamp(w.y,0.,1.));return texture2D(t,vec2(atan(w.z,w.x)*.15915494+.5,sqrt(e*.63661977)));}`;
+export const CLOUD_AT = `vec4 cloudAt(sampler2D t,vec3 v,vec2 d){float b=6360e3*v.y,L=-b+sqrt(b*b+2.*6360e3*1900.);vec2 p=v.xz*L+d;vec3 w=normalize(vec3(p.x,1900.-dot(p,p)/12720e3,p.y));float e=asin(clamp(w.y,0.,1.));vec2 u=vec2(atan(w.z,w.x)*.15915494+.5,sqrt(e*.63661977));
+#ifdef CLOUD_FINE
+vec2 s=1./vec2(textureSize(t,0));return .25*(texture2D(t,u+s*vec2(.95,.35))+texture2D(t,u+s*vec2(-.95,-.35))+texture2D(t,u+s*vec2(-.35,.95))+texture2D(t,u+s*vec2(.35,-.95)));
+#else
+return texture2D(t,u);
+#endif
+}`;
 export const SHADE_SIZE = 9000;
 export class Clouds {
   /** What the sky draws: two pictures, how far to blend from one to the other, and how far each has drifted since it was painted. */

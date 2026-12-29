@@ -43,6 +43,7 @@ export class Sky {
 // The dark plains of the near side, roughly where they lie: longitude and latitude on the moon, and size.
 float maria(vec2 p){float d=0.;d=max(d,1.-length((p-vec2(-.25,.52))/vec2(.30,.26)));d=max(d,1.-length((p-vec2(.27,.45))/vec2(.21,.19)));d=max(d,1.-length((p-vec2(.47,.14))/vec2(.24,.20)));d=max(d,1.-length((p-vec2(.76,.28))/vec2(.13,.12)));d=max(d,1.-length((p-vec2(.68,-.08))/vec2(.18,.22)));d=max(d,1.-length((p-vec2(-.62,.20))/vec2(.32,.55)));d=max(d,1.-length((p-vec2(-.25,-.34))/vec2(.26,.20)));d=max(d,1.-length((p-vec2(-.58,-.40))/vec2(.13,.13)));return smoothstep(0.,.45,d);}${FAST}
 vec3 skyAt(vec3 d){return texture2D(uSky,vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).rgb;}
+#define CLOUD_FINE
 ${CLOUD_AT}
 void main(){vec3 v=normalize(d);vec3 c=skyAt(vec3(v.x,max(v.y,.002),v.z));float m=dot(v,uSun);vec4 cl=vec4(0,0,0,1);
  if(cOn>.5&&v.y>0.){vec2 g=vec2(vn(v.xz/(v.y+.25)*150.),vn(v.xz/(v.y+.25)*150.+31.))-.5;vec3 q=normalize(v+vec3(g.x,g.y,g.x-g.y)*.0011);cl=cMix>=1.?cloudAt(cB,q,dB):mix(cloudAt(cA,q,dA),cloudAt(cB,q,dB),cMix);}
