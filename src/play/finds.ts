@@ -42,8 +42,8 @@ export class Finds {
   card(extra: Node[]): Card {
     const near = this.next().slice(0, 4), n = this.count;
     return { tint: '#8a63ab', title: 'Discover JP', body: [h('p', {}, n === PLACES.length ? 'You have found all twenty four places.' : n ? `You have found ${n} of ${PLACES.length} places.` : 'Twenty four places, each with a short true story. Walk, ride or fly up to one to collect its stamp.'), h('div', { class: 'tally', 'aria-hidden': 'true' }, ...PLACES.map(p => h('i', { class: this.got[p.id] ? 'on' : '' }))),
-      h('button', { type: 'button', class: 'do', onclick: () => this.passport() }, 'Open passport'), n === PLACES.length && h('button', { type: 'button', class: 'do', onclick: (e: Event) => void this.save(e.currentTarget as HTMLButtonElement) }, 'Get the poster'),
-      near.length ? h('h3', {}, 'Closest to you') : null, near.length ? h('ul', {}, ...near.map(({ p, d }) => h('li', {}, h('button', { type: 'button', onclick: () => { this.host.close(); this.host.travel(p.x, p.y, p.id); } }, p.name, h('small', {}, `${p.where}. ${miles(d)} away`))))) : null, ...extra, h('p', { class: 'small' }, 'There is no hurry and no score. What you find stays on this device.')] };
+      h('button', { type: 'button', class: 'do', onclick: () => this.passport() }, 'Open passport'), n === PLACES.length && h('button', { type: 'button', class: 'do', onclick: (e: Event) => void this.save(e.currentTarget as HTMLButtonElement) }, 'Get the poster'), ...extra,
+      near.length ? h('h3', {}, 'Closest to you') : null, near.length ? h('ul', {}, ...near.map(({ p, d }) => h('li', {}, h('button', { type: 'button', onclick: () => { this.host.close(); this.host.travel(p.x, p.y, p.id); } }, p.name, h('small', {}, `${p.where}. ${miles(d)} away`))))) : null, h('p', { class: 'small' }, 'There is no hurry and no score. What you find stays on this device.')] };
   }
   /** All the stamps on one page. */
   passport() {

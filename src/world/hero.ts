@@ -59,6 +59,8 @@ export class Hero {
   wear(L: Look, S: Season) {
     this.look = L; this.season = S; const key = this.name(L, S); if (key === this.key) return; this.key = key; if (this.made.has(key)) this.don(); else if (this.mesh) this.ready(L, S); else { this.keepOf(key, shape(L, S, this.coarse)); this.don(); }
   }
+  /** A second figure in the same clothes, drawn in another way. */
+  twin(m: THREE.Material, under: THREE.Material) { const t = new Hero(this.floor), g = this.mesh!.geometry; t.key = this.key; t.look = this.look; t.season = this.season; const make = (k: THREE.Material, o: number) => { const s = new THREE.SkinnedMesh(g, k); s.frustumCulled = false; s.matrixAutoUpdate = false; s.bind(t.skel, new THREE.Matrix4()); s.renderOrder = o; t.group.add(s); return s; }; make(under, 902); t.mesh = make(m, 903); t.shade.visible = false; return t; }
   private don() {
     const L = this.look, S = this.season, g = this.made.get(this.key)!;
     if (!this.mesh) { const m = this.mesh = new THREE.SkinnedMesh(g, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.bind(this.skel, new THREE.Matrix4()); this.group.add(m); } else this.mesh.geometry = g; const c = L[S], pack = new THREE.Color().setStyle(L.id === 'slate' ? '#3c3a36' : '#3d4a56', THREE.LinearSRGBColorSpace); [L.skin, L.hair, c[0], c[1], c[2], c[3]].forEach((h, i) => uC.value[i].setStyle('#' + h, THREE.LinearSRGBColorSpace)); uC.value[6].copy(pack); uKind.value.set(S === 'cold' ? L.coat === 'puffer' ? 1 : 2 : 0, S === 'cold' ? 1 : 0, S === 'warm' ? 1 : 0, L.cut === 'curls' ? 1 : 0); this.stir += 9;

@@ -141,6 +141,12 @@ def build(ij):
         for a in np.nonzero(ok)[0]:
             p, r = q[a], q[a + 1]
             cv += [(*p, zr[a] - .05), (*r, zr[a + 1] - .05), (*r, zu[a + 1]), (*p, zu[a])]; ci += [(m, m + 1, m + 2), (m, m + 2, m + 3)]; m += 4
+    # Banks: where the land stands higher than a pond, stone goes down from its edge into the water. How the edge is built is not recorded.
+    shore = reg["water"].boundary.intersection(b.buffer(-.01)) if "water" in reg and not reg["water"].is_empty else LineString()
+    for L in getattr(shore, "geoms", [shore]):
+        if L.geom_type != "LineString" or L.length < .1: continue
+        q = np.asarray(L.segmentize(2.5).coords)[:, :2]; zu = lift(q, "concrete")
+        for a in range(len(q) - 1): p, r = q[a], q[a + 1]; cv += [(*p, zu[a] - 1.5), (*r, zu[a + 1] - 1.5), (*r, zu[a + 1]), (*p, zu[a])]; ci += [(m, m + 1, m + 2), (m, m + 2, m + 3)]; m += 4
     # Paint, as surveyed. Thin lines get their standard width.
     centre = unary_union([g for g, t in zip(o.geometry, o.tags) if t.get("highway") in ("primary", "secondary", "tertiary", "residential") and t.get("oneway") != "yes" and g.geom_type == "LineString"])
     white, yellow, iron, rim = [], [], [], []

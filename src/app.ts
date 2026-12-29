@@ -17,7 +17,7 @@ import { placesIn, tell } from './world/hours';
 import { U } from './engine/shared';
 import { golden } from './engine/sun';
 import { read, write, type View } from './link';
-import { AHEAD, Walk } from './walk';
+import { AHEAD, typing, Walk } from './walk';
 import { Stroll, type Mode } from './ui/stroll';
 import { Speaker } from './ui/speaker';
 import type { Ear } from './play/sound';
@@ -69,6 +69,7 @@ export class App {
       if (e.pointerId === hold) { hold = -1; w.ctl.enabled = this.mode === 'air'; if (!moved) this.nearer(); tap.t = -1e9; return; }
       if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6 && e.timeStamp - down.t < 600) { const u = e.clientX / innerWidth, v = e.clientY / innerHeight; if (e.pointerType === 'touch') { tap = { x: e.clientX, y: e.clientY, t: e.timeStamp }; clearTimeout(wait); wait = window.setTimeout(() => this.pick(u, v), 250); } else this.pick(u, v); } down = null; });
     c.addEventListener('pointercancel', e => { if (e.pointerId === hold) { hold = -1; w.ctl.enabled = this.mode === 'air'; } down = null; }); c.addEventListener('wheel', () => this.stop(), { passive: true });
+    window.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'p' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !typing() && !document.querySelector('[aria-modal=true]')) this.photo(); });
     w.ctl.listenToKeyEvents(c); c.addEventListener('keydown', e => { if (this.mode !== 'air' && e.key !== 'Enter') { if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); return; } if (e.key === 'Enter') this.pick(.5, .5); else if (e.key.startsWith('Arrow')) { this.stop(); e.preventDefault(); } else if ('+=-_'.includes(e.key)) { this.stop(); const o = w.cam.position.clone().sub(w.ctl.target), L = o.length(); w.cam.position.copy(w.ctl.target).addScaledVector(o, Math.min(w.ctl.maxDistance, Math.max(w.ctl.minDistance, L * ('+='.includes(e.key) ? .85 : 1.18))) / L); } });
   }
   /** Where the visitor is, for lists that put the nearest first: under the camera, or what it looks at from high up. */
@@ -81,19 +82,24 @@ export class App {
   setLive(on: boolean) { const was = this.live; if (!on && was && this.layer.list.length) this.say('Live trains and buses are hidden while you look at another time.'); this.live = on; if (on) { this.when = wall(); this.minute = this.when.getMinutes(); this.w.paint(this.when, true); } if (on === was) return; void this.layer.set(on); for (const f of this.onLive) f(on); }
   private touched = [0, 0];
   /** Read what stands at a point of the screen, given from 0 to 1 across and down. */
-  pick(u: number, v: number) { this.touched = [u, v];
+  pick(u: number, v: number) { if (this.shooting) return null; this.touched = [u, v];
     const { cam } = this.w, ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(u * 2 - 1, 1 - v * 2), cam); const far = this.w.post.distance(u, 1 - v, cam, ray.ray.direction), at = far < 6000 ? ray.ray.at(far, new THREE.Vector3()) : null;
     for (const p of this.pickers) { const hit = p(at, ray.ray, far); if (!hit) continue; if (hit === 'done') return hit; const gone = hit.card.gone; this.mark(hit.ring); hit.card.gone = () => { this.mark(); gone?.(); }; const r = hit.ring; this.ui.show(hit.card, hit.key ?? 'card'); this.mark(r); return hit; }
     if (this.ui.showing && !['Live', 'Discover', 'Search', 'Time', 'Layers', 'More'].includes(this.ui.showing)) this.ui.close(); return null;
   }
   /** A lilac ring on the ground around whatever has been picked. */
   mark(o?: { x: number; y: number; r: number }) { this.edge.visible = false; this.ring.visible = !!o; if (!o) return; const p = this.ring.geometry.getAttribute('position') as THREE.BufferAttribute, n = p.count / 2 - 1, w = Math.max(.07, o.r * .09); for (let i = 0; i <= n; i++) for (const k of [0, 1]) { const a = i / n * Math.PI * 2, r = o.r + k * w, x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; p.setXYZ(i * 2 + k, x, this.w.H.at(x, y) + .06, -y); } p.needsUpdate = true; }
-  stop() { if (this.fly) { this.fly = null; const d = new THREE.Vector3(); this.w.cam.getWorldDirection(d); this.aim(d); } this.greet(false); }
+  private taken: ((by: boolean) => void) | null = null;
+  /** Let something else carry the camera, frame by frame. done hears whether the visitor took over. null ends it. */
+  lead(f: ((now: number) => boolean) | null, done?: (taken: boolean) => void) { this.taken = null; this.fly = null; this.then = null; if (!f) return; this.greet(false); this.taken = done ?? null; this.fly = f; }
+  /** Let go of the street, a ride or a vehicle, with the camera where it is. */
+  leave() { this.asked++; this.walk.stop(); this.play?.end(); this.stop(); this.layer.leave(true); this.mark(); }
+  stop() { const t = this.taken; this.taken = null; if (this.fly) { this.fly = null; const d = new THREE.Vector3(); this.w.cam.getWorldDirection(d); this.aim(d); } this.greet(false); t?.(true); }
   /** Travel to a view. Visitors who ask for less motion are taken there at once. t: "MM-DDTHH:MM", a day and time worth seeing it at. */
   go(v: number[], t?: string, better?: () => number[] | null) {
     const { cam, ctl } = this.w, V = v as [number, number, number, number, number]; if (t) { this.setLive(false); const y = this.when.getFullYear(); this.when = new Date(`${y}-${t}`); this.w.paint(this.when, true); } const keep = V[2] < 3 || this.mode === 'drone' ? this.mode : 'air'; this.walk.stop(); this.play?.end(); this.stop(); this.layer.leave(true); this.mark();
     const p0 = cam.position.clone(), q0 = cam.quaternion.clone(); this.w.view(...V); const p1 = cam.position.clone(), q1 = cam.quaternion.clone(), t1 = ctl.target.clone(), L = p0.distanceTo(p1);
-    const land = () => { let n = 0; const me = this.fly = () => { if (this.fly !== me) return false; if (n++ < 4 || !this.w.stream.settled && n < 1200) return true; this.w.view(...V); if (keep !== 'air') this.enter(keep); const b = better?.(); if (b) this.go(b); return false; }; };      // once the ground there has loaded in full, stand exactly on it
+    this.taken = null; const land = () => { let n = 0; const me = this.fly = () => { if (this.fly !== me) return false; if (n++ < 4 || !this.w.stream.settled && n < 1200) return true; this.w.view(...V); if (keep !== 'air') this.enter(keep); const b = better?.(); if (b) this.go(b); return false; }; };      // once the ground there has loaded in full, stand exactly on it
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || L < .5) { land(); return; }
     cam.position.copy(p0); cam.quaternion.copy(q0); const T = Math.min(4600, 900 + L * 1.5), up = L < 60 ? 0 : Math.min(340, L * .2); let s0 = 0; this.fly = now => { s0 ||= now; const u = Math.min(1, (now - s0) / T), e = u < .5 ? 4 * u * u * u : 1 - (2 - 2 * u) ** 3 / 2; cam.position.lerpVectors(p0, p1, e); cam.position.y += up * Math.sin(Math.PI * e); cam.quaternion.slerpQuaternions(q0, q1, e); if (up) { const k = Math.sin(Math.PI * e) * Math.min(.5, up / 400); cam.rotateX(-k * .8); } if (u < 1) return true; ctl.target.copy(t1); land(); return true; };
   }
@@ -142,6 +148,8 @@ export class App {
   /** The maps and the things to discover. */
   more() { return this.funning ??= import('./play/fun').then(m => new m.Fun(this, this.w).start()).then(f => this.fun = f).catch(e => { this.funning = null; throw e; }); }
   private async discover() { this.greet(false); try { const f = this.fun ?? await this.more(); this.ui.show(f.card(), 'Discover'); } catch { this.say('This could not be loaded. Try again in a moment.'); } }
+  /** The guided flight over the best views. */
+  async tour() { this.greet(false); try { const f = this.fun ?? await this.more(); f.tour.start(); } catch { this.say('This could not be loaded. Try again in a moment.'); } }
   /** Whether the view is on its way somewhere. */
   get traveling() { return !!this.fly; }
   /** Put the visitor down at a spot, by whatever they use now, or on foot when they come from the air. head: compass direction in degrees. */
@@ -205,23 +213,21 @@ export class App {
   /** A slow glide over the pond toward Centre Street and Mission Hill. Any touch, key or scroll takes over at once. */
   arrive() {
     const y = this.when.getFullYear(), d = new Date(y, 5, 20); d.setHours(0, golden(d) + 10); this.when = d; this.w.paint(d, true); const P = new THREE.CatmullRomCurve3(PATH.map(p => new THREE.Vector3(p[0], p[2], -p[1]))), T = new THREE.CatmullRomCurve3(PATH.map(p => new THREE.Vector3(p[3], p[5], -p[4]))), { cam, ctl } = this.w, put = (u: number) => { P.getPoint(u, cam.position); T.getPoint(u, ctl.target); cam.lookAt(ctl.target); };
-    this.hello = h('div', { id: 'hello' }, h('p', {}, 'Jamaica Plain and Mission Hill, built from public records.'), h('button', { type: 'button', onclick: () => { this.greet(false); if (this.fly) this.stop(); this.setLive(true); this.cards.panel(); } }, 'Go live')); document.body.append(this.hello); document.body.classList.add('arrive'); const key = (e: KeyboardEvent) => { if (!this.hello) { window.removeEventListener('keydown', key); return; } if (['Shift', 'Control', 'Alt', 'Meta', 'Enter', ' '].includes(e.key) || e.key === 'Tab' && document.activeElement === document.body) return; this.stop(); }; window.addEventListener('keydown', key);
+    this.hello = h('div', { id: 'hello' }, h('p', {}, 'Jamaica Plain and Mission Hill, built from public records.'), h('button', { type: 'button', onclick: () => { this.greet(false); if (this.fly) this.stop(); this.setLive(true); this.cards.panel(); } }, 'Go live'), h('button', { type: 'button', class: 'more', onclick: () => void this.tour() }, 'Take the guided flight')); document.body.append(this.hello); document.body.classList.add('arrive'); const key = (e: KeyboardEvent) => { if (!this.hello) { window.removeEventListener('keydown', key); return; } if (['Shift', 'Control', 'Alt', 'Meta', 'Enter', ' '].includes(e.key) || e.key === 'Tab' && document.activeElement === document.body) return; this.stop(); }; window.addEventListener('keydown', key);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(.3); return; } put(0); let s0 = 0; const A = .06, B = .3; this.fly = now => { s0 ||= now; const t = Math.min(1, (now - s0) / 75000), r = t - 1 + B; put((t < A ? t * t / A / 2 : t < 1 - B ? t - A / 2 : 1 - A / 2 - B + r - r * r / B / 2) / (1 - A / 2 - B / 2)); if (t < 1) return true; document.body.classList.remove('arrive'); return false; };
   }
   private greet(on: boolean) { if (on || !this.hello) return; this.hello.remove(); this.hello = null; document.body.classList.remove('arrive'); }
   // Pictures
-  /** Clear the page away and offer to save what is left. */
-  photo() {
-    const w = this.w, fov = w.cam.fov, done = () => { document.body.classList.remove('photo'); bar.remove(); window.removeEventListener('keydown', key); w.cam.fov = fov; w.canvas.focus({ preventScroll: true }); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') done(); }, zoom = h('input', { type: 'range', min: '20', max: '75', step: '1', 'aria-label': 'Lens, from close to wide' }); zoom.value = String(fov); zoom.addEventListener('input', () => { w.cam.fov = Number(zoom.value); w.cam.updateProjectionMatrix(); });
-    const save = h('button', { type: 'button', onclick: async () => { save.disabled = true; save.textContent = 'Saving'; await new Promise(o => setTimeout(o, 60)); try { await this.save(); } catch { this.say('The picture could not be saved.'); } save.disabled = false; save.textContent = 'Save picture'; } }, 'Save picture'), bar = h('div', { id: 'photo', role: 'group', 'aria-label': 'Take a picture' }, h('label', {}, 'Lens', zoom), save, h('button', { type: 'button', class: 'off', onclick: done }, 'Done')); document.body.append(bar); document.body.classList.add('photo'); window.addEventListener('keydown', key); save.focus({ preventScroll: true });
-  }
+  /** Whether photo mode is open. */ get shooting() { return document.body.classList.contains('photo'); }
+  private flash: Promise<unknown> | null = null;
+  /** Clear the page away and offer to take a picture of what is left. */
+  photo() { if (this.shooting || this.flash) return; this.greet(false); this.stop(); this.fun?.tour.stop(); this.flash = Promise.all([import('./play/photo'), this.more().catch(() => null)]).then(([m]) => { new m.Photo(this, this.w, () => {}); }).catch(() => this.say('This could not be loaded. Try again in a moment.')).finally(() => { this.flash = null; }); }
   /** The picture as a file, with a small credit line. A colored map also gets its title and key, like a poster. */
   async picture(long = matchMedia('(pointer: coarse)').matches ? 2560 : 3840) {
     const src = this.w.shot(long), c = document.createElement('canvas'), g = c.getContext('2d')!, W = c.width = src.width, H = c.height = src.height, u = Math.min(W, H) / 100, P = this.paint; g.drawImage(src, 0, 0); await document.fonts.ready; g.textBaseline = 'alphabetic';
     if (P.now !== 'none') { const pad = 3.2 * u, rows = P.classes, tall = W < H, col = tall ? 2 : 1, n = Math.ceil(rows.length / col), bh = pad * 2 + 5.6 * u + n * 3.3 * u, bw = (tall ? 62 : 34) * u; g.fillStyle = '#fbfcfa'; g.fillRect(pad, H - pad - bh, bw, bh); g.fillStyle = '#1f4e5a'; g.font = `${3.5 * u}px YoungSerif, Georgia, serif`; g.fillText(SHADES.find(s => s[0] === P.now)![1], pad * 2, H - bh + pad * .9 + .6 * u); g.font = `${1.75 * u}px Atkinson, sans-serif`; g.fillStyle = '#54474c'; g.fillText('Jamaica Plain and Mission Hill, Boston', pad * 2, H - bh + pad * .9 + 3.5 * u); rows.forEach((r, i) => { const x = pad * 2 + Math.floor(i / n) * 29 * u, y = H - bh + pad * .9 + (7.3 + (i % n) * 3.3) * u; g.fillStyle = r.color; g.beginPath(); g.arc(x + .95 * u, y - .7 * u, .95 * u, 0, 7); g.fill(); g.fillStyle = '#20302f'; g.font = `${2 * u}px Atkinson, sans-serif`; g.fillText(r.name, x + 3 * u, y); }); }
     g.font = `${1.35 * u}px Atkinson, sans-serif`; g.textAlign = 'right'; g.fillStyle = '#fbfcfae0'; g.shadowColor = '#000a'; g.shadowBlur = u * .6; g.fillText('Open JP. Made from public records and © OpenStreetMap contributors', W - 1.6 * u, H - 1.6 * u); return new Promise<Blob>((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('empty')), 'image/jpeg', .94));
   }
-  private async save() { const b = await this.picture(), d = this.when, name = `open-jp-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}${this.paint.now === 'none' ? '' : '-' + this.paint.now}.jpg`, f = new File([b], name, { type: b.type }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } } const a = h('a', { href: URL.createObjectURL(b), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   /** Runs before each frame. Returns true while the camera is being carried. */
   tick(now: number) { const c = this.carry(now); this.fun?.tick(now); this.speaker?.tick(now); return c; }
   private carry(now: number) {

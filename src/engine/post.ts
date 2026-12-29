@@ -74,6 +74,8 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
     this.one ??= new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false }); this.mAt.uniforms.tD.value = this.hdr.depthTexture; this.mAt.uniforms.at.value.set(u, v); this.pass(this.mAt, this.one); const a = new Float32Array(4); this.r.readRenderTargetPixels(this.one, 0, 0, 1, 1, a); this.r.setRenderTarget(null);
     if (a[0] >= .9999999) return Infinity; const n = cam.near, f = cam.far, z = 2 * n * f / (f + n - (a[0] * 2 - 1) * (f - n)); return z / Math.max(.05, dir.dot(cam.getWorldDirection(new THREE.Vector3())));
   }
+  /** How deep into the picture something lies at a point of it, in metres. */
+  sight(u: number, v: number, cam: THREE.PerspectiveCamera) { return this.distance(u, v, cam, cam.getWorldDirection(new THREE.Vector3())); }
   private pass(m: THREE.ShaderMaterial, t: THREE.WebGLRenderTarget | null, blend = false) { m.blending = blend ? THREE.AdditiveBlending : THREE.NoBlending; this.q.material = m; this.r.setRenderTarget(t); this.q.render(this.r); }
   render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const r = this.r, w = this.hdr.width, h = this.hdr.height; r.autoClear = true; r.setRenderTarget(this.hdr); r.render(scene, cam); r.autoClear = false;
