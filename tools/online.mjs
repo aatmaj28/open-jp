@@ -11,7 +11,7 @@ async function visit(kind, q = '', set = async () => {}) {
   p.on('response', r => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url().slice(0, 90)}`); });
   await p.goto(url + q); await p.waitForFunction(() => window.jp?.marks?.first, null, { timeout: 60000, polling: 50 }); await nap(.1); return { c, p, errs, hosts, failed, mb: () => bytes / 1e6, press: s => kind === 'phone' ? p.tap(s) : p.click(s) };
 }
-const card = p => p.evaluate(() => document.getElementById('card').hidden ? '' : document.getElementById('card').innerText.replace(/\s+/g, ' ')), rest = async p => { await nap(.3); await p.waitForFunction(() => !jp.app.fly && jp.stream.settled, null, { timeout: 40000 }); await nap(.3); };
+const card = p => p.evaluate(() => document.getElementById('card').hidden ? '' : document.getElementById('card').innerText.replace(/\s+/g, ' ')), rest = async p => { await nap(1.5); await p.waitForFunction(() => !jp.app.fly && jp.stream.settled, null, { timeout: 40000 }); await nap(.3); };
 const state = p => p.evaluate(() => ({ at: jp.cam.position.toArray(), turn: jp.cam.quaternion.toArray(), when: +jp.app.when, map: jp.app.paint.now, on: jp.app.layers.filter(l => l.on).map(l => l.id).join() })), dist = (a, c) => Math.hypot(...a.map((v, i) => v - c[i]));
 for (const kind of ['desktop', 'phone']) {
   const v = await visit(kind), p = v.p, m1 = v.mb(), t1 = await p.evaluate(() => jp.marks.first / 1000), say = (n, g, r) => ok(`${kind}: ${n}`, g, r); say('first view within 3 s and 15 MB', t1 < 3 && m1 < 15, `${t1.toFixed(2)} s, ${m1.toFixed(1)} MB`);
