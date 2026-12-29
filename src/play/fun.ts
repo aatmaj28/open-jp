@@ -30,6 +30,6 @@ export class Fun {
     const a = this.app, m = a.mode, s = a.spot, bike = a.play?.bike, d = m === 'walk' || m === 'bike' && bike?.blue && bike.speed < 2.5 ? this.docks.by(s.x, -s.z) : null; if (!d || a.traveling) { this.propose('', '', null); return; }
     if (m === 'bike') { this.propose('Return the bike', d.name, () => { this.docks.give(d); a.noise('dock', 1); void a.switch('walk'); }); return; } const n = d.n, note = d.real ? `${d.name}. ${n} ${n === 1 ? 'bike' : 'bikes'} here now` : d.name; if (d.shut || !n) this.propose('No bike to take', d.real ? `${d.name} is ${d.shut ? 'not lending now' : 'empty now'}` : d.name, null); else this.propose('Take a bike', note, () => this.ride(d));
   }
-  private ride(d: Rack) { this.docks.take(d); this.app.noise('dock', 1); void this.app.switch('bike', true); }
+  private ride(d: Rack) { this.docks.take(d); this.app.noise('dock', 1); const a = this.app, s = a.spot, u = s.x - d.x, v = -s.z - d.y, k = u * d.fx + v * d.fy, x = s.x + d.fx * (2.1 - k), y = -s.z + d.fy * (2.1 - k); void a.switch('bike', true).then(() => { if (a.mode === 'bike') a.play!.begin('bike', x, -y, Math.atan2(d.fx, d.fy)); }); }
   tick(now: number) { this.docks.tick(now, this.w.cam.position); if (now - this.beat > 200) { this.beat = now; this.reach(); } this.loop.tick(now); this.finds.tick(now, this.w.cam, 1 / Math.max(.3, this.w.post.exposure) * (U.uNight.value > .5 ? .62 : .95)); this.atlas.tick(now); }
 }

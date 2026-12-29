@@ -4,9 +4,10 @@ import { surface } from '../engine/shared';
 import { A, ANK, HIP, HZ, J, LO, LOOKS, shape, SHIN, st, THIGH, UP, type Look, type Season, type Shape } from './body';
 export { dress, LOOKS, type Look, type Season } from './body';
 
-const uC = { value: Array.from({ length: 7 }, () => new THREE.Color()) }, uFade = { value: 1 }, uKind = { value: new THREE.Vector4() };      // uKind: coat (0 none, 1 puffer, 2 long), 1 when cold, 1 when warm
-const mat = surface(new THREE.MeshStandardMaterial(), { key: 'hero', noWeather: true, vpars: 'attribute float aM;varying float vM;varying vec3 vL;', vmain: 'vM=aM;vL=position;', pars: 'uniform vec3 uC[7];uniform float uFade;uniform vec4 uKind;varying float vM;varying vec3 vL;',
-  surf: /* glsl */`if(uFade<.995&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>uFade)discard;
+const uC = { value: Array.from({ length: 7 }, () => new THREE.Color()) }, uFade = { value: 1 }, uKind = { value: new THREE.Vector4() }, uBare = { value: 0 };      // uKind: coat (0 none, 1 puffer, 2 long), 1 when cold, 1 when warm
+const mat = surface(new THREE.MeshStandardMaterial(), { key: 'hero', noWeather: true, vpars: 'attribute float aM;varying float vM;varying vec3 vL;', vmain: 'vM=aM;vL=position;', pars: 'uniform vec3 uC[7];uniform float uFade,uBare;uniform vec4 uKind;varying float vM;varying vec3 vL;',
+  surf: /* glsl */`if(uBare>.5&&vL.y>.86&&abs(vL.z)<.205)discard;
+ if(uFade<.995&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>uFade)discard;
  int m=int(vM+.5);vec3 c=uC[m];sRough=.84;sPorous=.3;vec2 q=vec2(atan(vL.z,vL.x),vL.y);float px=max(fwidth(vL.y),.0004),az=abs(vL.z);
  if(m==0){sRough=.56;c*=.96+.08*vn(vL.xy*60.);if(vL.y>1.5&&vL.x>.02){
    vec2 e=vec2(az-.0325,vL.y-1.6405);float lid=smoothstep(1.+px*60.,1.-px*60.,length(e/vec2(.0142,.0078))),w=length(e/vec2(.0062,.0066));vec3 eye=mix(vec3(.72,.70,.66),mix(vec3(.10,.055,.03),vec3(.008),smoothstep(.62,.5,w)),smoothstep(1.08,.92,w));eye+=.7*smoothstep(.22,.1,length(e/vec2(.0062)-vec2(.35,.4)));c=mix(c,eye,lid);sRough=mix(sRough,.12,lid);
@@ -25,7 +26,7 @@ const mat = surface(new THREE.MeshStandardMaterial(), { key: 'hero', noWeather: 
  else if(m==5){if(vL.y>1.6){float r=.5+.5*sin(atan(vL.z,vL.x+.012)*56.);c*=.72+.40*r;}else c*=.82+.30*(.5+.5*sin(vL.y*230.+vL.z*90.));if(uKind.y>.5&&vL.y<1.05)c=mix(vec3(.028,.027,.03),c,.18);sRough=.95;}
  else{c*=.86+.2*vn(vL.yz*vec2(200.,200.));float z=abs(vL.y-1.305+.25*vL.z*vL.z);if(vL.x<-.12)c=mix(c,vec3(.03),smoothstep(.005,.003,z)*step(az,.115));sRough=.72;}
  c*=c;sAlb=mix(vec3(dot(c,vec3(.3,.6,.1))),c,m==0?.86:.80)*(m==0?.92:.80);sAO=mix(.74,1.,smoothstep(0.,.9,vL.y));sPlow=1.;` });
-mat.userData.uniforms = { uC, uFade, uKind };
+mat.userData.uniforms = { uC, uFade, uKind, uBare };      // uBare: only the arms and legs, for someone who looks out of this body
 
 /** The shape on its bones, ready to draw. */
 function sew(s: Shape) {
@@ -80,7 +81,7 @@ export class Hero {
   /** A turn that lays the rest direction (down, or along the arm) onto d, with the front toward f. */
   private along(d: THREE.Vector3, f: THREE.Vector3, tilt: number, out: THREE.Quaternion) { const { X, Y, Z, M } = this; Y.copy(d).negate(); X.copy(f).addScaledVector(Y, -f.dot(Y)).normalize(); Z.crossVectors(X, Y); M.makeBasis(X, Y, Z); out.setFromRotationMatrix(M); if (tilt) out.multiply(this.q1.setFromAxisAngle(XA, tilt)); return out; }
   /** Move on by dt seconds. */
-  step(p: Pose, dt: number) {
+  step(p: Pose, dt: number) { uBare.value = 0;
     const v = Math.hypot(p.vx, p.vz), F = this.feet, run = this.run += (st(2.7, 3.9, v) - this.run) * (1 - Math.exp(-dt * 9)), ease = (k: number) => 1 - Math.exp(-dt * k), step = mix(.36 + .272 * v, .34 + .278 * v, run), duty = mix(mix(.68, .595, st(.6, 2, v)), mix(.36, .285, st(3.5, 6, v)), run), go = v > (this.going ? .10 : .16), dx = v > .01 ? p.vx / v : -Math.sin(p.face), dz = v > .01 ? p.vz / v : -Math.cos(p.face); this.t += dt; const cy = Math.cos(p.face), sy = Math.sin(p.face), w = mix(.080, .045, run) * mix(1.15, 1, st(0, 1.2, v));
     if (go && !this.going) { const far = (f: Foot) => (f.P.x - p.x) * dx + (f.P.z - p.z) * dz, k = far(F[0]) < far(F[1]) ? 0 : 1; this.ph = k ? duty - .5 : duty - .001; if (F[k].down) F[k].u = 1; } this.going = go;
     const ph0 = this.ph; if (go) this.ph = (this.ph + v * dt / (2 * step)) % 1;
@@ -117,7 +118,7 @@ export class Hero {
     if (dt) this.stir += v * dt * 7 + (F.some(f => !f.down) ? .02 : .0006);
   }
   /** Sit on a bicycle. M: where it is and how it leans, x forward, y up and z to the right. crank: the turn of the cranks. stand: from 0, both feet on the pedals, to 1, one foot on the ground. effort: how low the back is. */
-  cycle(M: THREE.Matrix4, crank: number, steer: number, look: number, up: number, stand: number, effort: number, dt: number) {
+  cycle(M: THREE.Matrix4, crank: number, steer: number, look: number, up: number, stand: number, effort: number, dt: number) { uBare.value = 0;
     const q0 = new THREE.Quaternion().setFromRotationMatrix(M), q = new THREE.Quaternion(), F = V(1, 0, 0).applyQuaternion(q0), Rt = V(0, 0, 1).applyQuaternion(q0), at = (x: number, y: number, z: number) => V(x, y, z).applyMatrix4(M), ease = (k: number) => dt ? 1 - Math.exp(-dt * k) : 1, thick = this.season === 'cold' ? .03 : 0; this.t += dt; this.bend += (effort - this.bend) * ease(4); const e = this.bend, sway = Math.sin(crank) * .022 * (1 - stand) * Math.min(1, effort * 3);
     const turn = (a: number, r: number, l: number) => q.copy(q0).multiply(new THREE.Quaternion().setFromEuler(this.e.set(r, a, -l, 'YXZ'))), joint = (i: number, k: number) => V(J[k][0] - J[i][0], J[k][1] - J[i][1], J[k][2] - J[i][2]).applyQuaternion(this.Q[i]).add(this.at(i));
     this.set(0, at(-.155, 1.035 + .012 * e, sway * .4), turn(0, sway, .24 + .18 * e)); this.set(1, joint(0, 1), turn(0, sway * .4, .48 + .24 * e)); this.set(2, joint(1, 2), turn(-steer * .12, -sway * .3, .58 + .26 * e));
@@ -131,7 +132,7 @@ export class Hero {
     const P = at(.1, .02, 0); this.M.compose(P, q0, V(1.9, 1, .5)); this.shade.setMatrixAt(2, this.M); this.shade.instanceColor!.setX(2, .42); for (const i of [0, 1]) this.shade.instanceColor!.setX(i, 0); this.shade.instanceMatrix.needsUpdate = this.shade.instanceColor!.needsUpdate = true; this.stir += dt * 3;
   }
   /** Leave the head out of the picture, for someone who looks out of it. */
-  blind() { for (const i of [3, 4]) this.bones[i].matrixWorld.scale(this.X.set(1e-4, 1e-4, 1e-4)); }
+  blind() { uBare.value = 1; for (const i of [3, 4]) this.bones[i].matrixWorld.scale(this.X.set(1e-4, 1e-4, 1e-4)); }
   private at(i: number) { return new THREE.Vector3().setFromMatrixPosition(this.bones[i].matrixWorld); }
   /** How far the toes point up as the heel comes down. */
   private strike(v: number, run: number) { return mix(.30 * st(.4, 1.8, v), .10, run); }

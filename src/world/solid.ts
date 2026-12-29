@@ -52,6 +52,10 @@ export class Solid {
   /** Moving cars, and people as small circles. */ traffic: () => Iterable<Block> = () => []; crowd: () => Iterable<{ x: number; z: number; r: number }> = () => [];
   /** Trains on their own tracks, one box for every car. */ trains: () => Iterable<Block> = () => [];
   private *cars(x: number, z: number, r = 5): Generator<Block> { for (const t of this.stream.tiles.values()) for (const c of t.cars) if (Math.abs(c.x - x) < r && Math.abs(c.z - z) < r) yield c; for (const c of this.traffic()) if (Math.abs(c.x - x) < r + c.l && Math.abs(c.z - z) < r + c.l) yield c; for (const c of this.trains()) if (Math.abs(c.x - x) < r + c.l && Math.abs(c.z - z) < r + c.l) yield c; }
+  /** The shortest way out of every vehicle that a box on the ground overlaps, corners included. */
+  part(x: number, z: number, s: number, c: number, l: number, w: number): [number, number] {
+    let X = 0, Z = 0; for (const o of this.cars(x, z, 6)) { let best = 1e9, bx = 0, bz = 0; for (const [ux, uz] of [[s, -c], [c, s], [o.c, o.s], [-o.s, o.c]]) { const d = (x + X - o.x) * ux + (z + Z - o.z) * uz, r = Math.abs(s * ux - c * uz) * l + Math.abs(c * ux + s * uz) * w + Math.abs(o.c * ux + o.s * uz) * o.l + Math.abs(-o.s * ux + o.c * uz) * o.w - Math.abs(d); if (r <= 0) { best = 0; break; } if (r < best) { best = r; const q = d < 0 ? -1 : 1; bx = ux * q * r; bz = uz * q * r; } } if (best > 0 && best < 1.2) { X += bx; Z += bz; } } return [X, Z];
+  }
   /** How far someone may go in a direction before the streets there have loaded, up to a limit. */
   clear(x: number, z: number, dx: number, dz: number, most: number) { for (let d = 0; d <= most; d += 4) if (!this.stream.has(x + dx * d, z + dz * d)) return d; return most; }
   /** How much of the way from a to b a ball of radius r can go before it meets a wall, a roof, the ground, a tree, a vehicle or a hedge, from 0 to 1. */

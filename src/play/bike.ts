@@ -36,7 +36,7 @@ export class Bike extends Rig {
   }
   private view(dt: number, now: number) {
     this.settle(dt, now); this.wide += (smooth(5, SPRINT, Math.abs(this.v)) * .8 - this.wide) * (1 - Math.exp(-dt * 2)); this.ch += wrap(this.h - this.ch) * (dt ? 1 - Math.exp(-dt * (2.4 + Math.abs(this.v) * .25)) : 1); if (!this.inside) { this.chase(1.28, 4.4, 2.15, dt, this.ch, this.lean * .10, .35); U.uPeek.value.set(this.x, this.y + 1.05, this.z, 1); return; } U.uPeek.value.w = 0;
-    const E = new THREE.Vector3(-.15 + .08 * this.effort, 1.55 - .04 * this.effort, 0).applyMatrix4(this.M); this.shoot(E, this.h - this.yaw, this.tilt + this.rise * .7 - .20, this.lean * .55, clamp(2 * Math.atan(Math.tan(.47) / Math.max(.45, this.k.cam.aspect)) * 180 / Math.PI, 62, 80) + 6 * this.wide, dt);
+    const E = new THREE.Vector3(.04 + .04 * this.effort, 1.60 - .03 * this.effort, 0).applyMatrix4(this.M); this.shoot(E, this.h - this.yaw, this.tilt + this.rise * .7 - .27, this.lean * .55, clamp(2 * Math.atan(Math.tan(.47) / Math.max(.45, this.k.cam.aspect)) * 180 / Math.PI, 66, 82) + 6 * this.wide, dt);
   }
   private build() {
     const key = this.blue ? 'blue' : 'own'; if (this.made === key) return; if (this.body) toss(this.body.group); this.made = key; const blue = this.blue, paint = blue ? '2a78b8' : 'a88cc6', group = new THREE.Group(), F = new Gear(), S = new Gear(); group.matrixAutoUpdate = false; group.visible = false;
