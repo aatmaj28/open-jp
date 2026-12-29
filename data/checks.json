@@ -72,9 +72,21 @@
   "ok": true
  },
  {
+  "check": "Simulated cars drive the way the City's own street file says on one way streets",
+  "limit": ">= 97% of length",
+  "result": "97.7% of 60 km",
+  "ok": true
+ },
+ {
+  "check": "Simulated cars keep to the right of the cars that come toward them",
+  "limit": ">= 99.5% of length",
+  "result": "100.00% of 82 km",
+  "ok": true
+ },
+ {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 376 files (129 MB)",
+  "result": "none in 378 files (130 MB)",
   "ok": true
  },
  {

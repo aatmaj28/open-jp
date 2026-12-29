@@ -363,12 +363,12 @@ Twelve fixed cameras (`cameras.json`) at 1600×900 on High, and three of them at
 - **Nobody passes through anything while running.** A step is cut into pieces of 12 cm at most, and each piece is checked against the same walls, trees, poles, fences and parked cars as before.
 - **A run waits for the streets.** If the block ahead has not arrived, the walker slows down in time and stops at its edge until it has. With a normal connection this is hard to notice.
 - **The camera** follows about 5 m behind. A ball of 20 cm is moved from the character to the camera, and where it meets a wall, a trunk or the ground, the camera stops short of it. Where a bank behind leaves no room, the camera rises over it. It stays above the water of the pond.
-- **Leaves do not stop the camera.** With crowns treated as solid, the camera was pushed into the character's back on every street with trees. Instead, the leaves between the camera and the character thin out. Trunks and thick bushes still stop it.
+- **Leaves do not stop the camera.** With crowns treated as solid, the camera was pushed into the character's back on every street with trees. Instead, the leaves between the camera and the character thin out. Trunks and thick bushes still stop it. The thinning is a second version of the leaf shader, in use only while somebody walks in third person, because it costs 1 to 2 ms in thick woods.
 - **A drop** of up to 1.6 m is now a short fall. Before, the walker slid down at once.
 
 ### The character
 
-- **An original person,** shaped in code from soft volumes and not from a downloaded model or a portrait. There are six looks. Their names are colors from the area: Brick, Pond, Moss, Lilac, Slate and Mustard.
+- **An original person,** shaped in code from soft volumes and not from a downloaded model or a portrait. The shape is made in the background before the first step, so the picture does not stop for it. There are six looks. Their names are colors from the area: Brick, Pond, Moss, Lilac, Slate and Mustard.
 - **The clothes follow the day shown:** coat, hat and boots from November 10 to April 4, light clothes from May 28 to September 21, a hooded sweater between. In live view the measured temperature decides instead: a coat under 8 °C, light clothes from 20 °C.
 - **Feet are placed, not played back.** Each foot is set on the ground, a step or a slope and stays there until it lifts, so stairs, slopes and turns need no separate recordings. While a foot is down it slips by about 6 cm/s at a walk of 2.2 m/s and about 13 cm/s at a run of 6 m/s (medians, measured at the joints).
 
@@ -396,7 +396,7 @@ Every moving car and every cyclist is simulated. Only MBTA vehicles in live view
 ### People
 
 - **There are more people** around Centre Street, the stations and the pond. The number stays an estimate, as in phase 8. They still use only recorded sidewalks, crosswalks and paths.
-- **They wait** at a crosswalk for the light or a gap, and cars wait for them. They step around the visitor by up to 1.8 m.
+- **They wait** at a crosswalk for the light or a gap, and cars wait for them. They step around the visitor by up to 1.8 m and never come closer than half a meter.
 
 ### Older faults found on the way
 

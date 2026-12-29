@@ -23,7 +23,7 @@ export const U = {
   // Colored maps: one texel of ink for every building, and how far the world has turned to paper, from 0 to 1.
   uInk: { value: black as THREE.Texture }, uPaper: { value: 0 },
   // Where the walker stands who must not disappear behind leaves, and how much that matters, from 0 to 1.
-  uPeek: { value: new THREE.Vector4() },
+  uPeek: { value: new THREE.Vector4(0, 0, 0, 0) },
   // One wide shadow map for everything beyond the close, sharp one: start, end, offset along the surface, on.
   uFarS: { value: null as THREE.Texture | null }, uFarM: { value: new THREE.Matrix4() }, uFarR: { value: new THREE.Vector4(250, 320, 1.1, 0) },
 };

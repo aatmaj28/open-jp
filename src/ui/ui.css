@@ -60,5 +60,5 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 @media (max-width: 375px) { #bar button { font-size: 14px; padding: 0 3px; } }
 @media (max-height: 480px) and (min-width: 561px) { #card { top: 66px; max-height: calc(100dvh - 74px); } #stick { left: auto; right: 20px; bottom: 16px; margin: 0; } #stroll { right: 150px; } #hello { padding-bottom: 20px; } }
-@media (max-width: 1180px) and (min-width: 561px) { #hint { bottom: 74px; max-width: calc(100vw - 28px); } }
+@media (max-width: 1520px) and (min-width: 561px) { #hint { bottom: 74px; max-width: calc(100vw - 28px); } }
 @media (forced-colors: active) { .chip { forced-color-adjust: none; } #card .set button[aria-pressed=true], #bar button[aria-pressed=true] { outline: 2px solid; } }

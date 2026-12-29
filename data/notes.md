@@ -37,50 +37,67 @@
 - **Rain and falling snow** can only be seen in live view, when they are really there. **Snow on the ground** is also drawn in winter outside live view, from mid December to early March. That is a picture of the season, not a record of the day, and the page says so. It can be switched off under Time.
 - **Light at night:** the City's lamps stand where they are on record, 9,853 of them. No lamp was added. Of the 104 km of paths, about 36 km have a mapped lamp close enough to light them. The rest is lit by the moon, which stands where it really was and is as full as it was, and by a glow of the sky whose strength is an artistic choice.
 - **Buildings newer than the survey:** 25 have a recorded year after 2021, when the laser survey was flown. Their shape can be that of the building before, or of a building site.
-- **People, parked cars and boats** are simulated. The buildings, trees and streets around them are not.
+- **Moving cars, cyclists, people, parked cars and boats** are simulated. The cars follow recorded streets, lanes, signals and stop signs, but no car stands for a real one. Two sources disagree about the direction of about 2% of the one way streets (see the checks below). The buildings, trees and streets around them are not.
 - **Road repairs, utility covers, fallen leaves, tunnel interiors and pond ripples** are drawn. No record gives their places.
 
 ## Speed over the whole area
 
-Milliseconds a frame while walking, at 1440×900, with the live layer running in a weekday rush hour, and with simulated people, boats, rain and snow. The budget is 16.7 ms (60 frames a second). Lower is better. "Vehicles" counts the buses and train cars drawn in that view on High. They come from feeds recorded in the morning rush hour of Monday, December 28, 2026.
+Milliseconds a frame while walking, at 1440×900, with the live layer running in a weekday rush hour, and with simulated cars, people, boats, rain and snow. The budget is 16.7 ms (60 frames a second). Lower is better. "Vehicles" counts the buses and train cars drawn in that view on High. They come from feeds recorded in the morning rush hour of Monday, December 28, 2026.
 
 | View | Vehicles | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
 |---|---:|---:|---:|---:|---:|---:|
-| High above Forest Hills, looking north | 90 | 9 | 8.6 | 7 | 20 | 16 |
-| Jamaica Pond at dusk | 83 | 9.2 | 9.2 | 7.5 | 21 | 17 |
-| Monument Square | 1 | 9.1 | 9 | 6.6 | 21 | 15 |
-| Street of three deckers, Mission Hill | 54 | 12.1 | 11.6 | 8.5 | 27 | 20 |
-| Mission Church | 23 | 13 | 11.6 | 7.7 | 27 | 18 |
-| Downtown from the top of Mission Hill | 50 | 10.8 | 8.9 | 6.6 | 20 | 15 |
-| Hyde Square in October | 79 | 11.9 | 10.2 | 6.6 | 23 | 15 |
-| Above Forest Hills | 105 | 11.6 | 8.8 | 7 | 20 | 16 |
-| Orange Line corridor | 51 | 11.6 | 10.4 | 6.7 | 24 | 15 |
-| Arboretum in October | 101 | 15.8 | 13.5 | 8.7 | 31 | 20 |
-| Centre Street, rain falling at night | 93 | 9.8 | 8.9 | 7.7 | 20 | 18 |
-| Monument Square, snow falling | 1 | 10.5 | 9 | 6.5 | 21 | 15 |
-| Following an Orange Line train | 85 | 12.7 | 12 | 6.7 | 28 | 15 |
-| Sitting inside a bus | 2 | 11.6 | 8 | 2.8 | 18 | 6 |
+| High above Forest Hills, looking north | 90 | 9.7 | 8 | 6.6 | 18 | 15 |
+| Jamaica Pond at dusk | 83 | 10.2 | 8.8 | 7.6 | 20 | 17 |
+| Monument Square | 1 | 12.5 | 9.3 | 7 | 21 | 16 |
+| Street of three deckers, Mission Hill | 54 | 12.8 | 11.6 | 8.6 | 27 | 20 |
+| Mission Church | 23 | 13.8 | 11.7 | 7.9 | 27 | 18 |
+| Downtown from the top of Mission Hill | 48 | 10.9 | 8.8 | 6.7 | 20 | 15 |
+| Hyde Square in October | 77 | 12.5 | 10.4 | 7 | 24 | 16 |
+| Above Forest Hills | 106 | 12.4 | 9.1 | 7.3 | 21 | 17 |
+| Orange Line corridor | 46 | 11.8 | 10.3 | 6.9 | 24 | 16 |
+| Arboretum in October | 101 | 15.8 | 13 | 8.6 | 30 | 20 |
+| Centre Street, rain falling at night | 93 | 10.3 | 9 | 6.4 | 21 | 15 |
+| Monument Square, snow falling | 1 | 11.1 | 9.2 | 6.7 | 21 | 15 |
+| Following an Orange Line train | 87 | 12.5 | 11.1 | 6.5 | 26 | 15 |
+| Sitting inside a bus | 2 | 10.6 | 6.8 | 2.8 | 16 | 6 |
 
-**The High, Medium and Low columns were measured on an Apple M5, on mains power, after the snow and night changes of phase 9. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 0 of the 12 fixed views are within budget on an M1 at Medium, and 7 of 12 at Low. The other five (the pond, the three deckers, Mission Church, the Arboretum and rain at night) come out at 17 to 20 ms, which is 50 to 58 frames a second. When frames come late the page lowers its own resolution first. That is why an M1 starts at Low. No phone has been tested either.
+**The High, Medium and Low columns were measured on an Apple M5, on mains power, after the walking and traffic changes of phase 10. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 0 of the 12 fixed views are within budget on an M1 at Medium, and 7 of 12 at Low. The other five (the pond, the three deckers, Mission Church, Forest Hills and the Arboretum) come out at 17 to 20 ms, which is 50 to 59 frames a second. Walking in third person comes out at 13 to 20 ms. When frames come late the page lowers its own resolution first. That is why an M1 starts at Low. No phone has been tested either.
 
 On the M5, every view in the table above is within budget at all three levels. "Sitting inside a bus" was a different bus at each level, so that row cannot be compared across.
+
+Walking and running in third person, with the character, the simulated traffic and the people of a rush hour (the pond: a Saturday afternoon) and everything moving:
+
+| View | Cars and cyclists | People | High | Medium | Low | M1 at Low (estimate) |
+|---|---:|---:|---:|---:|---:|---:|
+| Centre Street, running | 13 | 66 | 12.7 | 11.6 | 8.5 | 20 |
+| Monument Square, walking | 10 | 63 | 13.1 | 11.5 | 8.3 | 19 |
+| Hyde Square in October, running | 15 | 43 | 12.9 | 11.5 | 7.8 | 18 |
+| Jackson Square in the morning, walking | 28 | 83 | 10.2 | 8.9 | 5.7 | 13 |
+| Mission Church, walking | 15 | 37 | 14.6 | 12.5 | 7.6 | 17 |
+| Forest Hills, running | 7 | 213 | 12.7 | 10.7 | 8 | 18 |
+| Jamaica Pond, running | 20 | 47 | 16.1 | 11.6 | 7.9 | 18 |
+| Centre Street, wet October evening, walking | 12 | 25 | 11 | 9.6 | 7 | 16 |
+| Monument Square in snow, walking | 10 | 24 | 13.8 | 11.7 | 7.7 | 18 |
+
+The counts are those on High. Medium and Low have fewer.
 
 The same measurement for snow, moonlight and the thickest woods:
 
 | View | High | Medium | Low |
 |---|---:|---:|---:|
-| Arboretum in snow | 17.8 | 15.4 | 10.4 |
-| Three deckers in snow | 11.8 | 11.5 | 8.5 |
-| Jamaica Pond in snow | 6.3 | 5.3 | 4 |
-| Arboretum under the moon | 16.9 | 14.4 | 9.5 |
-| Three deckers under the moon | 12.7 | 11.7 | 8.9 |
-| Hyde Square under the moon | 11.1 | 9.8 | 6.7 |
-| Jamaica Pond under the moon | 9.3 | 8.7 | 7.7 |
-| Close-up: rhododendrons | 15.7 | 13.3 | 8.8 |
-| Close-up: Hemlock Hill | 16.6 | 15.1 | 10.9 |
-| Close-up: dogwoods | 15.1 | 13 | 8.3 |
+| Arboretum in snow | 18.7 | 14.8 | 9.5 |
+| Three deckers in snow | 11.9 | 11 | 8.1 |
+| Jamaica Pond in snow | 5.9 | 5 | 3.5 |
+| Arboretum under the moon | 16 | 13.4 | 8.8 |
+| Three deckers under the moon | 11.7 | 11.1 | 8.3 |
+| Hyde Square under the moon | 10.7 | 9.3 | 6.4 |
+| Jamaica Pond under the moon | 8.7 | 8.1 | 7 |
+| Close-up: rhododendrons | 15.5 | 13.2 | 8.8 |
+| Close-up: Hemlock Hill | 16.7 | 15.1 | 10.6 |
+| Close-up: dogwoods | 15.2 | 13 | 8.3 |
 
-- **Two views miss the budget on High:** the Arboretum in snow (17.8 ms, about 56 frames a second) and under the moon (16.9 ms). Both are within it at Medium. The Arboretum in snow was over it before too, but had never been measured. The page lowers its resolution by itself in such places.
+- **One view misses the budget on High:** the Arboretum in snow (18.7 ms, about 53 frames a second). It is within it at Medium. The page lowers its resolution by itself in such places. Several others on High are close to the limit, and go up to about 1 ms over it when the computer is warm.
+- **Against the published version of phase 9,** measured in turn on the same machine, the thickest woods and the Arboretum in snow cost 0.1 to 0.2 ms more. Views of streets with moving cars cost 0.3 to 0.6 ms more.
 - **A warm computer is slower.** After half an hour of tests the same views took 10 to 20% longer. Measured one after the other on the same warm machine, this build and that of phase 8 were within a few percent of each other by day, in snow outside the woods and in rain at night. A clear moonlit night costs about 3 ms more than the old dark night, because the moon now casts shadows.
 - **On battery the M5 is about 15% slower** (measured in phase 8).
 - The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on the expected level in the test.
@@ -92,7 +109,7 @@ Measured with an empty cache through a server limited to the stated speed, backg
 
 | Connection | First view | Street around you in full detail | Whole map |
 |---|---|---|---|
-| 50 Mbit/s | 0.8 s, 3.0 MB | 2.7 s, 9.8 MB | 5.5 s, 26.0 MB |
-| 10 Mbit/s | 2.7 s, 3.1 MB | 8.4 s, 9.8 MB | 22.9 s, 27.8 MB |
+| 50 Mbit/s | 0.8 s, 3.1 MB | 2.7 s, 9.9 MB | 5.6 s, 26.2 MB |
+| 10 Mbit/s | 2.8 s, 3.1 MB | 8.4 s, 9.9 MB | 23.0 s, 28.0 MB |
 
-The budget is a first view within 3 s and under 15 MB. The built site is 129 MB in 375 files, and its largest file is 1.2 MB.
+The budget is a first view within 3 s and under 15 MB. The built site is 130 MB in 378 files, and its largest file is 1.3 MB.
