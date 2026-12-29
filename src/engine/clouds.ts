@@ -30,13 +30,13 @@ float field(vec2 q){float a=texture(tN,vec3(q/31000.,.13+seed)).a,b=texture(tN,v
 float dens(vec3 p,float h,float lod){vec2 q=p.xz+off;float f=field(q);float cv=clamp(mood.x*(.30+1.4*f),0.,1.);cv=mix(cv,.86+.14*f,mood.z);if(cv<.02)return 0.;
  // Each heap has a footprint. The middle of it rises highest, and all of them start at the same height, where the air cools enough for vapor to show.
  vec3 s=vec3(q.x,p.y*1.15,q.y)/3300.;s.z+=seed;vec4 n=textureLod(tN,s,0.);vec2 k=q+(vec2(n.a,textureLod(tN,s+.37,0.).a)-.5)*mix(1500.,2200.,h);
- float a=textureLod(tN,vec3(k/12500.,.37+seed),0.).r*.62+textureLod(tN,vec3(k.yx/5600.+.4,.77+seed),0.).a*.38;float c0=mix(.86,.30,cv);if(a<c0-.09)return 0.;
- vec4 e=textureLod(tN,s*4.7+vec3(0.,h*.4,0.),0.);float e2=lod<.5?textureLod(tN,s*16.,0.).b:.5;float c=rm(a+((e.g-.5)*.17+(e2-.5)*.055)*(1.-mood.z)+.012,c0,mix(1.0,.62,cv));if(c<=0.)return 0.;
+ float a=textureLod(tN,vec3(k/12500.,.37+seed),0.).r*.62+textureLod(tN,vec3(k.yx/5600.+.4,.77+seed),0.).a*.38;float c0=mix(.86,.30,cv);if(a<c0-.05)return 0.;
+ vec4 e=textureLod(tN,s*4.7+vec3(0.,h*.4,0.),0.);float e2=lod<.5?textureLod(tN,s*16.,0.).b:.5;float c=rm(a+((e.g-.5)*.10+(n.r-.5)*.07+(e2-.5)*.02)*(1.-mood.z)+.012,c0,mix(1.0,.62,cv));if(c<=0.)return 0.;
  float w=min(1.,c*1.9),top=mix(sqrt(w*(2.-w))*(.16+.36*f)+.62*f*c*c,.30+.42*c,mood.z*(1.-mood.w));float g=top-h;if(g<=0.)return 0.;float lo=smoothstep(0.,mix(.03,.14,mood.z),h);
- float d=rm(g,0.,mix(.20,.34,mood.z))*lo*smoothstep(0.,mix(.20,.10,mood.z),c);d=rm(d,(1.-n.r)*mix(.92,.62,mood.z),1.);if(d<=0.)return 0.;
- d=rm(d,mix(e.g,1.-e.g,clamp(h*6.,0.,1.))*mix(.52,.30,mood.z)*(1.-d*.6),1.);
- if(lod<.5&&d<.6){d=rm(d,(1.-e2)*.26*(1.-d*1.6),1.);}
- return min(1.,d*1.7)*mix(1.,.55,mood.z*(1.-mood.w));}
+ float d=rm(g,0.,mix(.20,.34,mood.z))*lo*smoothstep(0.,mix(.13,.10,mood.z),c);d=rm(d,(1.-n.r)*mix(.80,.62,mood.z),1.);if(d<=0.)return 0.;
+ d=rm(d,mix(e.g,1.-e.g,clamp(h*6.,0.,1.))*mix(.34,.30,mood.z)*(1.-d*.6),1.);
+ if(lod<.5&&d<.6){d=rm(d,(1.-e2)*.15*(1.-d*1.6),1.);}
+ return min(1.,d*1.7)*mix(mix(.012,1.,pow(smoothstep(0.,.40,c),1.6)),1.,mood.z)*mix(1.,.55,mood.z*(1.-mood.w));}
 `;
 const ATM = /* glsl */`const vec3 BR=vec3(5.8e-6,13.5e-6,33.1e-6);const vec3 BO=vec3(.65e-6,1.881e-6,.085e-6);
 vec3 sunAt(float alt,vec3 s){vec3 p=vec3(0,RE+alt,0);float b=dot(p,s),c=dot(p,p)-(RE-900.)*(RE-900.);if(b<0.&&b*b-c>0.)return vec3(0);float R=6420e3,L=(-b+sqrt(b*b-dot(p,p)+R*R))/14.;vec3 o=vec3(0);for(int i=0;i<14;i++){float h=max(0.,length(p+s*L*(float(i)+.5))-RE);o+=vec3(exp(-h/8000.),exp(-h/1200.),max(0.,1.-abs(h-25000.)/15000.))*L;}return exp(-(BR*o.x+3.6e-6*o.y+BO*o.z));}`;
