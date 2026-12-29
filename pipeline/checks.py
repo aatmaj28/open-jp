@@ -144,6 +144,26 @@ def addresses():
     bad = [a for a, ok in res if not ok]; return [R("20 random addresses, 10 in each neighborhood, land on the right building", "20 of 20", f"{20 - len(bad)} of 20{' (missed ' + ', '.join(bad) + ')' if bad else ''}. All {every[1]:,} addresses: {every[0] / every[1]:.1%}", not bad)]
 
 
+def lanes():
+    """The lanes of the simulated traffic against the City's street segments, which played no part in making them. One way streets come from OpenStreetMap in the site and from the City here."""
+    b = gzip.decompress((SITE / "roads.bin.gz").read_bytes()); n = int(np.frombuffer(b, "<u4", 1)[0]); h = json.loads(b[4:4 + n])["arrays"]; g = lambda k: np.frombuffer(b, "<" + h[k][0], h[k][2], 4 + n + h[k][1]) if h[k][0][-1] != "1" else np.frombuffer(b, h[k][0], h[k][2], 4 + n + h[k][1])
+    s, d, m = g("s").reshape(-1, 3), g("d").reshape(-1, 3), g("n"); o, P, D, K = 0, [], [], []
+    for i in range(len(m)):
+        q = np.vstack([s[i], s[i] + np.cumsum(d[o:o + m[i] - 1], axis=0) / 100])[:, :2]; o += m[i] - 1; L = LineString(q)
+        if L.length < 8: continue
+        t = np.arange(4, L.length - 3, 4); a, c = (shapely.get_coordinates(shapely.line_interpolate_point(L, t + e)) for e in (-.5, .5)); P.append((a + c) / 2); D.append(c - a); K.append(np.full(len(t), i))
+    P, D, K = np.vstack(P), np.vstack(D), np.concatenate(K); D /= np.linalg.norm(D, axis=1)[:, None]
+    f = gpd.read_file(RAW / "city/streets_sam.geojson", bbox=study()).explode(index_parts=False); G = [ll_geom(shapely.force_2d(x)) for x in f.geometry]; way = f.oneway.values; T = shapely.STRtree(G); a, c = T.query_nearest(shapely.points(P), max_distance=14, all_matches=False)
+    pos = np.array([G[j].project(Point(P[i])) for i, j in zip(a, c)]); at = lambda e: np.array([G[j].interpolate(min(G[j].length, max(0, p + e))).coords[0] for j, p in zip(c, pos)]); u = at(1) - at(-1); u /= np.linalg.norm(u, axis=1)[:, None] + 1e-9; dot = (u * D[a]).sum(1); one = np.array([way[j] in ("FT", "TF") for j in c]); sign = np.array([-1 if way[j] == "TF" else 1 for j in c]); ok = one & (np.abs(dot) > .85); right = (dot * sign)[ok] > 0
+    # On a two way street the lane that comes the other way has to lie on the left.
+    from scipy.spatial import cKDTree
+    left = tot = 0
+    for i, near in enumerate(cKDTree(P).query_ball_point(P, 5.5)):
+        q = [j for j in near if D[i] @ D[j] < -.94 and abs((P[j] - P[i]) @ D[i]) < 2.2]
+        if q: j = min(q, key=lambda j: np.hypot(*(P[j] - P[i]))); w = P[j] - P[i]; tot += 1; left += D[i][0] * w[1] - D[i][1] * w[0] > 0
+    return [R("Simulated cars drive the way the City's own street file says on one way streets", ">= 97% of length", f"{right.mean() * 100:.1f}% of {len(right) * 4 / 1e3:.0f} km", right.mean() >= .97), R("Simulated cars keep to the right of the cars that come toward them", ">= 99.5% of length", f"{left / tot * 100:.2f}% of {tot * 4 / 1e3:.0f} km", left / tot >= .995)]
+
+
 def site():
     """Build the site, open it, and search every file of it for things that must not be there."""
     q = subprocess.run(["npx", "vite", "build", "--logLevel", "error"], cwd=ROOT, capture_output=True, text=True)
@@ -162,7 +182,7 @@ def site():
 
 
 if __name__ == "__main__":
-    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, solid, addresses, site]
+    t0 = time.time(); F = [footprint_overlap, model_overlap, heights, terrain, stops, trees, solid, addresses, lanes, site]
     with ProcessPoolExecutor(6) as ex:
         P = [ex.submit(stand_part, EVERY[k::12]) for k in range(12)]; Q = [ex.submit(f) for f in F]; res = {f.__name__: x.result() for f, x in zip(F, Q)}; res["standing"] = standing([p.result() for p in P])
     c = res["trees"].pop(); s = res["site"].pop() if len(res["site"]) > 1 else None

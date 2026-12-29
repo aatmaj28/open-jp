@@ -14,7 +14,7 @@ export type Sight = 'first' | 'third'; const LIFT = .34; /** How far down the ca
 export const AHEAD = -.17;
 export class Walk {
   on = false; private x = 0; private y = 0; private z = 0; private head = 0; private tilt = 0; private vx = 0; private vz = 0; private ax = 0; private az = 0; private spin = 0; private last = 0; private gait = 0; readonly keys = new Set<string>(); private stick = { x: 0, y: 0 }; private pad = h('div', { id: 'stick', hidden: true, role: 'img', 'aria-label': 'Thumb stick: push to walk, all the way to run' }, h('i')); changed: (() => void)[] = [];
-  /** Which way the camera looks from: the eyes, or behind. */ sight: Sight = keep.get('sight') === 'first' ? 'first' : 'third'; hero: Hero; look: Look = LOOKS.find(l => l.id === keep.get('look')) ?? LOOKS[1]; private back = 1; private far = 0; private side = 0; private face = 0; private held = false; private touched = -1e9; private foot = 0; private low = 0; private drop = 0; private wide = 0; /** How far back the visitor has scrolled the camera. */ private zoom = 1; private rolled = -1e9;
+  /** Which way the camera looks from: the eyes, or behind. */ sight: Sight = keep.get('sight') === 'first' ? 'first' : 'third'; hero: Hero; look: Look = LOOKS.find(l => l.id === keep.get('look')) ?? LOOKS[1]; private back = 1; private far = 0; private side = 0; /** How much higher the camera stands where a bank or a wall behind leaves no room. */ private high = 0; private rise = 0; private look2 = 0; private face = 0; private held = false; private touched = -1e9; private foot = 0; private low = 0; private drop = 0; private wide = 0; /** How far back the visitor has scrolled the camera. */ private zoom = 1; private rolled = -1e9;
   /** Running on without Shift, after two quick taps of W. */ private dash = false; private tapped = -1e9; private full = false; /** Set while the streets ahead are still loading. */ wait = false;
   /** Day and, in live view, the real temperature. They decide what the character wears. */ day: () => { when: Date; temp?: number | null } = () => ({ when: new Date() }); /** True while something else sets the lens. */ lens: () => boolean = () => false;
   constructor(private cam: THREE.PerspectiveCamera, private canvas: HTMLElement, private solid: Solid, private leaveBy: () => void) {
@@ -40,9 +40,9 @@ export class Walk {
   dressed(s?: Season) { const d = this.day(); this.hero.wear(this.look, s ?? dress(d.when, d.temp)); }
   /** Stand here, or on the nearest free spot, facing a compass direction in radians. */
   start(x: number, z: number, head: number, tilt = 0) {
-    let at: [number, number] | null = null; for (let r = 0; r < 60 && !at; r += r < 6 ? 1 : 3) for (let a = 0; a < (r ? 12 : 1); a++) { const u = x + Math.cos(a * .5236) * r, v = z + Math.sin(a * .5236) * r; if (this.free(u, v)) { at = [u, v]; break; } } [this.x, this.z] = at ?? [x, z];
+    let at: [number, number] | null = null; for (let r = 0; r < 600 && !at; r += r < 6 ? 1 : r < 60 ? 3 : 15) for (let a = 0, n = r > 60 ? 30 : 12; a < (r ? n : 1); a++) { const u = x + Math.cos(a / n * Math.PI * 2) * r, v = z + Math.sin(a / n * Math.PI * 2) * r; if (this.free(u, v)) { at = [u, v]; break; } } [this.x, this.z] = at ?? [x, z];
     this.y = this.solid.floor(this.x, this.z, 1e9); { const g = this.solid.floor(this.x, this.z, this.y - 2.2); if (this.y - g > 2.2) this.y = g; } this.head = this.face = -head; this.tilt = tilt; this.vx = this.vz = this.ax = this.az = this.spin = this.last = this.drop = 0; this.foot = this.low = this.y; this.dash = this.full = this.wait = false; this.touched = -1e9; this.dressed(); this.hero.put(this.pose(0));
-    if (!this.on) { this.on = true; this.back = this.sight === 'third' && calm() ? 1 : 0; this.far = 0; this.side = 0; this.wide = 0; this.pad.hidden = !matchMedia('(pointer: coarse)').matches; document.body.classList.add('walk'); for (const f of this.changed) f(); } this.hero.group.visible = true; this.place(0);
+    if (!this.on) { this.on = true; this.back = this.sight === 'third' && calm() ? 1 : 0; this.far = this.side = this.wide = this.high = this.rise = 0; this.pad.hidden = !matchMedia('(pointer: coarse)').matches; document.body.classList.add('walk'); for (const f of this.changed) f(); } this.hero.group.visible = true; this.place(0);
   }
   /** Not in the water, not inside a building and not against a wall. */
   free(x: number, z: number) { if (this.solid.wet(x, z)) return false; const g = this.solid.floor(x, z, this.solid.floor(x, z, 1e9) < 1e8 ? this.ground(x, z) + STEP : 1e9), [a, b] = this.solid.push(x, g, z, R); return Math.hypot(a - x, b - z) < .05 && !this.inside(x, z); }
@@ -78,18 +78,21 @@ export class Walk {
     if (this.hero.mesh) this.hero.step(this.pose(dt), dt); this.solid.warm(this.x, this.z); this.place(dt); return L > 1e-3 || Math.abs(this.spin) > .01;
   }
   /** How the camera stands: how far behind, and whether something keeps it closer than it would like. Used by the tests. */
-  get view() { return { back: this.back, far: this.far, side: this.side, want: this.want }; } private want = 0; private P = new THREE.Vector3(); private D = new THREE.Vector3(); private E = new THREE.Vector3();
+  get view() { return { high: this.high, back: this.back, far: this.far, side: this.side, want: this.want }; } private want = 0; private P = new THREE.Vector3(); private D = new THREE.Vector3(); private E = new THREE.Vector3();
   private place(dt: number) {
     const { cam, P, D, E } = this, third = this.sight === 'third', goal = third ? 1 : 0; if (this.back !== goal) { const d = calm() ? 1 : dt / .55; this.back = goal ? Math.min(1, this.back + d) : Math.max(0, this.back - d); } const b = smooth(0, 1, this.back), V = this.speed, bob = calm() || V < .1 ? 0 : Math.abs(Math.sin(this.gait * 2.1)) * .022 * (1 - b), fast = smooth(WALK + .4, RUN - .4, V);
     // The lens: wider on tall screens, so that a phone shows enough of the street, and a little wider at a run.
     if (!this.lens()) { const base = clamp(2 * Math.atan(Math.tan(.36) / Math.max(.4, cam.aspect)) * 180 / Math.PI, 52, 68), want = base + 5 * this.wide; this.wide += (fast - this.wide) * (1 - Math.exp(-dt * 3)); if (Math.abs(cam.fov - want) > .02) { cam.fov = want; cam.updateProjectionMatrix(); } }
     const ct = Math.cos(this.tilt), n = Math.sin(this.head), c = Math.cos(this.head); D.set(-n * ct, Math.sin(this.tilt), -c * ct); P.set(this.x, this.y + EYE + bob, this.z);
-    if (b > 0) {
+    let dip = 0; if (b > 0) {
       const L = b * (4.7 + .8 * this.wide) * (cam.aspect < .8 ? 1.12 : 1) * this.zoom, E0 = P.y - .06 * b, off = b * .34 * smooth(.5, .9, cam.aspect), sideTo = this.solid.sweep(P.x, E0, P.z, P.x + c * off, E0, P.z - n * off, .28) * off; this.side += (sideTo - this.side) * (sideTo < this.side ? 1 : 1 - Math.exp(-dt * 5)); E.set(P.x + c * this.side, E0, P.z - n * this.side); this.want = L;
       // Straight back from the shoulder as far as nothing solid is in the way. It comes in at once and goes out slowly.
-      const free = this.solid.sweep(E.x, E.y, E.z, E.x - D.x * L, E.y - D.y * L + LIFT * b, E.z - D.z * L, .2) * L; this.far = free < this.far ? free : Math.min(free, this.far + (free - this.far) * (dt ? 1 - Math.exp(-dt * (this.back < 1 ? 14 : 4.5)) : 0)); const t = L ? this.far / L : 0; P.set(E.x - D.x * this.far, E.y - D.y * this.far + LIFT * b * t, E.z - D.z * this.far);
-    } else { this.far = this.side = this.want = 0; }
-    cam.position.copy(P); cam.rotation.set(this.tilt, this.head, 0, 'YXZ'); this.hero.fade = smooth(.45, .95, this.far); this.hero.group.visible = this.on && b > 0; U.uPeek.value.set(this.x, this.y + 1.05, this.z, this.on ? b : 0);
+      const back = (up: number) => this.solid.sweep(E.x, E.y, E.z, E.x - D.x * L, E.y - D.y * L + (LIFT + up) * b, E.z - D.z * L, .2) * L, room = 1 - smooth(-.02, .2, this.tilt);
+      // With too little room behind, it looks for a way over. Someone who looks up at the sky keeps it low.
+      if (this.back === 1 && (this.look2++ % 5 === 0 || !dt)) { let u = 0, best = back(0); if (best < L * (this.rise ? .85 : .62) && room > .2) for (const k of [1, 2, 3.2]) { const f = back(k * room); if (f > best + .35) { best = f; u = k * room; } if (best > L * .85) break; } this.rise = u; } this.high += (this.rise * room - this.high) * (dt ? 1 - Math.exp(-dt * 4.5) : 1); const up = LIFT + this.high;
+      const free = back(this.high); this.far = free < this.far ? free : Math.min(free, this.far + (free - this.far) * (dt ? 1 - Math.exp(-dt * (this.back < 1 ? 14 : 4.5)) : 0)); const t = L ? this.far / L : 0; P.set(E.x - D.x * this.far, E.y - D.y * this.far + up * b * t, E.z - D.z * this.far); dip = this.far > .2 ? Math.atan2(this.high * b * t, this.far) * .85 : 0;
+    } else { this.far = this.side = this.want = this.high = this.rise = 0; }
+    cam.position.copy(P); cam.rotation.set(this.tilt - dip, this.head, 0, 'YXZ'); this.hero.fade = smooth(.45, .95, this.far); this.hero.group.visible = this.on && b > 0; U.uPeek.value.set(this.x, this.y + 1.05, this.z, this.on ? b : 0);
   }
 }
 export { typing };

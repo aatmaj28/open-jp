@@ -123,7 +123,9 @@ export class App {
     const t = this.sight(d); this.go([t.x, -t.z, 1.65, head, 2]); this.then = () => this.step();
   }
   private then: (() => void) | null = null;
-  private step() { const { cam } = this.w, d = cam.getWorldDirection(new THREE.Vector3()); const a = Math.atan2(d.x, -d.z), t = this.walk.sight === 'third' ? AHEAD : Math.max(-.5, Math.min(.5, Math.asin(d.y))); this.walk.start(cam.position.x, cam.position.z, a, t); const f = this.clearing(a); if (f !== a) this.walk.start(this.walk.spot.x, this.walk.spot.z, f, this.walk.sight === 'third' ? AHEAD : 0); }
+  private step() { const { cam } = this.w, d = cam.getWorldDirection(new THREE.Vector3()); const a = Math.atan2(d.x, -d.z), t = this.walk.sight === 'third' ? AHEAD : Math.max(-.5, Math.min(.5, Math.asin(d.y))); this.walk.start(cam.position.x, cam.position.z, a, t); const f = this.clearing(a); if (f !== a) this.walk.start(this.walk.spot.x, this.walk.spot.z, f, this.walk.sight === 'third' ? AHEAD : 0);
+    // The outlines of the houses tell whether this spot is indoors. They load the first time someone walks.
+    if (!this.homes.ready) this.homes.load().then(() => { const s = this.walk.spot; if (this.walk.on && this.walk.inside(s.x, s.z)) this.walk.start(s.x, s.z, this.walk.heading, this.walk.pitch); }).catch(() => {}); }
   /** The way to face from here: straight on, unless that is a wall. Then the nearest direction with some street ahead. */
   private clearing(a: number) { const p = this.walk.eyes, free = (h: number) => { let L = 0; for (const q of [4, 8, 14, 22]) { if (!this.solid.open(p.x, p.y - .3, p.z, p.x + Math.sin(h) * q, p.y - .3, p.z - Math.cos(h) * q)) break; L = q; } return L; }; if (free(a) >= 8) return a; let b = a, best = -1e9; for (let i = -8; i < 8; i++) { const h = a + i * Math.PI / 8, v = free(h) - Math.abs(i) * .9; if (v > best) { best = v; b = h; } } return b; }
   /** Leave the street and look down on it from a little above. */
