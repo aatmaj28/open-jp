@@ -160,7 +160,7 @@ Most of the building details come from the colour photographs taken since 1985. 
 - **Distant shadows** come from one wide shadow map that is redrawn only when the sun moves.
 - **Quality picks itself from the frames that reach the screen.** In this phase the page started at Medium (phase 5 changed that, see below). After six smooth seconds it tries High once and goes back if that is too slow. After three slow seconds it steps down, and lowers the resolution last. The graphics chip has its own timer, but a chip with little to do slows itself down, and that made the page drop to Low while it was running perfectly.
 - **The ring beyond the box is simplified on purpose.** Land height is from the USGS 3DEP model and land cover from NLCD 2021. Boston buildings come from the City's building parts, with 73 taller ones outside Boston from OpenStreetMap. Other buildings outside Boston are left out because no height source was found for them. Trees there are a texture, not single trees: the share of ground they cover is the share measured for the same cover class inside the map.
-- **The Arboretum outline was OpenStreetMap's** in this phase, because the official boundary layer downloads without shapes. Phase 5 replaced it, see below.
+- **The Arboretum outline was OpenStreetMap's** in this phase, because the official boundary layer downloads without shapes. It is still what decides which tiles are built.
 - **Rings in the City ground plan were being filled in.** The plan draws the path round a pond as two outlines, one inside the other. Both were filled, which paved the shore of Jamaica Pond, whole courtyards and much of Forest Hills Cemetery. Outlines inside another outline are now holes. Most of the larger holes read as planted ground in the infrared photograph.
 - **Lawns were too often drawn as bare soil.** The photograph was taken in early spring, when resting grass gives a weak signal. The dividing line now sits just above the reading of plain paving.
 - **Round corner towers get real cones.** The roof tool only fits flat planes and bent these roofs into twisted caps. On 62 houses the laser points fall away evenly from a peak, so a cone is built there with the measured peak and eave. Towers without that pattern were left as they were.
@@ -181,7 +181,8 @@ Most of the building details come from the colour photographs taken since 1985. 
 - The Arnold Arboretum of Harvard University gave written permission to use its plant, path and boundary data on the public site. The one condition is full credit. Recorded December 27, 2026.
 - The credit, with a link to <https://arboretum.harvard.edu>, stands in the About panel, the README and on every Arboretum plant card.
 - **The switch.** `"arboretum"` in `config.json` turns the layer off for a build. With it off, no Arboretum record reaches the site: trees the laser survey also saw keep a plain shape without a name, and the rest are not drawn. Visitors have the same switch under Layers.
-- The official boundary layer still downloads without shapes. The Arboretum's own property layer has them, so that is what is used now.
+- **Only what the site shows is published.** The map tiles carry each plant's name, family, accession number, year planted, place and size, and the mulch paths. The records as downloaded stay out of the repository. A separate file with the outline and path names was dropped before publishing, because the site never read it.
+- A notice beside the tiles, the README and the license all say that this data belongs to the Arnold Arboretum of Harvard University, is used with permission and is not covered by the MIT license.
 
 ### Landmarks
 

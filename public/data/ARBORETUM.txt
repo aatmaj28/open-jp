@@ -1,0 +1,14 @@
+Arnold Arboretum data
+
+This data belongs to the Arnold Arboretum of Harvard University
+(https://arboretum.harvard.edu). It is used here with permission. It is not
+covered by the MIT license of this project's code.
+
+What it is: the plants of the Arboretum in the map tiles (public/data/full/*.bin.gz),
+with the name, family, accession number, year planted, place and size that the
+site shows for each, and the mulch paths drawn in the ground of the same tiles.
+The tiles also hold data of other sources, which keep their own terms. README.md
+lists them all.
+
+The permission is for this site. To use the Arboretum's data anywhere else, ask
+the Arnold Arboretum.

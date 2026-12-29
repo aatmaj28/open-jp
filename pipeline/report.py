@@ -41,7 +41,7 @@ WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets, sidew
         ("Boston Planning Department", ("model_BOS_D_6", "groundplan_BOS_D_6"), "3D building models and the ground plan", "https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download"),
         ("USGS 3D Elevation Program", ("lidar", "terrain"), "Laser survey flown in 2021: ground, roof and tree heights", "https://www.usgs.gov/3d-elevation-program"),
         ("OpenStreetMap contributors", ("osm",), "Paths, tracks, platforms, water, shop names and street furniture", "https://www.openstreetmap.org/copyright"),
-        ("Arnold Arboretum of Harvard University", ("arboretum_plants",), "Plants, paths and boundary, used with written permission", "https://arboretum.harvard.edu"),
+        ("Arnold Arboretum of Harvard University", ("arboretum_plants",), "Plants and paths, used with written permission", "https://arboretum.harvard.edu"),
         ("MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts", ("state_buildings",), "Building outlines outside Boston, and aerial photographs used only for measuring", "https://www.mass.gov/orgs/massgis-bureau-of-geographic-information"),
         ("National Land Cover Database, USGS and MRLC", ("outside_landcover",), "Where woods, open land, water and towns lie beyond the map, with land heights from the USGS elevation service", "https://www.mrlc.gov"),
         ("MBTA and MassDOT", ("gtfs",), "Stops, stations, routes and live vehicles", "https://www.mbta.com/developers"),
@@ -51,7 +51,7 @@ WHAT = [("City of Boston", ("parcels", "trees", "streetlights"), "Streets, sidew
 LIVE = [("National Weather Service", "Weather now, measured at Logan Airport", "Public domain (US government)", "https://www.weather.gov/documentation/services-web-api"),
         ("Open-Meteo", "Snow depth, and the weather when the airport does not answer", "CC BY 4.0", "https://open-meteo.com")]
 TERMS = {"City of Boston": "https://opendatacommons.org/licenses/pddl/1-0/", "Boston Planning Department": "https://opendatacommons.org/licenses/pddl/1-0/", "OpenStreetMap contributors": "https://opendatacommons.org/licenses/odbl/1-0/", "MBTA and MassDOT": "https://www.mass.gov/files/documents/2017/10/27/develop_license_agree_0.pdf", "Bluebikes": "https://bluebikes.com/data-license-agreement", "Open-Meteo": "https://creativecommons.org/licenses/by/4.0/"}
-SHORT = {"arboretum_plants": "Copyright Harvard, shown by permission with full credit"}
+SHORT = {"arboretum_plants": "Belongs to the Arnold Arboretum of Harvard University, used with permission. Not covered by the MIT license"}
 out = [dict(name=n, what=w, licence=SHORT.get(ks[0], m[ks[0]]["licence"]), link=u, date=f"{datetime.date.fromisoformat(m[ks[0]]['downloaded']):%B %-d, %Y}") for n, ks, w, u in WHAT if ks[0] in m and (CFG["arboretum"] or "arboretum" not in ks[0])] + [dict(name=n, what=w, licence=l, link=u) for n, w, l, u in LIVE]
 for o in out:
     if o["name"] in TERMS: o["terms"] = TERMS[o["name"]]

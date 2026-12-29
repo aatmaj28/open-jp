@@ -83,6 +83,8 @@ Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather servi
 
 ## The Arboretum layer
 
+**This data belongs to the Arnold Arboretum of Harvard University, is used with permission, and is not covered by the MIT license.** The permission is for this site. To use the data anywhere else, ask the [Arboretum](https://arboretum.harvard.edu). Only what the site shows is published: the name, family, accession number, year planted, place and size of each plant, inside the map tiles in [public/data/full/](public/data/full/), with a [notice](public/data/full/ARBORETUM.txt) beside them. The full records are not in this repository.
+
 The layer is on. To build the site without it, set `"arboretum": false` in [config.json](config.json) and rebuild the data:
 
 ```
@@ -109,7 +111,7 @@ node tools/solid.mjs  checks.py  report.py
 
 | Source | Used for | Terms |
 |---|---|---|
-| [Arnold Arboretum of Harvard University](https://arboretum.harvard.edu) | Plants, paths and boundary of the Arboretum | Copyright Harvard. Used with written permission and full credit. Not free to reuse from here |
+| [Arnold Arboretum of Harvard University](https://arboretum.harvard.edu) | Plants and paths of the Arboretum | Belongs to the Arnold Arboretum of Harvard University. Used with permission. Not covered by the MIT license |
 | [City of Boston](https://data.boston.gov) | Streets, trees, lamps, poles, hydrants, signals, addresses and property records | [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/) |
 | [Boston Planning Department](https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download) | 3D building models and the ground plan | [PDDL 1.0](https://opendatacommons.org/licenses/pddl/1-0/) |
 | [U.S. Geological Survey, 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) | Laser survey of 2021 and land heights | Public domain |
@@ -131,4 +133,4 @@ Open JP is not run or endorsed by any of them.
 
 ## License
 
-The code is under the [MIT license](LICENSE). The data in [public/data/](public/data/) is not: each part keeps the terms of its source in the table above. Parts made from OpenStreetMap stay under the ODbL. The Arboretum's records are shown here by permission, so ask the Arboretum before you use them elsewhere.
+The code is under the [MIT license](LICENSE). The data in [public/data/](public/data/) is not: each part keeps the terms of its source in the table above. Parts made from OpenStreetMap stay under the ODbL. The Arboretum's plant and path data belongs to the Arnold Arboretum of Harvard University, is used with permission, and is not covered by the MIT license.

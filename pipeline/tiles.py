@@ -11,7 +11,7 @@ def one(ij):
 
 
 if __name__ == "__main__":
-    (SITE / "full").mkdir(parents=True, exist_ok=True); T = [t for t, d in grid().items() if d]; keep = {f"{i}_{j}.bin.gz" for i, j in T}
+    (SITE / "full").mkdir(parents=True, exist_ok=True); T = [t for t, d in grid().items() if d]; keep = {f"{i}_{j}.bin.gz" for i, j in T} | {"ARBORETUM.txt"}
     for f in (SITE / "full").iterdir():
         if f.name not in keep: f.unlink()
     with ProcessPoolExecutor(6) as ex: s = list(ex.map(one, T))
