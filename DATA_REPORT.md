@@ -236,7 +236,7 @@ In these 36 buildings a hole in the walls or roof is covered by giving the surfa
 | Every chimney and rooftop unit is bedded in a roof and clears the roof beside it | none unsupported | 0 faults in 13,281 | yes |
 | Every cornice has a wall behind it, and every part touches its building | none detached | 0 faults in 509,379 places tested | yes |
 | 20 random addresses, 10 in each neighborhood, land on the right building | 20 of 20 | 20 of 20. All 10,579 addresses: 99.4% | yes |
-| No owner names, mailing addresses, emails or keys in the built site | none | none in 375 files (129 MB) | yes |
+| No owner names, mailing addresses, emails or keys in the built site | none | none in 376 files (129 MB) | yes |
 | Trees drawn in the browser against trees in the area's data | equal | 93,075 of 93,075, of which 71,001 found by lidar and 434 from OpenStreetMap | yes |
 | The built site opens without errors | none | none | yes |
 | No building floats: lowest wall edge against the ground beside it | at most 0.5 m above ground | 0 of 12793 buildings float, highest gap -0.25 m (below zero means set into the ground) | yes |
@@ -250,11 +250,11 @@ Run by `tools/live.mjs` with real MBTA, Bluebikes and weather answers, so the re
 | Check | Result | Passed |
 |---|---|---|
 | Going live starts all four feeds | 29 vehicles on the map, feeds ok, ok, ok, ok | yes |
-| Vehicles move without jumps | 3002 frames, 7096 m driven in all, largest step beyond 45 m a second: 0.00 m | yes |
-| Vehicles do not roll backwards | largest 0.06 m in one frame | yes |
-| Vehicles are drawn where they were reported | median 19.5 m to the nearest report before or after that moment, 90% within 43.0 m, 665 samples | yes |
+| Vehicles move without jumps | 3002 frames, 7095 m driven in all, largest step beyond 45 m a second: 0.00 m | yes |
+| Vehicles do not roll backwards | largest 0.00 m in one frame | yes |
+| Vehicles are drawn where they were reported | median 19.5 m to the nearest report before or after that moment, 90% within 43.4 m, 667 samples | yes |
 | A vehicle card gives route, destination and next stop | × / Bus 15 to Fields Corner / Bus number 1818 / FollowSit inside / Next stop / At Ruggles now / On board | yes |
-| Following keeps the vehicle in view | 25 m away | yes |
+| Following keeps the vehicle in view | 24 m away | yes |
 | Riding puts the visitor inside the vehicle | true | yes |
 | Escape gets off | yes | yes |
 | Riding goes on underground | train O-548D6184 | yes |
@@ -262,13 +262,13 @@ Run by `tools/live.mjs` with real MBTA, Bluebikes and weather answers, so the re
 | A dock card counts bikes, electric bikes and empty docks | × / Roxbury Crossing T Stop - Columbus Ave at Tremont St / Bluebikes dock / Bikes / 7 / Electric bikes / 2 / Empty docks | yes |
 | Never more than 20 questions a minute to the MBTA | most in any minute: 12, also while opening 25 stops in 9 seconds | yes |
 | Vehicles are asked for in one call | 15 calls | yes |
-| A hidden tab asks for nothing, and starts again when shown | 0 questions in 14 s hidden, 4 within 2 s of coming back | yes |
+| A hidden tab asks for nothing, and starts again when shown | 0 questions in 14 s hidden, 1 within 2 s of coming back | yes |
 | Choosing another time hides the real vehicles and stops asking | 0 vehicles, button says "Go live" | yes |
 | No errors on the page | none | yes |
 | Rush hour: going live starts all four feeds | 85 vehicles on the map, feeds ok, ok, ok, ok | yes |
-| Rush hour: vehicles move without jumps | 3002 frames, 18252 m driven in all, largest step beyond 45 m a second: 0.14 m (O-548D654B) | yes |
+| Rush hour: vehicles move without jumps | 3002 frames, 18234 m driven in all, largest step beyond 45 m a second: 0.00 m | yes |
 | Rush hour: vehicles do not roll backwards | largest 0.01 m in one frame | yes |
-| Rush hour: vehicles are drawn where they were reported | median 10.2 m to the nearest report before or after that moment, 90% within 39.7 m, 2084 samples | yes |
+| Rush hour: vehicles are drawn where they were reported | median 10.2 m to the nearest report before or after that moment, 90% within 39.0 m, 2083 samples | yes |
 | Rush hour: a vehicle card gives route, destination and next stop | × / Bus 8 to Kenmore / Bus number 1833 / FollowSit inside / Next stop / At Ruggles St @ Huntington Ave now / On board | yes |
 | Rush hour: following keeps the vehicle in view | 26 m away | yes |
 | Rush hour: riding puts the visitor inside the vehicle | true | yes |
@@ -288,13 +288,13 @@ Run by `tools/live.mjs` with real MBTA, Bluebikes and weather answers, so the re
 | With no weather source, the page says so | 11:35 PM in Boston No weather source is answering, so the sky is a plain one. Asking again shortly. Trains and buses | yes |
 | A position older than 90 seconds is faded and says so | 12 of 29 old, drawn at 42%. "Its position is old: last heard 8 minutes ago. It is drawn faded where it was then." | yes |
 | With the MBTA feed down, the page says so and the rest works | The MBTA feed is not answering. The rest of the map still works. | yes |
-| It recovers by itself | 29 on the map. Updated 9 seconds ago. | yes |
+| It recovers by itself | 29 on the map. Updated 0 seconds ago. | yes |
 | When the feed stops later, it says when it was last heard | The MBTA feed is not answering. Last heard at 11:35 PM. The rest of the map still works. | yes |
 | No errors with a feed down | none | yes |
-| On a crowded wifi the vehicles keep coming, less often, and the page says why | 27 vehicles, shown 34 s behind. 29 on the map. Updated 2 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, th | yes |
+| On a crowded wifi the vehicles keep coming, less often, and the page says why | 27 vehicles, shown 34 s behind. 29 on the map. Updated 3 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, th | yes |
 | It does not press on when refused | 2 refusals in 150 seconds, 12 questions in all, most in any minute 7 | yes |
 | A stop card opened at a full moment says when arrivals will come | Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan | yes |
-| With nothing left for this page, vehicles fade where they were last heard and the reason stays | 27 of 27 faded. 27 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated a | yes |
+| With nothing left for this page, vehicles fade where they were last heard and the reason stays | 29 of 29 faded. 29 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated a | yes |
 | When the others leave, it recovers by itself | 32 vehicles again after 9 s | yes |
 | No errors on a crowded wifi | none | yes |
 | With the proxy, a crowded wifi is not noticed | 29 vehicles, 2 questions to the MBTA by the page, 4 by the proxy | yes |

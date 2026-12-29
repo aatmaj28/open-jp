@@ -7,17 +7,17 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "3002 frames, 7096 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "3002 frames, 7095 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.06 m in one frame"
+  "result": "largest 0.00 m in one frame"
  },
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 43.0 m, 665 samples"
+  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 43.4 m, 667 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -27,7 +27,7 @@
  {
   "check": "Following keeps the vehicle in view",
   "ok": true,
-  "result": "25 m away"
+  "result": "24 m away"
  },
  {
   "check": "Riding puts the visitor inside the vehicle",
@@ -67,7 +67,7 @@
  {
   "check": "A hidden tab asks for nothing, and starts again when shown",
   "ok": true,
-  "result": "0 questions in 14 s hidden, 4 within 2 s of coming back"
+  "result": "0 questions in 14 s hidden, 1 within 2 s of coming back"
  },
  {
   "check": "Choosing another time hides the real vehicles and stops asking",
@@ -87,7 +87,7 @@
  {
   "check": "Rush hour: vehicles move without jumps",
   "ok": true,
-  "result": "3002 frames, 18252 m driven in all, largest step beyond 45 m a second: 0.14 m (O-548D654B)"
+  "result": "3002 frames, 18234 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Rush hour: vehicles do not roll backwards",
@@ -97,7 +97,7 @@
  {
   "check": "Rush hour: vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 10.2 m to the nearest report before or after that moment, 90% within 39.7 m, 2084 samples"
+  "result": "median 10.2 m to the nearest report before or after that moment, 90% within 39.0 m, 2083 samples"
  },
  {
   "check": "Rush hour: a vehicle card gives route, destination and next stop",
@@ -197,7 +197,7 @@
  {
   "check": "It recovers by itself",
   "ok": true,
-  "result": "29 on the map. Updated 9 seconds ago."
+  "result": "29 on the map. Updated 0 seconds ago."
  },
  {
   "check": "When the feed stops later, it says when it was last heard",
@@ -212,7 +212,7 @@
  {
   "check": "On a crowded wifi the vehicles keep coming, less often, and the page says why",
   "ok": true,
-  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 2 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
+  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 3 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
  },
  {
   "check": "It does not press on when refused",
@@ -227,7 +227,7 @@
  {
   "check": "With nothing left for this page, vehicles fade where they were last heard and the reason stays",
   "ok": true,
-  "result": "27 of 27 faded. 27 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 60 seconds."
+  "result": "29 of 29 faded. 29 on the map. Updated 2 minutes ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 60 seconds."
  },
  {
   "check": "When the others leave, it recovers by itself",
