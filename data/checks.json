@@ -62,8 +62,8 @@
  {
   "check": "Every cornice has a wall behind it, and every part touches its building",
   "limit": "none detached",
-  "result": "0 faults in 509,379 places tested",
-  "ok": true
+  "result": "1 faults in 509,379 places tested: 38 Highland Ave",
+  "ok": false
  },
  {
   "check": "20 random addresses, 10 in each neighborhood, land on the right building",
@@ -86,20 +86,20 @@
  {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 378 files (130 MB)",
+  "result": "none in 401 files (132 MB)",
   "ok": true
  },
  {
   "check": "Trees drawn in the browser against trees in the area's data",
   "limit": "equal",
-  "result": "93,075 of 93,075, of which 71,001 found by lidar and 434 from OpenStreetMap",
-  "ok": true
+  "result": "-1 of 93,075, of which 71,001 found by lidar and 434 from OpenStreetMap",
+  "ok": false
  },
  {
   "check": "The built site opens without errors",
   "limit": "none",
-  "result": "none",
-  "ok": true
+  "result": "/localhost:5181/?shot=1&dpr=1\nCall log:\n  - navigating to \"http://localhost:5181/?shot=1&dpr=1\", waiting until \"load\"\n\n    at tools/count.mjs:5:9 {\n  log: [\n    '  - navigating to \"http://localhost:5181/?shot=1&dpr=1\", waiting until \"load\"'\n  ],\n  name: 'Error'\n}\n\nNode.js v24.21.0\n",
+  "ok": false
  },
  {
   "check": "No building floats: lowest wall edge against the ground beside it",
