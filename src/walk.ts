@@ -37,6 +37,8 @@ export class Walk {
   /** Choose another character. */
   wear(l: Look) { this.look = l; keep.set('look', l.id); this.dressed(); for (const f of this.changed) f(); }
   /** Clothes for the day. */
+  /** Have the character made before the first step. */
+  prepare() { if (!this.on) { const d = this.day(); this.hero.ready(this.look, dress(d.when, d.temp)); } }
   dressed(s?: Season) { const d = this.day(); this.hero.wear(this.look, s ?? dress(d.when, d.temp)); }
   /** Stand here, or on the nearest free spot, facing a compass direction in radians. */
   start(x: number, z: number, head: number, tilt = 0) {

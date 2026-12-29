@@ -287,7 +287,7 @@ Low is what an M1 laptop and many phones start with, so it was compared side by 
 Everything it needs is one file of 103 KB, read when search is opened. No address or name leaves the browser. It forgives one or two wrong letters.
 
 ### Walking
-Walls, steps and porches are read from the shapes that are drawn, so what can be seen is what can be felt. Eye height is 1.65 m. A walker cannot enter buildings or water, drop more than 1.6 m, or step up more than 55 cm.
+Walls, steps and porches are read from the shapes that are drawn, so what can be seen is what can be felt. Eye height is 1.65 m. A walker cannot enter buildings or water, drop more than 1.6 m, or step up more than 55 cm. Speeds and the camera were changed in phase 10.
 
 ### Links
 A link holds the camera to the centimeter, the time to the minute, and the layers. It holds nothing about the visitor. A broken link opens the map at the start.
@@ -296,7 +296,7 @@ A link holds the camera to the centimeter, the time to the minute, and the layer
 
 ### Simulated, and labelled so
 
-- **People** walk, run and cycle on recorded ways only: OpenStreetMap's sidewalks, crosswalks and paths (311 km). Nobody walks or rides in the street, so they are never mixed up with the MBTA's real vehicles. `pipeline/walks.py` shifts each line by up to 2 m so that nobody passes through a tree, a pole or a wall.
+- **People** walk, run and cycle on recorded ways only: OpenStreetMap's sidewalks, crosswalks and paths (311 km). (Since phase 10 there are also simulated cars and cyclists on the streets, see below.) `pipeline/walks.py` shifts each line by up to 2 m so that nobody passes through a tree, a pole or a wall.
 - **How many** are out is an estimate, not a count: about one person for every 260 m of quiet sidewalk at the busiest hour, up to ten times that near shops and stations, fewer at night, in winter, in rain and in snow. Runners keep to the path around Jamaica Pond and to other park paths, cyclists to paths open to bikes.
 - **Nobody is real.** Faces, clothes, hair and skin are drawn by lot.
 - **In live view** a simulated person fades away before a real bus reaches the crosswalk they are on.
@@ -353,6 +353,55 @@ Twelve fixed cameras (`cameras.json`) at 1600×900 on High, and three of them at
 - **Before publishing, the whole git history was searched**, not only the current files: 1,886 versions of files. No key, token, email, owner name, mailing address or reference photo was found in them. The checks were then run on a build from a fresh clone.
 - **The MBTA key is a secret at Cloudflare.** It is not in the code, in the settings of the repository or in anything a browser receives. If the proxy does not answer, the page asks the MBTA itself for the next five minutes before it tries the proxy again.
 - **The code is under the MIT license, the data is not.** See the README.
+
+## Walking like a game (phase 10)
+
+### Walking, running and the camera
+
+- **Third person is the default**, and the last choice is remembered on the device. V or the View button changes it, in 0.55 s, along a smooth curve. With reduced motion switched on it changes at once.
+- **Speeds:** 2.2 m/s for a walk and 6 m/s for a run. Reaching a run takes about 0.4 s and stopping about half a second. Steep slopes and stairs slow the walker down by up to about half. Backward steps in first person are a little slower.
+- **Nobody passes through anything while running.** A step is cut into pieces of 12 cm at most, and each piece is checked against the same walls, trees, poles, fences and parked cars as before.
+- **A run waits for the streets.** If the block ahead has not arrived, the walker slows down in time and stops at its edge until it has. With a normal connection this is hard to notice.
+- **The camera** follows about 5 m behind. A ball of 20 cm is moved from the character to the camera, and where it meets a wall, a trunk or the ground, the camera stops short of it. Where a bank behind leaves no room, the camera rises over it. It stays above the water of the pond.
+- **Leaves do not stop the camera.** With crowns treated as solid, the camera was pushed into the character's back on every street with trees. Instead, the leaves between the camera and the character thin out. Trunks and thick bushes still stop it.
+- **A drop** of up to 1.6 m is now a short fall. Before, the walker slid down at once.
+
+### The character
+
+- **An original person,** shaped in code from soft volumes and not from a downloaded model or a portrait. There are six looks. Their names are colors from the area: Brick, Pond, Moss, Lilac, Slate and Mustard.
+- **The clothes follow the day shown:** coat, hat and boots from November 10 to April 4, light clothes from May 28 to September 21, a hooded sweater between. In live view the measured temperature decides instead: a coat under 8 °C, light clothes from 20 °C.
+- **Feet are placed, not played back.** Each foot is set on the ground, a step or a slope and stays there until it lifts, so stairs, slopes and turns need no separate recordings. While a foot is down it slips by about 6 cm/s at a walk of 2.2 m/s and about 13 cm/s at a run of 6 m/s (medians, measured at the joints).
+
+### Simulated cars and cyclists
+
+Every moving car and every cyclist is simulated. Only MBTA vehicles in live view are real. The About panel says so, and so does the card that opens when one is clicked. They carry no route number, line color or label. They can be switched off under Layers.
+
+| What | From a record | Estimated or by lot |
+|---|---|---|
+| Where a lane runs | Streets, one way streets and number of lanes from OpenStreetMap, the edge of the paving and the painted middle line from the City | The exact place of a lane between them |
+| Traffic lights | Which corners have one (OpenStreetMap) | How long a light stays green: 19 s, then 3.5 s of yellow and 2.2 s with all sides on red. The City publishes no timing |
+| Stop signs | Those in OpenStreetMap, and only those are drawn | At a corner without a recorded sign the smaller street stops, and equal streets take turns. No sign is drawn there |
+| How busy a street is | Cars on an average day, from the state's counts in the City's street file | How a day spreads over its hours: a usual city pattern with two rush hours, or one long afternoon on weekends |
+| Bike routes | The City's bike network | How many people ride. Fewer in the rain, in snow and in winter |
+| Cars | | Shape, paint, speed and every turn |
+
+- **How many at most:** 45 cars and 7 cyclists within 280 m on High, 30 and 5 within 230 m on Medium, 14 and 2 within 170 m on Low. The full number is reached only near busy streets in the rush hour. At 3 in the morning there is about one car.
+- **They appear and leave out of sight:** behind a building, far away or behind the viewer. None was seen to appear in the tests.
+- **Parked cars make way.** Parked cars are drawn by lot, streets are measured. Where the drawn cars left too little room on a main street that is wide enough for two lanes, 413 of the 12,475 parked cars were taken out.
+- **Real buses come first.** A bus follows its own reports and cannot wait for a drawn car. So the simulated lights favor it, and a simulated car that it is about to run into is taken away.
+- **The network:** 196 km of lanes, 3,558 turns, 135 corners with signals and 130 recorded stop signs. A street too narrow for two cars beside the parked ones carries cars one way only (264 pieces of street).
+- **Streets without traffic.** 348 pieces of street lie outside the drawn paving, most of them in Brookline, where the City's ground plan ends. They have no moving cars, and neither do 23 pieces with no room for one.
+- **A check that uses another source:** the City's street file, which played no part in making the lanes, gives the same direction on 97.7% of the length of one way streets. The two sources disagree on a few small streets, such as Cedarwood, Chilcott, Hyde Park, Shandon and Alveston. The site follows OpenStreetMap there.
+
+### People
+
+- **There are more people** around Centre Street, the stations and the pond. The number stays an estimate, as in phase 8. They still use only recorded sidewalks, crosswalks and paths.
+- **They wait** at a crosswalk for the light or a gap, and cars wait for them. They step around the visitor by up to 1.8 m.
+
+### Older faults found on the way
+
+- **A hole at Jackson Square.** Under the open bus shelter at 245 Centre Street there was no ground, so a walker saw the sky below. The paving there now has the height of 59 measured points around it.
+- **Starting a walk over the pond or inside a building** put the walker in the water or in a wall. The walk now begins at the nearest dry, free spot within 600 m.
 
 ## Reference photos for phases 5 and 6
 

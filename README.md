@@ -32,7 +32,8 @@ The rule is that nothing is made up to fill a gap. What no record gives is left 
 
 **Drawn, not a record**
 
-- People, boats and parked cars. People and boats can be switched off under Layers.
+- People, boats, moving cars, cyclists and parked cars. All but the parked cars can be switched off under Layers. The cars and cyclists follow recorded streets, lanes, one way streets, signals, stop signs and bike routes. How many there are, where they turn and how long a light stays green is estimated.
+- The character you walk as.
 - Snow on the ground in winter outside live view, and ice on the ponds. The snow can be switched off under Time.
 - How bright a night looks. The moon is where it really was, but the glow of the sky is a choice. No lamp was added to light a dark path.
 - Fallen leaves, road repairs, utility covers, wires over the tracks and the inside of tunnels.
@@ -62,7 +63,7 @@ To open it on a phone on the same wifi, build it, then run `npx vite preview --h
 ## What you can do
 
 - **Search** by address, street or place. It runs in the browser, so what you type is not sent anywhere.
-- **Walk** with W, A, S and D or a thumb stick. Walls, water, fences, parked cars and front steps behave as they should.
+- **Walk** with W, A, S and D or a thumb stick, seen from behind or through your own eyes (V, or the View button). Hold Shift to run, tap W twice to keep running, or push the stick all the way. Pick one of six characters, who dress for the season. Walls, water, fences, parked cars and front steps behave as they should, cars stop for you, and people step aside.
 - **Time**: drag through the day and the year, or go back to live. Winter shows snow, with a switch to clear it.
 - **Layers**: color the map by year built, land use, zoning or tree species, and show lot lines, bike lanes, and train and bus routes.
 - **More**: share the exact view as a link, or take a picture.
@@ -75,11 +76,11 @@ Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather servi
 
 - It sends one request for all vehicles every 10 seconds and never more than 18 MBTA requests a minute. The MBTA allows 20 without a key.
 - It stops asking when the tab is hidden or another time is chosen.
-- Real vehicles are shown only in live time. Nothing on the road moves otherwise. The people on the sidewalks and the boats on the pond are simulated at all times, and can be switched off under Layers.
+- Real vehicles are shown only in live time. The cars, cyclists, people and boats are simulated at all times, and can be switched off under Layers. A click on one says so. Simulated cars make way for real buses.
 
 **Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, the site has a small caching proxy that holds a free MBTA key as a secret, because a key must never be in browser code. The page turns to it only when a network has run out, and goes back to the MBTA itself if the proxy does not answer: see [proxy/README.md](proxy/README.md).
 
-**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/proxy.mjs` checks that the proxy never gives the key away, and `node tools/online.mjs` tests the public site with the real feeds.
+**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/game.mjs` tests running, the camera behind the walker, footsteps, the traffic on the screen, night, crowds, the thumb stick and the controls hint, and `node tools/traffic.mjs` drives the simulated traffic without a browser and looks for collisions and run red lights. `node tools/proxy.mjs` checks that the proxy never gives the key away, and `node tools/online.mjs` tests the public site with the real feeds.
 
 ## The Arboretum layer
 
@@ -101,7 +102,7 @@ The scripts in [pipeline/](pipeline/) run in this order. The first download is a
 ```
 download.py  lidar.py  terrain.py  models.py  footprints.py  roofs.py  imagery.py  attributes.py
 rails.py  transit.py  stars.py  area.py  groundplan.py  ground.py  trees.py  shells.py all
-walls.py  walls.py join  props.py all  street.py all
+walls.py  walls.py join  props.py all  street.py all  roads.py
 node tools/solid.mjs --fix
 tiles.py  far.py  node tools/far.mjs  homes.py  walks.py  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
 node tools/solid.mjs  checks.py  report.py
