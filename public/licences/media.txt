@@ -1,0 +1,39 @@
+Every sound, piece of music, film and picture in this site that is not part of the map.
+
+No recording, sample, stock music or stock film from anybody else is used. There is no sound file in the site at all.
+
+
+SOUNDS
+Made in the browser while you listen, from noise and simple tones. The code is src/play/sound.ts.
+Source: written for Open JP. License: MIT, as part of the code.
+
+  Around you     wind, wind in leaves, rain, rain on a car roof, water at the shore, crickets on summer nights, the distant city
+  Traffic        passing cars, buses, trains and their wheels on the rails
+  Your own       footsteps on each kind of ground, running, landing, bumps, the bicycle's chain, wheel and bell, the car's engine, tires and horn, the drone's rotors
+  Birds          robin, cardinal, chickadee, sparrow, blue jay, crow, mourning dove, goose, gull, red-winged blackbird. All are imitations
+  Bells          Mission Church. An imitation. When the real bells ring is not on record
+  Small signs    a stamp, a bike dock, the camera, the start and finish of a run
+
+
+MUSIC
+Written for Open JP as chords and melodies, and played by a soft piano and strings made in the browser. The notes are in src/play/music.ts.
+Source: written for Open JP. License: MIT, as part of the code.
+
+  Centre Street, Morning
+  Pond Light
+  Last Train to Forest Hills
+
+
+FILM AND PICTURES
+Drawn from this map, one picture at a time, by tools/film.mjs and tools/social.mjs. They have no sound.
+Source: Open JP. (c) 2026 aatmaj28. The MIT license covers the code only, not these files.
+They show map data from the City of Boston, the Boston Planning Department, the U.S. Geological Survey, MassGIS, the National Land Cover Database
+and (c) OpenStreetMap contributors (ODbL), under the terms listed in the README. The sailboats are simulated and the clouds are drawn.
+
+  film/desktop.mp4          the opening film, 12 seconds, 1920 by 1080
+  film/desktop-first.webp   its first picture
+  film/desktop-last.webp    its last picture, shown instead of the film with reduced motion or data saver
+  film/phone.mp4            the opening film for tall screens, 12 seconds, 810 by 1440
+  film/phone-first.webp     its first picture
+  film/phone-last.webp      its last picture
+  social.jpg                the picture shown when somebody shares the link
