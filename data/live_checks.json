@@ -7,17 +7,17 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "3000 frames, 7098 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "3002 frames, 7098 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.05 m in one frame"
+  "result": "largest 0.01 m in one frame"
  },
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 42.9 m, 667 samples"
+  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 45.2 m, 667 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -87,17 +87,17 @@
  {
   "check": "Rush hour: vehicles move without jumps",
   "ok": true,
-  "result": "2999 frames, 18236 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "3002 frames, 18241 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Rush hour: vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.02 m in one frame"
+  "result": "largest 0.01 m in one frame"
  },
  {
   "check": "Rush hour: vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 10.1 m to the nearest report before or after that moment, 90% within 39.4 m, 2044 samples"
+  "result": "median 10.3 m to the nearest report before or after that moment, 90% within 39.2 m, 2085 samples"
  },
  {
   "check": "Rush hour: a vehicle card gives route, destination and next stop",
@@ -212,17 +212,17 @@
  {
   "check": "On a crowded wifi the vehicles keep coming, less often, and the page says why",
   "ok": true,
-  "result": "27 vehicles, shown 24 s behind. 29 on the map. Updated 5 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 15 seconds."
+  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 8 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
  },
  {
   "check": "It does not press on when refused",
   "ok": true,
-  "result": "1 refusals in 150 seconds, 13 questions in all, most in any minute 7"
+  "result": "2 refusals in 150 seconds, 12 questions in all, most in any minute 7"
  },
  {
   "check": "A stop card opened at a full moment says when arrivals will come",
   "ok": true,
-  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan"
+  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Orange Line to Oak Grove"
  },
  {
   "check": "With nothing left for this page, vehicles fade where they were last heard and the reason stays",
@@ -232,7 +232,7 @@
  {
   "check": "When the others leave, it recovers by itself",
   "ok": true,
-  "result": "32 vehicles again after 9 s"
+  "result": "32 vehicles again after 10 s"
  },
  {
   "check": "No errors on a crowded wifi",
