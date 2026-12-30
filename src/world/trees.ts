@@ -120,8 +120,8 @@ export class Trees {
       const seen = (px: number, pz: number) => { const l = Math.hypot(px, vy, pz); return l < rad + 6 || (px * dx + vy * dy + pz * dz) + rad * 1.3 > cs * l; }; if (L > 25 && !seen(vx, vz) && !(L < 260 && (seen(vx - su.x / sh * sl, vz - su.z / sh * sl) || seen(vx - su.x / sh * sl * .5, vz - su.z / sh * sl * .5)))) continue; near.push({ D, t, d, L }); } }
     const f = SHADE.far, m = ((cam.near + f) / 2 + Math.sqrt(cam.near * f)) / 2; this.cast(near, m * 1.2 + sl);
     // Nearest first, so trees behind them are hidden before they are shaded.
-    // In thick woods only the nearest get the finest shape.
-    near.sort((a, b) => a.D - b.D); let fine = Math.round(48 * this.scaleLod); for (const { t, d } of near) this.set(t.k, t.v, d === 0 && fine-- <= 0 ? 1 : d).list.push(t); this.thick = fine < 0;
+    // In thick woods only the nearest get the finest shape, and fewer of them while the branches are bare.
+    near.sort((a, b) => a.D - b.D); let fine = Math.round((this.leafy ? 48 : 30) * this.scaleLod); for (const { t, d } of near) this.set(t.k, t.v, d === 0 && fine-- <= 0 ? 1 : d).list.push(t); this.thick = fine < 0;
     for (const s of this.sets.values()) { const n = s.n = s.list.length; s.wood.visible = s.leaf.visible = n > 0; if (s.pre) s.pre.visible = n > 0 && this.pre && this.leafy; if (!n) continue; this.room(s, n); const M = s.wood.instanceMatrix.array as Float32Array, W = s.iw.array as Float32Array; s.list.forEach((t, i) => { M.set(t.m.elements, i * 16); W.set(t.i, i * 4); }); s.wood.count = s.leaf.count = n; if (s.pre) s.pre.count = n; for (const a of [s.wood.instanceMatrix, s.iw]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
       leaves(s.leaf.geometry, s.k, s.twigs); }
   }
