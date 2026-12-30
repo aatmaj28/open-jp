@@ -47,7 +47,7 @@ Choices made while building Open JP, with the reason for each.
 - **Road cracks, patches and tar joints are illustration.** No survey of them was used.
 - **Shop interiors follow the kind of shop recorded in OpenStreetMap** (cafe, groceries, salon, bank, bar, goods). The furniture, blinds, posters, opening hours and lights are illustration.
 - **The small fence around the Soldiers' Monument is left out.** No measurement of it was found.
-- **Three quality levels.** High has the finest shadows and trees. Medium reads shadows once per pixel and draws fewer tree parts. Low also draws at 80% size. On a sharp screen, High draws up to 1.75 times finer and Medium stays at 1.
+- **Three quality levels.** High has the finest shadows and trees. Medium reads shadows once per pixel and draws fewer tree parts. Low also draws at 80% size. On a sharp screen, High draws up to 1.75 times finer and Medium stays at 1. (Phase 13 changed how the page moves between them and how sharp the picture is without being asked, see below.)
 - **Speed is measured with vsync off**, waiting for the graphics chip to finish each frame, both standing still and walking.
 
 ### Reference photos
@@ -158,7 +158,7 @@ Most of the building details come from the colour photographs taken since 1985. 
   3. *A ring beyond the box* reaches about 6 km further, so the world has no edge and downtown can be seen.
 - **Distant trees are pictures of our own trees.** They are taken when the page opens and again when the season changes, from four heights, with the direction every part faces, so they catch the light like the full ones. No photographs are used.
 - **Distant shadows** come from one wide shadow map that is redrawn only when the sun moves.
-- **Quality picks itself from the frames that reach the screen.** In this phase the page started at Medium (phase 5 changed that, see below). After six smooth seconds it tries High once and goes back if that is too slow. After three slow seconds it steps down, and lowers the resolution last. The graphics chip has its own timer, but a chip with little to do slows itself down, and that made the page drop to Low while it was running perfectly.
+- **Quality picks itself from the frames that reach the screen.** In this phase the page started at Medium. Phases 5 and 13 changed that and the steps that follow here, see below. After six smooth seconds it tries High once and goes back if that is too slow. After three slow seconds it steps down, and lowers the resolution last. The graphics chip has its own timer, but a chip with little to do slows itself down, and that made the page drop to Low while it was running perfectly.
 - **The ring beyond the box is simplified on purpose.** Land height is from the USGS 3DEP model and land cover from NLCD 2021. Boston buildings come from the City's building parts, with 73 taller ones outside Boston from OpenStreetMap. Other buildings outside Boston are left out because no height source was found for them. Trees there are a texture, not single trees: the share of ground they cover is the share measured for the same cover class inside the map.
 - **The Arboretum outline was OpenStreetMap's** in this phase, because the official boundary layer downloads without shapes. It is still what decides which tiles are built.
 - **Rings in the City ground plan were being filled in.** The plan draws the path round a pond as two outlines, one inside the other. Both were filled, which paved the shore of Jamaica Pond, whole courtyards and much of Forest Hills Cemetery. Outlines inside another outline are now holes. Most of the larger holes read as planted ground in the infrared photograph.
@@ -225,7 +225,7 @@ Most of the building details come from the colour photographs taken since 1985. 
 ### Quality levels
 
 - The page starts at a level chosen from the name of the graphics chip. An M1 laptop starts at Low and stays there unless the visitor asks for more, because by estimate only Low is smooth there in every view. Later or larger chips start at Medium. Where the browser hides the name, the page starts at Low and works up from the frames it measures.
-- At High, the page first gives up some sharpness, down to one pixel per point, before it leaves that level.
+- At High, the page first gives up some sharpness, down to one pixel per point, before it leaves that level. Since phase 13 stronger chips start on High, see below.
 - Visitors can choose a level themselves under Layers.
 
 ## Live trains, buses, bikes and weather (phase 6)
@@ -514,7 +514,7 @@ Shadows, clouds, people and cars were not the cause. The camera was already move
 
 ### From the film to the live world
 
-- The world loads behind the film, in a small picture so that the film keeps the computer's attention. When all is there the page times ten hidden pictures and chooses a sharpness that leaves room to spare. Quality never changes while somebody is watching the opening.
+- The world loads behind the film, in a small picture so that the film keeps the computer's attention. When all is there the page times ten hidden pictures and chooses a sharpness that leaves room to spare. The quality level never changes while somebody is watching the opening. If pictures come late in the glide after it, the picture may lose some sharpness, which cannot be seen as a jump.
 - The sun, clouds, boats and water stand in the live world as in the last picture of the film. The test finds a shift of 0 pixels and a difference in color of about 1 step of 255.
 - If the world is late, the last picture stays and drifts slowly. If the film cannot arrive in time, the still picture takes its place.
 - A press on a button is taken up at once. The camera then leaves from where it is and glides, and a change of light waits until the new light runs evenly behind the old picture.
@@ -543,6 +543,34 @@ Before is the first 28 seconds of the old opening. After is the live part that f
 **What is not known.** A real phone and an older Mac were not at hand. A slow processor was simulated, a slow graphics chip was not.
 
 **What it costs.** The film adds 9.0 MB to a first visit, or 4.3 MB on a phone. The still picture and the page come first: at 50 Mbit a second the still shows after 0.3 seconds and the film runs from 0.4. At 10 Mbit the film still plays without a pause, and the live world follows after about 30 seconds.
+
+## Before publishing round 2 (phase 13)
+
+### High had been measured at too few pixels
+
+The speed test opened its page as if on a screen with one pixel for each point. The numbers for High up to phase 11 therefore belong to a picture of 1440 by 900. On a Retina screen High draws 1.75 pixels for each point, 2520 by 1575, which is three times as many. The test now opens a Retina page, and [DATA_REPORT.md](DATA_REPORT.md) has the new numbers. At that full sharpness only two of the fourteen standard views on the M5 stay within 16.7 ms. Medium and Low never draw more than one pixel for each point, so their numbers stand.
+
+High is not made plainer to fit. Someone who chooses High in the settings gets all of it, and the settings also offer Automatic.
+
+### Automatic quality
+
+It used to look at the average of a few seconds, and each change of sharpness built the picture's buffers again, which cost a frame or more. Now:
+
+- **Sharpness costs nothing to change.** The picture is drawn into a part of buffers that keep their size. Drawing into a part takes as long as drawing into buffers of just that size.
+- **It looks at every frame.** Four late frames in half a second, and the next picture has fewer pixels, by as much as the lateness asks for. After a good while it tries a few more. A step up that turns out too much is taken back, and the next try waits longer.
+- **A change of level builds no shader while somebody is watching.** Edge smoothing, soft shadow edges and corner shading are built into the shaders, so these stay as they are until the visitor chooses a level by hand. Trees change to their new distance step by step.
+- **It knows when pixels do not help**, as with a slow processor or a battery saver that holds 30 frames a second, and then gives the sharpness back.
+- **While the camera is carried**, as on the guided flight, the level stays as it is, and High may go down to three quarters of a pixel for each point. A softer picture is hard to see in motion, a late one is not. This matters on a hot computer.
+- **Strong chips start on High** at 1.15 pixels for each point, instead of on Medium. Nothing goes above 1.5 without being asked, because the difference can hardly be seen.
+- **Shaders of things not yet in sight are built ahead**, one in a frame, so that the first step into the street does not wait for them. The walker's clothes are made in the background as soon as something can be seen. Pressing Walk in the moment the page has loaded used to hold the picture for 0.58 s, now for about 0.15 s, most of it the browser opening the sound device.
+
+`tools/pace.mjs` tries this on eleven made-up devices, and `tools/auto.mjs` measures the real page in a real window.
+
+### Small additions
+
+- **This looks wrong** stands on every building and shop card. It opens a new report on the project's GitHub page with the name of the place, a link to the view and the time on the map filled in. The visitor reads it there and sends it. It says that reports are public and asks for no names of residents and no photos by others. The map itself sends nothing.
+- **Data saver.** With data saver or reduced motion turned on, or on a very slow connection, the film is not loaded. The still picture stands in its place.
+- **Sound, music and film** are listed one by one in [public/licences/media.txt](public/licences/media.txt), with where they come from and under what terms.
 
 ## Reference photos for phases 5 and 6
 
