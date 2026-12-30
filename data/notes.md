@@ -46,62 +46,62 @@ Milliseconds a frame while walking, at 1440×900, with the live layer running in
 
 | View | Vehicles | High | Medium | Low | M1 at Medium (estimate) | M1 at Low (estimate) |
 |---|---:|---:|---:|---:|---:|---:|
-| High above Forest Hills, looking north | 90 | 9.7 | 8 | 6.6 | 18 | 15 |
-| Jamaica Pond at dusk | 83 | 10.2 | 8.8 | 7.6 | 20 | 17 |
-| Monument Square | 1 | 12.5 | 9.3 | 7 | 21 | 16 |
-| Street of three deckers, Mission Hill | 54 | 12.8 | 11.6 | 8.6 | 27 | 20 |
-| Mission Church | 23 | 13.8 | 11.7 | 7.9 | 27 | 18 |
-| Downtown from the top of Mission Hill | 48 | 10.9 | 8.8 | 6.7 | 20 | 15 |
-| Hyde Square in October | 77 | 12.5 | 10.4 | 7 | 24 | 16 |
-| Above Forest Hills | 106 | 12.4 | 9.1 | 7.3 | 21 | 17 |
-| Orange Line corridor | 46 | 11.8 | 10.3 | 6.9 | 24 | 16 |
-| Arboretum in October | 101 | 15.8 | 13 | 8.6 | 30 | 20 |
-| Centre Street, rain falling at night | 93 | 10.3 | 9 | 6.4 | 21 | 15 |
-| Monument Square, snow falling | 1 | 11.1 | 9.2 | 6.7 | 21 | 15 |
-| Following an Orange Line train | 87 | 12.5 | 11.1 | 6.5 | 26 | 15 |
-| Sitting inside a bus | 2 | 10.6 | 6.8 | 2.8 | 16 | 6 |
+| High above Forest Hills, looking north | 90 | 9.6 | 8.4 | 7.4 | 19 | 17 |
+| Jamaica Pond at dusk | 83 | 10 | 9 | 7.9 | 21 | 18 |
+| Monument Square | 1 | 10.5 | 10.7 | 7.4 | 25 | 17 |
+| Street of three deckers, Mission Hill | 54 | 13.3 | 12.1 | 9 | 28 | 21 |
+| Mission Church | 23 | 14.6 | 12.4 | 8.4 | 29 | 19 |
+| Downtown from the top of Mission Hill | 49 | 10.8 | 9 | 6.1 | 21 | 14 |
+| Hyde Square in October | 85 | 12.8 | 10.8 | 7.7 | 25 | 18 |
+| Above Forest Hills | 115 | 13.4 | 9.6 | 7.9 | 22 | 18 |
+| Orange Line corridor | 52 | 12.7 | 10.6 | 7.6 | 24 | 17 |
+| Arboretum in October | 100 | 16.8 | 13.3 | 9.3 | 31 | 21 |
+| Centre Street, rain falling at night | 98 | 10.8 | 9.6 | 6.7 | 22 | 15 |
+| Monument Square, snow falling | 1 | 10.2 | 8.8 | 7 | 20 | 16 |
+| Following an Orange Line train | 97 | 13 | 10.9 | 8.4 | 25 | 19 |
+| Sitting inside a bus | 57 | 13.2 | 10.9 | 6.2 | 25 | 14 |
 
-**The High, Medium and Low columns were measured on an Apple M5, on mains power, after the walking and traffic changes of phase 10. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 0 of the 12 fixed views are within budget on an M1 at Medium, and 7 of 12 at Low. The other five (the pond, the three deckers, Mission Church, Forest Hills and the Arboretum) come out at 17 to 20 ms, which is 50 to 59 frames a second. Walking in third person comes out at 13 to 20 ms. When frames come late the page lowers its own resolution first. That is why an M1 starts at Low. No phone has been tested either.
+**The High, Medium and Low columns were measured on an Apple M5, on mains power, at the end of phase 11, in short runs with pauses so that the computer stayed cool. No M1 was tested. The last two columns are estimates** that assume an M1 is 2.3 times slower. On that basis 0 of the 12 fixed views are within budget on an M1 at Medium, and 3 of 12 at Low. The other nine come out at 17 to 21 ms, which is 47 to 59 frames a second. Walking in third person comes out at 14 to 20 ms. When frames come late the page lowers its own resolution first. That is why an M1 starts at Low. No phone has been tested either.
 
-On the M5, every view in the table above is within budget at all three levels. "Sitting inside a bus" was a different bus at each level, so that row cannot be compared across.
+On the M5, every view in the table above is within budget at all three levels, except the Arboretum on High (see below). "Sitting inside a bus" was a different bus at each level, so that row cannot be compared across.
 
 Walking and running in third person, with the character, the simulated traffic and the people of a rush hour (the pond: a Saturday afternoon) and everything moving:
 
 | View | Cars and cyclists | People | High | Medium | Low | M1 at Low (estimate) |
 |---|---:|---:|---:|---:|---:|---:|
-| Centre Street, running | 13 | 66 | 12.7 | 11.6 | 8.5 | 20 |
-| Monument Square, walking | 10 | 63 | 13.1 | 11.5 | 8.3 | 19 |
-| Hyde Square in October, running | 15 | 43 | 12.9 | 11.5 | 7.8 | 18 |
-| Jackson Square in the morning, walking | 28 | 83 | 10.2 | 8.9 | 5.7 | 13 |
-| Mission Church, walking | 15 | 37 | 14.6 | 12.5 | 7.6 | 17 |
-| Forest Hills, running | 7 | 213 | 12.7 | 10.7 | 8 | 18 |
-| Jamaica Pond, running | 20 | 47 | 16.1 | 11.6 | 7.9 | 18 |
-| Centre Street, wet October evening, walking | 12 | 25 | 11 | 9.6 | 7 | 16 |
-| Monument Square in snow, walking | 10 | 24 | 13.8 | 11.7 | 7.7 | 18 |
+| Centre Street, running | 11 | 74 | 13.2 | 11.5 | 8 | 18 |
+| Monument Square, walking | 6 | 67 | 14.1 | 12.5 | 8.6 | 20 |
+| Hyde Square in October, running | 13 | 46 | 13.5 | 11.5 | 8.4 | 19 |
+| Jackson Square in the morning, walking | 27 | 69 | 10.2 | 9.2 | 6.3 | 14 |
+| Mission Church, walking | 16 | 49 | 15.3 | 13.9 | 8.4 | 19 |
+| Forest Hills, running | 4 | 190 | 13.8 | 11.4 | 8.4 | 19 |
+| Jamaica Pond, running | 21 | 43 | 14.4 | 12.5 | 8.6 | 20 |
+| Centre Street, wet October evening, walking | 12 | 28 | 13.3 | 11.2 | 8.4 | 19 |
+| Monument Square in snow, walking | 12 | 26 | 13.3 | 11.6 | 8.2 | 19 |
 
-The counts are those on High. Medium and Low have fewer.
+The counts are those on High. Medium and Low have fewer. On High a bicycle ride took at most 15.2 ms, a drive 14.7 ms and a drone flight 13.9 ms, on Centre Street, at Mission Church and at Hyde Square.
 
 The same measurement for snow, moonlight and the thickest woods:
 
 | View | High | Medium | Low |
 |---|---:|---:|---:|
-| Arboretum in snow | 18.7 | 14.8 | 9.5 |
-| Three deckers in snow | 11.9 | 11 | 8.1 |
-| Jamaica Pond in snow | 5.9 | 5 | 3.5 |
-| Arboretum under the moon | 16 | 13.4 | 8.8 |
-| Three deckers under the moon | 11.7 | 11.1 | 8.3 |
-| Hyde Square under the moon | 10.7 | 9.3 | 6.4 |
-| Jamaica Pond under the moon | 8.7 | 8.1 | 7 |
-| Close-up: rhododendrons | 15.5 | 13.2 | 8.8 |
-| Close-up: Hemlock Hill | 16.7 | 15.1 | 10.6 |
-| Close-up: dogwoods | 15.2 | 13 | 8.3 |
+| Arboretum in snow | 16.4 | 13 | 9.1 |
+| Three deckers in snow | 11.1 | 10.6 | 8.3 |
+| Jamaica Pond in snow | 6.2 | 5.4 | 4.1 |
+| Arboretum under the moon | 16.3 | 12.8 | 9 |
+| Three deckers under the moon | 11.7 | 11.3 | 8.7 |
+| Hyde Square under the moon | 11.9 | 10.4 | 6.6 |
+| Jamaica Pond under the moon | 9.4 | 8.5 | 7.5 |
+| Close-up: rhododendrons | 16 | 13 | 8.5 |
+| Close-up: Hemlock Hill | 17.4 | 15 | 10.8 |
+| Close-up: dogwoods | 16.2 | 13.3 | 8.7 |
 
-- **One view misses the budget on High:** the Arboretum in snow (18.7 ms, about 53 frames a second). It is within it at Medium. The page lowers its resolution by itself in such places. Several others on High are close to the limit, and go up to about 1 ms over it when the computer is warm.
-- **Against the published version of phase 9,** measured in turn on the same machine, the thickest woods and the Arboretum in snow cost 0.1 to 0.2 ms more. Views of streets with moving cars cost 0.3 to 0.6 ms more.
-- **A warm computer is slower.** After half an hour of tests the same views took 10 to 20% longer. Measured one after the other on the same warm machine, this build and that of phase 8 were within a few percent of each other by day, in snow outside the woods and in rain at night. A clear moonlit night costs about 3 ms more than the old dark night, because the moon now casts shadows.
+- **Two views of thick woods are at the limit on High.** The Arboretum in October, with a rush hour running, took 16.8 ms after four other views and 15.5 ms on its own. Hemlock Hill took 16.8 to 17.4 ms, which is 57 to 60 frames a second. Every other view measured is within the budget. In such places the page lowers its resolution by itself.
+- **Low is as fast as before this round.** Measured in turn on the same machine, the version from before and this one were within 0.4 ms of each other in six views.
+- **A warm computer is slower.** After an hour of tests the same views took 10 to 15% longer. The Arboretum then takes about 18 ms on High, in October and in snow, which is over the limit. The page lowers its resolution by itself in that case.
 - **On battery the M5 is about 15% slower** (measured in phase 8).
 - The page picks its first level from the name of the graphics chip, then adjusts it from the frames that reach the screen. On this M5 it starts at Medium and settles on High. Nine made-up devices, from an old laptop to an M5, all ended on the expected level in the test.
-- **Movement:** walking and flying across 168 tile changes at Medium, with live vehicles moving, took 7,977 frames. The slowest was 16.8 ms, so loading causes no visible stutter.
+- **Movement:** walking and flying across 168 tile changes at Medium, with live vehicles moving, took 7,975 frames. Two of them, in fast flight, took 33 ms. All others took at most 16.8 ms. The first time winter appears while the year slider moves, one frame takes between 0.1 and 0.2 s.
 
 ## First visit
 
@@ -109,7 +109,7 @@ Measured with an empty cache through a server limited to the stated speed, backg
 
 | Connection | First view | Street around you in full detail | Whole map |
 |---|---|---|---|
-| 50 Mbit/s | 0.8 s, 3.1 MB | 2.7 s, 9.9 MB | 5.6 s, 26.2 MB |
-| 10 Mbit/s | 2.8 s, 3.1 MB | 8.4 s, 9.9 MB | 23.0 s, 28.0 MB |
+| 50 Mbit/s | 0.8 s, 3.2 MB | 2.7 s, 10 MB | 5.6 s, 26.4 MB |
+| 10 Mbit/s | 2.8 s, 3.2 MB | 8.5 s, 10 MB | 23.1 s, 28.2 MB |
 
-The budget is a first view within 3 s and under 15 MB. The built site is 130 MB in 378 files, and its largest file is 1.3 MB.
+The budget is a first view within 3 s and under 4 MB. The built site is 131 MB in 394 files, and its largest file is 1.2 MB.

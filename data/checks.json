@@ -62,8 +62,8 @@
  {
   "check": "Every cornice has a wall behind it, and every part touches its building",
   "limit": "none detached",
-  "result": "1 faults in 509,379 places tested: 38 Highland Ave",
-  "ok": false
+  "result": "0 faults in 509,379 places tested",
+  "ok": true
  },
  {
   "check": "20 random addresses, 10 in each neighborhood, land on the right building",
@@ -74,32 +74,38 @@
  {
   "check": "Simulated cars drive the way the City's own street file says on one way streets",
   "limit": ">= 97% of length",
-  "result": "97.7% of 60 km",
+  "result": "98.2% of 64 km",
   "ok": true
  },
  {
   "check": "Simulated cars keep to the right of the cars that come toward them",
   "limit": ">= 99.5% of length",
-  "result": "100.00% of 82 km",
+  "result": "100.00% of 77 km",
+  "ok": true
+ },
+ {
+  "check": "Nothing upright stands in the roadway",
+  "limit": "none more than 0.3 m past the curb",
+  "result": "0 of 94,621 trunks, lamps, poles, lights, signs and small things",
   "ok": true
  },
  {
   "check": "No owner names, mailing addresses, emails or keys in the built site",
   "limit": "none",
-  "result": "none in 401 files (132 MB)",
+  "result": "none in 394 files (131 MB)",
   "ok": true
  },
  {
   "check": "Trees drawn in the browser against trees in the area's data",
   "limit": "equal",
-  "result": "-1 of 93,075, of which 71,001 found by lidar and 434 from OpenStreetMap",
-  "ok": false
+  "result": "92,955 of 92,955, of which 70,881 found by lidar and 434 from OpenStreetMap",
+  "ok": true
  },
  {
   "check": "The built site opens without errors",
   "limit": "none",
-  "result": "/localhost:5181/?shot=1&dpr=1\nCall log:\n  - navigating to \"http://localhost:5181/?shot=1&dpr=1\", waiting until \"load\"\n\n    at tools/count.mjs:5:9 {\n  log: [\n    '  - navigating to \"http://localhost:5181/?shot=1&dpr=1\", waiting until \"load\"'\n  ],\n  name: 'Error'\n}\n\nNode.js v24.21.0\n",
-  "ok": false
+  "result": "none",
+  "ok": true
  },
  {
   "check": "No building floats: lowest wall edge against the ground beside it",
