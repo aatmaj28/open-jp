@@ -40,6 +40,7 @@ The rule is that nothing is made up to fill a gap. What no record gives is left 
 
 - People, boats, moving cars, cyclists and parked cars. All but the parked cars can be switched off under Layers. The cars and cyclists follow recorded streets, lanes, one way streets, signals, stop signs and bike routes. How many there are, where they turn and how long a light stays green is estimated, and so is where the posts of the traffic lights stand.
 - The character you walk as, and your car, bicycle and drone.
+- The opening film. It was drawn from this same world, one picture at a time: an evening in June over Jamaica Pond, with the simulated sailboats.
 - The clouds. In live view their amount follows the weather report.
 - All sound. Nothing is a recording: wind, birds, engines, bells and three pieces of music are worked out in the browser.
 - The rooms behind the windows.
@@ -77,7 +78,7 @@ To open it on a phone on the same wifi, build it, then run `npx vite preview --h
 - **A round map** in the corner turns with you. A click opens the full map (M), and a click there takes you to that spot.
 - **Discover JP**: 24 places with a short true story and a stamp for each, and a poster when you have them all.
 - **Run the Pond**: 1.46 miles around Jamaica Pond against your own best time.
-- **The guided flight**: 90 seconds through one year in the neighborhood.
+- **The guided flight**: 90 seconds through one year in the neighborhood. The opening offers it too.
 - **Photo mode**: lens, focus, weather, time and a clean frame.
 - **Sound**: street, nature and three calm pieces of music, each with its own switch.
 - **Time**: drag through the day and the year, or go back to live. Winter shows snow, with a switch to clear it.
@@ -90,7 +91,7 @@ The address of the page always holds the view you see. `at` is meters east, mete
 
 ## Live trains, buses, bikes and weather
 
-Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather services directly from the visitor's browser. It works without a key or a server.
+Choose **Explore JP** in the opening, or **Go live** later. The page then asks the MBTA, Bluebikes and the weather services directly from the visitor's browser. It works without a key or a server.
 
 - It sends one request for all vehicles every 10 seconds and never more than 18 MBTA requests a minute. The MBTA allows 20 without a key.
 - It stops asking when the tab is hidden or another time is chosen.
@@ -98,7 +99,7 @@ Choose **Go live**. The page then asks the MBTA, Bluebikes and the weather servi
 
 **Many people on one wifi.** Without a key the MBTA answers 20 questions a minute for each internet address. Three people can share that with no difference, and about twelve with slower updates. The page says so when it happens. For more, the site has a small caching proxy that holds a free MBTA key as a secret, because a key must never be in browser code. The page turns to it only when a network has run out, and goes back to the MBTA itself if the proxy does not answer: see [proxy/README.md](proxy/README.md).
 
-**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/game.mjs` tests running, the camera behind the walker, footsteps, the traffic on the screen, night, crowds, the thumb stick and the controls hint, and `node tools/traffic.mjs` drives the simulated traffic without a browser and looks for collisions and run red lights. `node tools/play.mjs` tests everything there is to do, with the development server running: the car, the bicycle and the drone against walls, people, trains and water, the maps, all 24 places, the docks, sound, the run around the pond, the guided flight, photo mode and the phone controls. `node tools/proxy.mjs` checks that the proxy never gives the key away, and `node tools/online.mjs` tests the public site with the real feeds.
+**Tests.** `node tools/live.mjs` replays 12 minutes of recorded feeds from one night and 12 from a weekday rush hour, including a feed that fails, and checks what the page does. `node tools/ui.mjs` works the whole interface on a desktop and a phone screen, and `node tools/walk.mjs` walks the streets looking for walls it can pass through. `node tools/game.mjs` tests running, the camera behind the walker, footsteps, the traffic on the screen, night, crowds, the thumb stick and the controls hint, and `node tools/traffic.mjs` drives the simulated traffic without a browser and looks for collisions and run red lights. `node tools/play.mjs` tests everything there is to do, with the development server running: the car, the bicycle and the drone against walls, people, trains and water, the maps, all 24 places, the docks, sound, the run around the pond, the guided flight, photo mode and the phone controls. `node tools/opening.mjs` tests the opening on a desktop, a phone and a slowed processor: that no picture of the film is dropped, that the live world stands exactly where the film ends, that the buttons work at once and that the camera never jumps. `node tools/proxy.mjs` checks that the proxy never gives the key away, and `node tools/online.mjs` tests the public site with the real feeds.
 
 ## The Arboretum layer
 
@@ -124,6 +125,13 @@ walls.py  walls.py join  props.py all  street.py all  extras.py  roads.py  signa
 node tools/solid.mjs --fix
 tiles.py  far.py  node tools/far.mjs  homes.py  walks.py  map.py  brookline.py --fetch  brookline.py  outside.py --fetch  outside.py
 node tools/solid.mjs  checks.py  report.py
+```
+
+The opening film is drawn from the finished world and has to be drawn again when the view over the pond changes. It needs ffmpeg and cwebp. Build the site and serve it, then run this, and once more with `--tall` and another folder for the phone:
+
+```
+node tools/film.mjs --url=http://localhost:4173/ --out=folder
+node tools/film.mjs --encode --out=folder
 ```
 
 ## Sources and credits

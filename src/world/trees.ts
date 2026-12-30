@@ -87,6 +87,7 @@ export class Trees {
   /** Trees standing within a few steps of a spot. */
   *close(x: number, z: number, r: number) { for (const q of this.tiles.values()) if (Math.abs(q.x - x) < 125 + r && Math.abs(q.y - z) < 125 + r) for (const t of q.l) if (Math.abs(t.x - x) < r && Math.abs(t.y - z) < r) yield t; }
   get all() { return [...this.tiles.values()].flatMap(t => t.l); }
+  /** Whether shapes are still to be grown. */ get growing() { return this.queue.length > 0; }
   /** Build one more tree shape ahead of need. Returns false when all are ready. */
   warm() { let q; while ((q = this.queue.shift())) { if (this.sets.has(q.join())) continue; this.set(...q); return true; } return false; }
   private set(k: number, v: number, d: number) {

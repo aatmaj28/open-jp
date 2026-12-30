@@ -19,7 +19,7 @@ export const U = {
   uNight: { value: 0 }, uClock: { value: 10 }, uWet: { value: 0 }, uSnow: { value: 0 }, uRain: { value: 0 }, uIce: { value: 0 }, uBlow: { value: 1 }, uLeaf: { value: 1 }, uAutumn: { value: 0 }, uBloomS: { value: 0 }, uGrass: { value: 1 }, uFall: { value: 0 },
   uLamp: { value: black as THREE.Texture }, uLampBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampF: { value: black as THREE.Texture }, uLampFBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uWind: { value: new THREE.Vector2(0.6, 0.25) },
   // Which tiles stand in full detail, how far full trees reach, and where the viewer is.
-  uMask: { value: black as THREE.Texture }, uMeshR: { value: new THREE.Vector2(0, 0) }, uEye: { value: new THREE.Vector3() }, uMs: { value: 4 }, uPix: { value: .001 },      // uMs: samples per pixel
+  uMask: { value: black as THREE.Texture }, uMeshR: { value: new THREE.Vector2(0, 0) }, uEye: { value: new THREE.Vector3() }, uMs: { value: 4 }, /* 1 while the camera is carried through the air: trees drawn as pictures then take their shadows as round crowns. */ uAir: { value: 0 }, uPix: { value: .001 },      // uMs: samples per pixel
   // Colored maps: one texel of ink for every building, and how far the world has turned to paper, from 0 to 1.
   uInk: { value: black as THREE.Texture }, uPaper: { value: 0 },
   // Where the walker stands who must not disappear behind leaves, and how much that matters, from 0 to 1.

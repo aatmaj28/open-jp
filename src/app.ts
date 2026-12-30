@@ -15,11 +15,12 @@ import { h } from './ui/dom';
 import { homeCard } from './ui/home';
 import { placesIn, tell } from './world/hours';
 import { U } from './engine/shared';
-import { golden } from './engine/sun';
 import { read, write, type View } from './link';
 import { AHEAD, typing, Walk } from './walk';
 import { Stroll, type Mode } from './ui/stroll';
 import { Speaker } from './ui/speaker';
+import { Opening, type Stage } from './ui/opening';
+import { evening } from './ui/film';
 import type { Ear } from './play/sound';
 import type { Fun } from './play/fun';
 import type { Play } from './play/play';
@@ -33,7 +34,7 @@ import type { Road } from './world/road';
 import type { Stream } from './world/stream';
 import type { Trees } from './world/trees';
 
-export interface World { cam: THREE.PerspectiveCamera; ctl: MapControls; canvas: HTMLCanvasElement; r: THREE.WebGLRenderer; post: Post; scene: THREE.Scene; H: Heights; trees: Trees; far: Far; stream: Stream; base: string; arboretum: boolean; crowd(on: boolean): void; /** The nearest sidewalk or path. */ beside(x: number, y: number, head: number, most: number): { x: number; y: number; h: number } | null; road: Road; level(): Level; view(x: number, y: number, h: number, head: number, pitch: number): void; paint(when: Date, final: boolean): void; fall: Fall; sky(w: Weather | null): void; /** Whether winter snow lies outside live view, or a wish for it. null when it is not winter. */ snow(on?: boolean): boolean | null; /** Weather for a picture: how much cloud, haze, rain and so on from 0 to 1. null gives back what was there. */ wish(w: { cloud?: number; haze?: number; wet?: number; snow?: number; rain?: number; flakes?: number; sight?: number } | null): void; /** Stand at an exact spot: metres east, north and up, compass direction and tilt. */ place(at: number[]): void; /** Draw one large picture, so many pixels along its longer side. */ shot(long: number): HTMLCanvasElement }
+export interface World { cam: THREE.PerspectiveCamera; ctl: MapControls; canvas: HTMLCanvasElement; r: THREE.WebGLRenderer; post: Post; scene: THREE.Scene; H: Heights; trees: Trees; far: Far; stream: Stream; base: string; arboretum: boolean; crowd(on: boolean): void; /** The nearest sidewalk or path. */ beside(x: number, y: number, head: number, most: number): { x: number; y: number; h: number } | null; road: Road; level(): Level; view(x: number, y: number, h: number, head: number, pitch: number): void; paint(when: Date, final: boolean): void; fall: Fall; sky(w: Weather | null): void; /** Whether winter snow lies outside live view, or a wish for it. null when it is not winter. */ snow(on?: boolean): boolean | null; /** Weather for a picture: how much cloud, haze, rain and so on from 0 to 1. null gives back what was there. */ wish(w: { cloud?: number; haze?: number; wet?: number; snow?: number; rain?: number; flakes?: number; sight?: number } | null): void; /** Stand at an exact spot: metres east, north and up, compass direction and tilt. */ place(at: number[]): void; /** Draw one large picture, so many pixels along its longer side. */ shot(long: number): HTMLCanvasElement; /** The camera is carried over the neighborhood: far off, simpler shapes will do, and nothing may stop the picture. */ aloft(on: boolean): void; /** Whether nothing is left to be built for what can be seen. */ built(): boolean; /** Between two views: take up any change of sharpness that would show in the middle of one. */ between(): void; /** Choose the sharpness anew, by timing pictures while something hides them. spots: from how many places in turn, the slowest of which counts. fitting says how long that goes on. */ fit(spots?: number): void; readonly fitting: boolean; }
 /** Something that can be picked. It gets the point under the pointer and the ray to it, and answers with a card if the point is its own. */
 export type Picker = (at: THREE.Vector3 | null, ray: THREE.Ray, reach: number) => { card: Card; key?: string; ring?: { x: number; y: number; r: number } } | 'done' | null;
 
@@ -151,7 +152,7 @@ export class App {
   more() { return this.funning ??= import('./play/fun').then(m => new m.Fun(this, this.w).start()).then(f => this.fun = f).catch(e => { this.funning = null; throw e; }); }
   private async discover() { this.greet(false); try { const f = this.fun ?? await this.more(); this.ui.show(f.card(), 'Discover'); } catch { this.say('This could not be loaded. Try again in a moment.'); } }
   /** The guided flight over the best views. */
-  async tour() { this.greet(false); try { const f = this.fun ?? await this.more(); f.tour.start(); } catch { this.say('This could not be loaded. Try again in a moment.'); } }
+  async tour(from?: { lead(now: number): void; dark(): void }) { if (!from) this.greet(false); try { const f = this.fun ?? await this.more(); f.tour.start(from); } catch { from?.dark(); this.say('This could not be loaded. Try again in a moment.'); } }
   /** Whether the view is on its way somewhere. */
   get traveling() { return !!this.fly; }
   /** Put the visitor down at a spot, by whatever they use now, or on foot when they come from the air. head: compass direction in degrees. */
@@ -192,7 +193,7 @@ export class App {
   private rise() { if (this.mode === 'air') return; this.asked++; const r = this.play?.now; if (r?.id === 'drone') { const d = this.w.cam.getWorldDirection(new THREE.Vector3()); this.play!.end(); this.aim(d); return; } const { x, z, h: a } = this.spot; this.walk.stop(); this.play?.end(); this.go([x - Math.sin(a) * 26, -z - Math.cos(a) * 26, 20, a * 180 / Math.PI, -24]); }
   /** Where a line of sight meets the ground, or a point ahead when it never does. */
   private sight(d: THREE.Vector3) { const p = this.w.cam.position, H = this.w.H; let L = 4; for (; L < 2600; L *= 1.06) { const g = H.at(p.x + d.x * L, -(p.z + d.z * L)); if (Number.isFinite(g) && p.y + d.y * L < g + .3) break; } if (L >= 2600) L = Math.max(30, Math.min(300, (p.y - 15) * 2)); return p.clone().addScaledVector(d, L); }
-  private aim(d: THREE.Vector3) { const { cam, ctl } = this.w; ctl.target.copy(d.y < -.05 ? this.sight(d) : cam.position.clone().addScaledVector(d, 30)); }
+  aim(d: THREE.Vector3) { const { cam, ctl } = this.w; ctl.target.copy(d.y < -.05 ? this.sight(d) : cam.position.clone().addScaledVector(d, 30)); }
   /** Zoom by a factor and turn by an angle about the point being looked at. */
   private swing(k: number, a: number) { const { cam, ctl } = this.w, o = cam.position.clone().sub(ctl.target); o.applyAxisAngle(cam.up, a).multiplyScalar(Math.min(ctl.maxDistance, Math.max(ctl.minDistance, o.length() * k)) / o.length()); cam.position.copy(ctl.target).add(o); cam.lookAt(ctl.target); }
   private nearer() { const { cam, ctl } = this.w, a = cam.position.clone(), b = ctl.target.clone().lerp(a, .5); let s = 0; this.fly = now => { s ||= now; const u = Math.min(1, (now - s) / 380); cam.position.lerpVectors(a, b, 1 - (1 - u) ** 3); return u < 1; }; }
@@ -211,14 +212,10 @@ export class App {
   /** Keep the address bar in step with the view once it has come to rest, so copying it is enough to share. */
   private note() { if (this.fly || document.body.classList.contains('arrive')) return; const u = this.link(); if (u === this.seen && u !== this.url) { this.url = u; try { history.replaceState(null, '', u); } catch { /* some embedded pages do not allow it */ } } this.seen = u; }
   // Arriving
-  private hello: HTMLElement | null = null;
-  /** A slow glide over the pond toward Centre Street and Mission Hill. Any touch, key or scroll takes over at once. */
-  arrive() {
-    const y = this.when.getFullYear(), d = new Date(y, 5, 20); d.setHours(0, golden(d) + 10); this.when = d; this.w.paint(d, true); const P = new THREE.CatmullRomCurve3(PATH.map(p => new THREE.Vector3(p[0], p[2], -p[1]))), T = new THREE.CatmullRomCurve3(PATH.map(p => new THREE.Vector3(p[3], p[5], -p[4]))), { cam, ctl } = this.w, put = (u: number) => { P.getPoint(u, cam.position); T.getPoint(u, ctl.target); cam.lookAt(ctl.target); };
-    this.hello = h('div', { id: 'hello' }, h('p', {}, 'Jamaica Plain and Mission Hill, built from public records.'), h('button', { type: 'button', onclick: () => { this.greet(false); if (this.fly) this.stop(); this.setLive(true); this.cards.panel(); } }, 'Go live'), h('button', { type: 'button', class: 'more', onclick: () => void this.tour() }, 'Take the guided flight')); document.body.append(this.hello); document.body.classList.add('arrive'); const key = (e: KeyboardEvent) => { if (!this.hello) { window.removeEventListener('keydown', key); return; } if (['Shift', 'Control', 'Alt', 'Meta', 'Enter', ' '].includes(e.key) || e.key === 'Tab' && document.activeElement === document.body) return; this.stop(); }; window.addEventListener('keydown', key);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { put(.3); return; } put(0); let s0 = 0; const A = .06, B = .3; this.fly = now => { s0 ||= now; const t = Math.min(1, (now - s0) / 75000), r = t - 1 + B; put((t < A ? t * t / A / 2 : t < 1 - B ? t - A / 2 : 1 - A / 2 - B + r - r * r / B / 2) / (1 - A / 2 - B / 2)); if (t < 1) return true; document.body.classList.remove('arrive'); return false; };
-  }
-  private greet(on: boolean) { if (on || !this.hello) return; this.hello.remove(); this.hello = null; document.body.classList.remove('arrive'); }
+  opening: Opening | null = null;
+  /** The film over the pond, and then the world itself (src/ui/opening.ts). Any touch, key or scroll takes over. */
+  arrive(stage: Stage) { const d = this.when = evening(this.when.getFullYear()); this.w.paint(d, true); const o = this.opening = new Opening(this, this.w, stage); this.w.aloft(true); this.fly = now => o.carry(now); }
+  private greet(on: boolean) { if (!on) this.opening?.leave(); }
   // Pictures
   /** Whether photo mode is open. */ get shooting() { return document.body.classList.contains('photo'); }
   private flash: Promise<unknown> | null = null;
@@ -231,13 +228,11 @@ export class App {
     g.font = `${1.35 * u}px Atkinson, sans-serif`; g.textAlign = 'right'; g.fillStyle = '#fbfcfae0'; g.shadowColor = '#000a'; g.shadowBlur = u * .6; g.fillText('Open JP. Made from public records and © OpenStreetMap contributors', W - 1.6 * u, H - 1.6 * u); return new Promise<Blob>((ok, no) => c.toBlob(b => b ? ok(b) : no(Error('empty')), 'image/jpeg', .94));
   }
   /** Runs before each frame. Returns true while the camera is being carried. */
-  tick(now: number) { const c = this.carry(now); this.fun?.tick(now); this.speaker?.tick(now); return c; }
+  tick(now: number) { const o = this.opening; if (o) { o.after(now); if (o.over) { this.opening = null; if (!this.fun?.tour.on) this.w.aloft(false); } } const c = this.carry(now); this.fun?.tick(now); this.speaker?.tick(now); return c; }
   private carry(now: number) {
     if (this.live) { const m = new Date().getMinutes(); if (m !== this.minute) { this.minute = m; this.when = wall(); this.w.paint(this.when, true); } } this.drift(now); if (now - this.beat > 900) { this.beat = now; this.note(); } if (this.layer.tick()) return true; { const r = this.play?.now; if (r) { r.tick(now); this.stroller.tick(); if (now - this.beat < 20) void 0; return true; } } if (this.walk.on) { this.walk.tick(now); this.ease(now); this.stroller.tick(); if (this.walk.wait) this.say('Loading the next streets'); else if (this.waited) this.say(''); this.waited = this.walk.wait; return true; }
     if (!this.fly) { const t = this.then; this.then = null; t?.(); return this.mode !== 'air'; } const f = this.fly; if (!f(now) && this.fly === f) { this.fly = null; const t = this.then; this.then = null; if (t) t(); } return !!this.fly || this.mode !== 'air';
   }
   private beat = 0; private waited = false;
 }
-/** The way in: where the camera is and what it looks at, in metres east, north and up. */
-const PATH: number[][] = [[-985, -215, 84, -520, 420, -28], [-800, 60, 70, -250, 700, -20], [-590, 330, 70, 160, 1010, -28], [-320, 590, 86, 560, 1440, -36], [-20, 800, 108, 900, 1800, -44]];
 export { instant, read };

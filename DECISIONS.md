@@ -493,6 +493,57 @@ Used only to judge light, color and the look of street signs. None is in the sit
 | [Jamaica Hills - Pond, Boston, MA, USA - panoramio (15)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%2815%29.jpg) | 2011-12-29 | CC BY-SA 3.0 | DPic |
 | [Jamaica Hills - Pond, Boston, MA, USA - panoramio (3)](https://commons.wikimedia.org/wiki/File:Jamaica_Hills_-_Pond,_Boston,_MA,_USA_-_panoramio_%283%29.jpg) | 2011-12-29 | CC BY-SA 3.0 | DPic |
 
+## The opening film (phase 12)
+
+### Why the old opening stuttered
+
+Measured on a MacBook Air M5 in a window of 1470 by 836 points on its Retina screen, with the browser's own performance log.
+
+1. **A change of quality in mid flight.** The page began on Medium and moved up to High after 9.5 seconds. The picture grew from 1470 by 836 to 2573 by 1463 pixels and twelve shaders were built again while the camera moved. That was the freeze of 283 ms, with another of 100 ms after it. Each later step down in sharpness cost 67 ms.
+2. **High was too heavy for that view.** About 1,600 trees in their full shape took 9 ms of the 16.7 there are, the near map tiles 4 to 10, the reflection in the pond 2 to 7 and the distant trees 4.
+3. **Tiles and shaders arrived in sight** for the first 3.3 seconds.
+
+Shadows, clouds, people and cars were not the cause. The camera was already moved by elapsed time.
+
+### The film
+
+- **It is this world and nothing else.** [tools/film.mjs](tools/film.mjs) draws 720 pictures, one at a time and at twice the size, and only then makes a film of them, so none can be missing. It lasts 12 seconds at 60 pictures a second.
+- **One camera.** [src/ui/film.ts](src/ui/film.ts) holds the path as one smooth curve that starts and ends at rest. The film and the live page both ask it where the camera is, so they cannot drift apart.
+- **An evening in June**, with a low sun and light wind. The clouds are drawn, and the sailboats are the simulated ones. No live weather is claimed: the page shows today's weather only after a press on **Explore JP**.
+- **Sizes.** Desktop 1920 by 1080, 9.0 MB. Phone 810 by 1440, 4.3 MB. Four still pictures between 0.1 and 0.3 MB. A tiny blurred first picture is inside the page itself and stands there before anything has loaded.
+
+### From the film to the live world
+
+- The world loads behind the film, in a small picture so that the film keeps the computer's attention. When all is there the page times ten hidden pictures and chooses a sharpness that leaves room to spare. Quality never changes while somebody is watching the opening.
+- The sun, clouds, boats and water stand in the live world as in the last picture of the film. The test finds a shift of 0 pixels and a difference in color of about 1 step of 255.
+- If the world is late, the last picture stays and drifts slowly. If the film cannot arrive in time, the still picture takes its place.
+- A press on a button is taken up at once. The camera then leaves from where it is and glides, and a change of light waits until the new light runs evenly behind the old picture.
+
+### Trees far away
+
+A distant tree is a flat picture. It used to look up its shadow as if it were flat, which made it darker than the full tree it replaces. It now looks the shadow up on a round crown and is brightened to match, within about 5 steps of 255 in January, June and October and with a low sun. This allows fewer full trees, but only while the camera is flown for the visitor: in the opening and on the guided flight. Walking, driving and the drone look as before.
+
+### The guided flight
+
+Each stop is prepared in the dark between two scenes. The page times the start, the middle and the end of the coming glide and sets the sharpness for the slowest of the three. The scenes are therefore a little softer than before on a Retina screen, at about one pixel for each point, and even.
+
+### Frame times before and after
+
+All in milliseconds, in Chrome, with the production build. 16.7 is 60 pictures a second, the most this screen shows.
+
+| | Average before | Worst before | Average after | Worst after | Over 20 before | Over 20 after |
+|---|---|---|---|---|---|---|
+| Laptop | 17.1 | 166.6 | 16.7 | 16.8 | 20 | 0 |
+| Processor slowed four times | 18.7 | 300.0 | 16.7 | 16.8 | 57 | 0 |
+| Phone size, 390 by 844 | 16.9 | 166.7 | 16.7 | 16.8 | 12 | 0 |
+| Guided flight | 18.8 | 716.6 | 16.7 | 33.4 | 393 | 12 |
+
+Before is the first 28 seconds of the old opening. After is the live part that follows the film. The film itself has its own count: at most 1 of 720 pictures was dropped, in the first half second, while the camera is still at rest. At the moment of the handover one picture stays for about 40 to 60 ms, while both pictures stand still. The 12 slower pictures of the guided flight are all in the woods at Willow Pond.
+
+**What is not known.** A real phone and an older Mac were not at hand. A slow processor was simulated, a slow graphics chip was not.
+
+**What it costs.** The film adds 9.0 MB to a first visit, or 4.3 MB on a phone. The still picture and the page come first: at 50 Mbit a second the still shows after 0.3 seconds and the film runs from 0.4. At 10 Mbit the film still plays without a pause, and the live world follows after about 30 seconds.
+
 ## Reference photos for phases 5 and 6
 
 ### Photos opened in phase 5

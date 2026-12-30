@@ -7,17 +7,17 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "3002 frames, 7098 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "2979 frames, 7094 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.01 m in one frame"
+  "result": "largest 0.02 m in one frame"
  },
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 45.2 m, 667 samples"
+  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 43.5 m, 655 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -67,7 +67,7 @@
  {
   "check": "A hidden tab asks for nothing, and starts again when shown",
   "ok": true,
-  "result": "0 questions in 14 s hidden, 4 within 2 s of coming back"
+  "result": "0 questions in 14 s hidden, 1 within 2 s of coming back"
  },
  {
   "check": "Choosing another time hides the real vehicles and stops asking",
@@ -87,17 +87,17 @@
  {
   "check": "Rush hour: vehicles move without jumps",
   "ok": true,
-  "result": "3002 frames, 18241 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "2976 frames, 18241 m driven in all, largest step beyond 45 m a second: 0.00 m (O-548D654B)"
  },
  {
   "check": "Rush hour: vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.01 m in one frame"
+  "result": "largest 0.15 m in one frame"
  },
  {
   "check": "Rush hour: vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 10.3 m to the nearest report before or after that moment, 90% within 39.2 m, 2085 samples"
+  "result": "median 10.0 m to the nearest report before or after that moment, 90% within 40.1 m, 1988 samples"
  },
  {
   "check": "Rush hour: a vehicle card gives route, destination and next stop",
@@ -137,7 +137,7 @@
  {
   "check": "Rush hour: never more than 20 questions a minute to the MBTA",
   "ok": true,
-  "result": "most in any minute: 12, also while opening 25 stops in 9 seconds"
+  "result": "most in any minute: 13, also while opening 25 stops in 9 seconds"
  },
  {
   "check": "Rush hour: vehicles are asked for in one call",
@@ -212,7 +212,7 @@
  {
   "check": "On a crowded wifi the vehicles keep coming, less often, and the page says why",
   "ok": true,
-  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 8 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
+  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 6 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
  },
  {
   "check": "It does not press on when refused",
@@ -222,7 +222,7 @@
  {
   "check": "A stop card opened at a full moment says when arrivals will come",
   "ok": true,
-  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Orange Line to Oak Grove"
+  "result": "Orange Line, Franklin/Foxboro Line, Needham Line, Providence/Stoughton Line, 16, 21, 30, 31 and 12 more / Bus 31 to Mattapan"
  },
  {
   "check": "With nothing left for this page, vehicles fade where they were last heard and the reason stays",
@@ -232,7 +232,7 @@
  {
   "check": "When the others leave, it recovers by itself",
   "ok": true,
-  "result": "32 vehicles again after 10 s"
+  "result": "32 vehicles again after 8 s"
  },
  {
   "check": "No errors on a crowded wifi",

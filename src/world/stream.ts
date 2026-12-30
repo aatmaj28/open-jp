@@ -9,7 +9,7 @@ import type { Trees } from './trees';
 
 interface Tile { key: string; i: number; j: number; state: 'loading' | 'mounting' | 'ready'; group: THREE.Group; detail: THREE.Mesh[]; lamps: Lamp[]; cars: { x: number; z: number; c: number; s: number; l: number; w: number }[]; info: any[]; stops: any[]; docks: number[][]; todo: (() => THREE.Object3D[])[]; hidden: THREE.Object3D[] }
 export class Stream {
-  group = new THREE.Group(); tiles = new Map<string, Tile>(); radius = 330; version = 0; /** A second spot to make ready ahead of time, for a cut to it. */ also: THREE.Vector3 | null = null; failed = new Set<string>(); private idle: Worker[] = []; private queue: Tile[] = []; private box = new THREE.Vector3();
+  group = new THREE.Group(); tiles = new Map<string, Tile>(); radius = 330; version = 0; /** A second spot to make ready ahead of time, for a cut to it. */ also: THREE.Vector3 | null = null; /** Tiles that stay in full from much further off, because the eye rests on them. */ held = new Set<string>(); failed = new Set<string>(); private idle: Worker[] = []; private queue: Tile[] = []; private box = new THREE.Vector3();
   constructor(private base: string, private far: Far, private H: Heights, private trees: Trees, workers = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 2))) {
     for (let k = 0; k < workers; k++) { const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); w.onmessage = e => { this.idle.push(w); this.got(e.data); this.pump(); }; this.idle.push(w); }
   }
@@ -18,10 +18,12 @@ export class Stream {
   get settled() { return ![...this.tiles.values()].some(t => t.state !== 'ready'); }
   /** Whether the ground under a point stands in full. Places outside the map never will, so they count as ready. */
   has(x: number, z: number) { const k = `${Math.floor(x / 250)},${Math.floor(-z / 250)}`; return this.tiles.get(k)?.state === 'ready' || !this.far.full.has(k) || this.failed.has(k); }
+  private want(key: string, i: number, j: number) { const t: Tile = { key, i, j, state: 'loading', group: new THREE.Group(), detail: [], lamps: [], cars: [], info: [], stops: [], docks: [], todo: [], hidden: [] }; this.tiles.set(key, t); this.queue.push(t); }
   update(cam: THREE.Camera) {
     const c = this.box.copy(cam.position), R = this.radius, n = Math.ceil((R + 60) / 250), A = this.also;
-    for (const s of A ? [c, A] : [c]) { const ci = Math.floor(s.x / 250), cj = Math.floor(-s.z / 250); for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { const key = `${i},${j}`; if (this.tiles.has(key) || this.failed.has(key) || !this.far.full.has(key) || this.dist(i, j, s) > R + 40) continue; const t: Tile = { key, i, j, state: 'loading', group: new THREE.Group(), detail: [], lamps: [], cars: [], info: [], stops: [], docks: [], todo: [], hidden: [] }; this.tiles.set(key, t); this.queue.push(t); } }
-    for (const t of [...this.tiles.values()]) if (this.dist(t.i, t.j, c) > R + 150 && (!A || this.dist(t.i, t.j, A) > R + 150)) this.drop(t);
+    for (const s of A ? [c, A] : [c]) { const ci = Math.floor(s.x / 250), cj = Math.floor(-s.z / 250); for (let j = cj - n; j <= cj + n; j++) for (let i = ci - n; i <= ci + n; i++) { const key = `${i},${j}`; if (this.tiles.has(key) || this.failed.has(key) || !this.far.full.has(key) || this.dist(i, j, s) > R + 40) continue; this.want(key, i, j); } }
+    for (const key of this.held) { const [i, j] = key.split(',').map(Number); if (this.dist(i, j, c) > 900) this.held.delete(key); else if (!this.tiles.has(key) && !this.failed.has(key) && this.far.full.has(key)) this.want(key, i, j); }
+    for (const t of [...this.tiles.values()]) if (!this.held.has(t.key) && this.dist(t.i, t.j, c) > R + 150 && (!A || this.dist(t.i, t.j, A) > R + 150)) this.drop(t);
     if (this.queue.length) { const d = new THREE.Vector3(); cam.getWorldDirection(d); const near = (t: Tile) => this.dist(t.i, t.j, c) - 90 * ((t.i * 250 + 125 - c.x) * d.x + (-(t.j * 250 + 125) - c.z) * d.z) / (Math.hypot(t.i * 250 + 125 - c.x, -(t.j * 250 + 125) - c.z) || 1); this.queue.sort((a, b) => near(a) - near(b)); this.pump(); }
     this.mount();
   }

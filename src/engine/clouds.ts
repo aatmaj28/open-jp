@@ -89,7 +89,8 @@ export class Clouds {
   mood: Mood = { cover: .35, high: .35, gray: 0, storm: 0, seed: 0 }; private noise!: THREE.WebGL3DRenderTarget; private quad = new FullScreenQuad(); private big: THREE.WebGLRenderTarget[] = []; private quick!: THREE.WebGLRenderTarget; private shade: THREE.WebGLRenderTarget[] = [];
   private paint: THREE.ShaderMaterial; private under: THREE.ShaderMaterial; private at = 0; private next = 0; private off = new THREE.Vector2(); private from = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()]; private show = [2, 2]; private blend = 1; private size = 0; private dirty = true; private wait = 0; private work = new THREE.Vector2(); private cur = 0;
   /** Strips to a picture. More strips cost less in each frame and take longer. */
-  strips = 96; /** Above 1 where little sky can be seen: the next picture may take longer. */ calm = 1; private n = 96; private hurry = 1; private seen = false;
+  strips = 96; /** Above 1 where little sky can be seen: the next picture may take longer. */ calm = 1; private n = 96; private hurry = 1; private seen = false; private first = false;
+  /** Something hides the sky, so even its first picture is painted in strips, and the film in front of it is not held up. */ hid = false;
   constructor(private r: THREE.WebGLRenderer) {
     const s = { tN: { value: null as THREE.Texture | null }, uSky: U.uSky, sun: { value: new THREE.Vector3(0, 1, 0) }, mood: { value: new THREE.Vector4() }, off: { value: new THREE.Vector2() }, seed: { value: 0 }, night: U.uNight, moonK: { value: 0 } };
     this.paint = mk(PAINT, { ...s, part: { value: new THREE.Vector4(0, 0, 1, 1) }, dim: { value: 1 }, steps: { value: 60 }, rough: { value: 0 } }, FLATV); this.under = mk(SHADOW, { ...s, size: { value: SHADE_SIZE } });
@@ -101,6 +102,12 @@ export class Clouds {
     if (!this.noise) { const n = 96; this.noise = new THREE.WebGL3DRenderTarget(n, n, n, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }); const t = this.noise.texture as THREE.Data3DTexture; t.wrapR = THREE.RepeatWrapping; const m = mk(NOISE3, { z: { value: 0 } }); for (let k = 0; k < n; k++) { m.uniforms.z.value = (k + .5) / n; this.draw(m, this.noise, k); } m.dispose(); this.paint.uniforms.tN.value = t; this.quick = new THREE.WebGLRenderTarget(768, 192, o); this.shade = [0, 1].map(() => new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })); }
     this.dirty = true;
   }
+  /** The next picture is painted whole at once, because something hides the sky. */
+  whole() { this.seen = false; }
+  /** A fine picture of the sky is up. */
+  get done() { return this.seen && !this.first && !this.dirty; }
+  /** Put the clouds where they are so many seconds of wind before the place they were painted for. For the film and for taking over from it. */
+  back(x: number, y: number) { this.off.set(x, y); }
   /** The light has changed: sun, weather or season. dim: how much of the sun a closed layer still lets through to the clouds below it. */
   light(sun: THREE.Vector3, moon: number, dim: number) { const s = this.paint.uniforms; s.sun.value.copy(sun); s.moonK.value = moon; s.dim.value = dim; this.dirty = true; }
   private set(at: THREE.Vector2) { const s = this.paint.uniforms, m = this.mood; s.mood.value.set(m.cover, m.high, m.gray, m.storm); s.seed.value = m.seed; s.off.value.copy(at); }
@@ -110,12 +117,13 @@ export class Clouds {
     if (!this.size) return; this.off.x -= x; this.off.y -= y; const P = this.paint.uniforms;
     if (this.dirty) { this.dirty = false; this.set(this.off); this.next = 0; this.at = 0;
       /* The very first picture is painted whole, before the page has shown anything. */
-      if (whole || !this.seen) { const t = this.big[0]; P.steps.value = whole ? 84 : 64; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, t); this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.at = 1; this.wait = whole ? 1e9 : 4; this.hurry = 1; this.seen = true; }
-      else { /* After a change of light: a soft draft at once, and the fine picture soon after. */ P.steps.value = 24; P.rough.value = 1; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); P.rough.value = 0; this.hurry = 2; this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
+      if (this.hid && !whole && !this.seen) { this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.wait = 0; this.hurry = 1; this.seen = this.first = true; }
+      else if (whole || !this.seen) { this.first = false; const t = this.big[0]; P.steps.value = whole ? 84 : 64; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, t); this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.at = 1; this.wait = whole ? 1e9 : 4; this.hurry = 1; this.seen = true; }
+      else { this.first = false; /* After a change of light: a soft draft at once, and the fine picture soon after. */ P.steps.value = 24; P.rough.value = 1; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); P.rough.value = 0; this.hurry = 2; this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
       this.ground(this.off); }
     else if (!whole) {
       // The next picture is painted for the moment when it will be halfway through its time on show.
-      if (this.wait > 0) this.wait -= dt; else { const t = this.big[this.at]; if (this.next === 0) { this.from[this.at].copy(this.off); this.n = Math.ceil(this.strips * this.calm / this.hurry); } const n = this.n; this.set(this.from[this.at]); P.steps.value = 64; const w = this.size, a = Math.round(w * this.next / n), b = Math.round(w * (this.next + 1) / n); P.part.value.set(a / w, 0, b / w, 1); this.draw(this.paint, t, 0, [a, 0, b - a, w / 4]); if (++this.next >= n) { this.next = 0; this.show = [this.show[1], this.at]; this.blend = 0; this.hurry = 1; this.at ^= 1; this.ground(this.off); this.wait = 4; } }
+      if (this.wait > 0) this.wait -= dt; else { const t = this.big[this.at]; if (this.next === 0) { this.from[this.at].copy(this.off); this.n = this.first ? 28 : Math.ceil(this.strips * this.calm / this.hurry); } const n = this.n; this.set(this.from[this.at]); P.steps.value = 64; const w = this.size, a = Math.round(w * this.next / n), b = Math.round(w * (this.next + 1) / n); P.part.value.set(a / w, 0, b / w, 1); this.draw(this.paint, t, 0, [a, 0, b - a, w / 4]); if (++this.next >= n) { this.next = 0; if (this.first) this.first = false; else { this.show = [this.show[1], this.at]; this.blend = 0; } this.hurry = 1; this.at ^= 1; this.ground(this.off); this.wait = 4; } }
       if (this.blend < 1) this.blend = Math.min(1, this.blend + dt / (this.show[0] === 2 ? 1.2 : 6));
     }
     const T = (i: number) => (i === 2 ? this.quick : this.big[i]).texture, u = this.u; u.cA.value = T(this.show[0]); u.cB.value = T(this.show[1]); u.cMix.value = this.blend; u.dA.value.subVectors(this.off, this.from[this.show[0]]); u.dB.value.subVectors(this.off, this.from[this.show[1]]); u.cOn.value = 1; U.uCloudM.value.x = this.off.x - this.work.x; U.uCloudM.value.y = this.off.y - this.work.y; U.uCloudS.value = T(this.show[1]); U.uCloudD.value = u.dB.value;

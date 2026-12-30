@@ -20,11 +20,21 @@ export class Pace {
   between = 16.7; private last = 0; private t0 = 0; private n = 0; private bad = 0; private good = 0; private k = 1; private rest = 0; private before = 0; private most = 1; private grew = false;      // most: sharpness that was tried and proved too much
   private state: 'open' | 'trying' | 'lowered' | 'done' = 'open';
   constructor(private knobs: Knobs, public fixed = false, public top: Level = 'high') {}
+  /** While the camera is carried, nothing is rebuilt in the middle of the picture. A machine that falls behind gets fewer pixels at the next cut, or at once if it is far behind. */ carried = false; private owed = 0; private late = 0;
+  /** The level and sharpness found while nobody was watching. tried: a higher level has proved too much. */
+  start(k: number, tried: boolean) { this.k = k; this.bad = this.good = 0; this.rest = 2; this.state = tried ? 'lowered' : 'open'; if (tried) this.most = Math.max(k, this.knobs.least()); }
+  /** No sharper than this from the next cut on. */
+  cap(k: number) { if (!this.fixed && this.knobs.get() === 'high' && this.k > k) this.owed = this.owed ? Math.min(this.owed, k) : k; }
+  /** Back to this sharpness at the next quiet moment. */
+  owe(k: number) { this.owed = k; }
+  /** Take up what was put off. Called while the picture is dark. */
+  settle() { this.late = 0; if (!this.owed) return; this.knobs.shrink(this.k = this.owed); this.owed = 0; }
+  private flight(ms: number) { this.late = ms > 19 ? this.late + 1 : 0; const least = this.knobs.get() === 'high' ? this.knobs.least() * .8 : .55; if (this.late < 2 || this.k <= least + .01) return; this.owed = Math.max(least, this.k * Math.max(.7, Math.min(.88, 16 / ms))); if (this.late > (ms > 26 ? 2 : 5)) this.settle(); }
   /** The visitor has chosen a level, or handed the choice back. */
   choose(l: Level | null) { this.fixed = !!l; this.bad = this.good = this.before = 0; this.state = 'open'; this.most = 1; this.grew = false; this.rest = 2; if (this.k !== 1) this.knobs.shrink(this.k = 1); if (l) this.knobs.set(l); }
   begin(t: number) {
     const d = t - this.last; this.last = t; if (d <= 0 || d > 400 || document.hidden || !this.knobs.ready()) { this.t0 = t; this.n = 0; return; } this.n++;
-    if (t - this.t0 < 1000) return; this.between = (t - this.t0) / this.n; this.t0 = t; this.n = 0; if (!this.fixed) this.judge(this.between);
+    if (t - this.t0 < 1000) return; this.between = (t - this.t0) / this.n; this.t0 = t; this.n = 0; if (this.fixed) return; if (this.carried) this.flight(this.between); else { this.settle(); this.judge(this.between); }
   }
   /** Once a second. It acts only on several late or smooth seconds in a row, so the picture does not flicker between levels. */
   judge(ms: number) {
