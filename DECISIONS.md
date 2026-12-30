@@ -1327,3 +1327,10 @@ Colours of the locomotive and coaches
 | [488490762390105](https://www.mapillary.com/app/?pKey=488490762390105) | 2021-05-01 | azsr | Three-decker, 97 Hillside St |
 
 <!-- end photos -->
+
+### Found by the test of a whole visit
+
+`tools/visit.mjs` goes through one visit by pressing the page's own buttons, at desktop and phone size. It showed two things that the tests of single parts had missed:
+
+- **A bicycle could start with its wheel against a parked car.** Someone who looks at a shop and then presses Bike faces the row of parked cars, and W did nothing. The bicycle still faces where the visitor looks, but with less than 6 m of room ahead it turns to the nearest direction with a clear way. Before, 11 of 84 test starts got nowhere. Now none do.
+- **An open card covered the first keys of the controls line.** The line now stands in the middle of the space beside the card.

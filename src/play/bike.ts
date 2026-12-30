@@ -11,7 +11,12 @@ export class Bike extends Rig {
   protected press(key: string) { if (key.toLowerCase() === 'b' || key.toLowerCase() === 'h') this.ring(); }
   ring() { this.noise('bell', 1); }
   start(x: number, z: number, h: number) {
-    const w = this.k.walk; if (!w.free(x, z)) { w.start(x, z, h); x = w.spot.x; z = w.spot.z; w.stop(); } this.build(); this.lean = this.rate = this.steer = this.rise = this.vy = this.pedal = this.effort = 0; this.stand = 1; this.crank = 1.2; this.begin(x, z, h); this.y = this.low = this.k.solid.floor(x, z, this.k.solid.floor(x, z, -1e9) + .6); w.dressed(); this.pose(0); w.hero.group.visible = true; return true;
+    const w = this.k.walk; if (!w.free(x, z)) { w.start(x, z, h); x = w.spot.x; z = w.spot.z; w.stop(); } this.build(); this.lean = this.rate = this.steer = this.rise = this.vy = this.pedal = this.effort = 0; this.stand = 1; this.crank = 1.2; const y = this.k.solid.floor(x, z, this.k.solid.floor(x, z, -1e9) + .6); this.begin(x, z, this.way(x, y, z, h)); this.y = this.low = y; w.dressed(); this.pose(0); w.hero.group.visible = true; return true;
+  }
+  /** Which way to face at the start: where the visitor looks, or, with a parked car or a wall in front, the nearest direction with room to set off. */
+  private way(x: number, y: number, z: number, h: number) {
+    const { solid } = this.k, room = (a: number) => { const s = Math.sin(a), c = Math.cos(a); let g = y; for (let d = .8; d < 14; d += .4) { const u = x + s * d, v = z - c * d, f = solid.floor(u, v, g + .8); if (f > g + .38 || f < g - 1.1 || solid.wet(u, v) || this.k.inside(u, v)) return d; const [p, q] = solid.push(u, f, v, .34); if (Math.hypot(p - u, q - v) > .02) return d; g = f; } return 14; };
+    if (room(h) > 6) return h; let b = h, best = -1e9; for (let i = -12; i < 12; i++) { const a = h + i * Math.PI / 12, v = room(a) - Math.abs(i) * .55; if (v > best) { best = v; b = a; } } return b;
   }
   stop() { if (!this.on) return; super.stop(); this.body!.group.visible = false; this.k.walk.hero.group.visible = false; if (this.k.road.mine && !this.k.road.mine.car) this.k.road.mine = null; U.uBeamP.value.w = 0; U.uPeek.value.w = 0; this.pedal = 0; }
   get eyes() { return new THREE.Vector3(this.x, this.y + 1.62, this.z); }
