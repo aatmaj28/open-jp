@@ -33,6 +33,8 @@ export class Opening {
   go(want: Want) {
     const ready = this.stage.ready(); if (this.want || this.step === 'done' || want === 'look' && !ready) return; this.want = want; this.text.classList.add('gone'); this.text.querySelectorAll('button').forEach(b => b.disabled = true); if (want === 'flight') void this.app.more().catch(() => {});
     if (!ready) { this.wait = h('div', { id: 'wait', role: 'status' }, 'Getting the neighborhood ready', h('i', {}, h('b', { style: 'transform:scaleX(0)' }))); document.body.append(this.wait); }
+    // The film is over and the live world is about to show: the press is taken up right there.
+    if (this.step === 'draw') { if (want === 'explore') { this.light(); this.n = this.d0 = 0; } else if (want === 'flight') { this.fly(); this.n = -1e9; } return; }
     if (this.step !== 'path') return; if (want === 'look') { this.leave(); return; } if (want === 'flight') { this.fly(); return; }
     // The light changes to that of this moment. The old picture stays a little longer, coming closer, and dissolves.
     const c = this.stage.snap(); this.box = h('div', { id: 'opening', class: 'fast', 'aria-hidden': 'true' }, c); c.className = 'old'; document.body.append(this.box); this.covered = true; this.light(); this.step = 'draw'; this.n = this.d0 = 0;

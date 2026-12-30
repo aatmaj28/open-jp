@@ -4,7 +4,9 @@ import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { U } from './shared';
 
 const V = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const mk = (f: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'varying vec2 u;\n' + f, uniforms, depthTest: false, depthWrite: false });
+/** The pictures are made once at full size, and only the lower left part of them is drawn and read. So the sharpness can change from one frame to the next, and nothing has to be built for it. */
+const PART = { value: new THREE.Vector2(1, 1) }, TAP = 'uniform vec2 part;vec4 T(sampler2D t,vec2 q){vec2 m=.5/vec2(textureSize(t,0));return texture2D(t,clamp(q*part,m,part-m));}\n';
+const mk = (f: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'varying vec2 u;\n' + TAP + f.replaceAll('texture2D(', 'T('), uniforms: { ...uniforms, part: PART }, depthTest: false, depthWrite: false });
 const DEPTH = `uniform sampler2D tD;uniform vec2 px;uniform mat4 iP;uniform vec2 nf;
 float lin(float d){return nf.x*nf.y/((1.-d)*(nf.y-nf.x)+nf.x);}
 vec3 pos(vec2 q){vec2 s=q*2.-1.;return vec3(iP[0][0]*s.x+iP[3][0],iP[1][1]*s.y+iP[3][1],-1.)*lin(texture2D(tD,q).x);}`;      // 1-d is exact, so nothing more is lost far away than the depth picture itself has lost
@@ -41,7 +43,7 @@ void main(){gl_FragColor=vec4(0);float d0=texture2D(tD,u).x;if(d0>.99999)return;
   /** For pictures only. focus: metres to what is sharp. open: how far the lens is open, from 0 to 1. */ lens: { focus: number; open: number } | null = null;
   /** What lies nearer or farther than the focus spreads into soft discs. The corner shading goes in here too, so that it blurs with what it belongs to. */
   private blur(cam: THREE.PerspectiveCamera, L: { focus: number; open: number }) {
-    const w = this.hdr.width, h = this.hdr.height; if (!this.sharp || this.sharp.width !== w || this.sharp.height !== h) { this.sharp?.dispose(); this.sharp = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false }); }
+    const w = this.hdr.width, h = this.hdr.height; if (!this.sharp) { const q = { t: this.sharp = new THREE.WebGLRenderTarget(this.full.x, this.full.y, { type: THREE.HalfFloatType, depthBuffer: false }), w: this.full.x, h: this.full.y }; this.r.initRenderTarget(q.t); this.all.push(q); this.part(q); }
     const m = this.mLens ??= mk(`uniform sampler2D tC,tA;uniform float focus,open,asp,aoK;uniform float hgt;${DEPTH}
 float coc(float z){return clamp(open*.085*abs(1./focus-1./z),0.,.024);}
 vec3 see(vec2 q){vec3 c=min(texture2D(tC,q).rgb,vec3(30.));return c*mix(1.,texture2D(tA,q).x,aoK*.9);}
@@ -63,11 +65,19 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
  g=clamp(g,0.,1.);g=mix(12.92*g,1.055*pow(g,vec3(1./2.4))-.055,step(.0031308,g));gl_FragColor=vec4(g+(h(gl_FragCoord.xy)-.5)/255.,1.);}`,
     { tC: { value: null }, tA: { value: null }, tB: { value: null }, gr: { value: new THREE.Vector4() }, ev: { value: 1 }, bl: { value: .06 }, aoK: { value: 1 }, uNight: U.uNight, asp: { value: 1 }, tW: { value: null }, wp: { value: new THREE.Vector2() }, uWet: U.uWet });
   constructor(private r: THREE.WebGLRenderer, samples = 4) { this.samples = samples; this.aoQuality(4, 4); }
+  private all: { t: THREE.WebGLRenderTarget; w: number; h: number }[] = []; /** The largest picture there is room for. */ full = new THREE.Vector2();
+  /** Draw at this share of the full size from now on. */
+  use(k: number) {
+    const W = this.full.x, H = this.full.y, w = Math.max(16, Math.min(W, Math.round(W * k))), h = Math.max(16, Math.min(H, Math.round(H * k))); PART.value.set(w / W, h / H); for (const q of this.all) this.part(q);
+  }
+  private part({ t, w, h }: { t: THREE.WebGLRenderTarget; w: number; h: number }) { t.width = Math.ceil(w * PART.value.x - 1e-6); t.height = Math.ceil(h * PART.value.y - 1e-6); t.viewport.set(0, 0, t.width, t.height); t.scissor.set(0, 0, t.width, t.height); if (t.depthTexture) { const i = t.depthTexture.image as { width: number; height: number }; i.width = t.width; i.height = t.height; } }
+  /** Room for a picture of this size. */
   size(w: number, h: number) {
-    for (const t of [this.hdr, this.ao, this.ao2, this.wet, ...this.few, ...this.chain]) t?.dispose(); const H = THREE.HalfFloatType;
+    for (const t of [this.hdr, this.ao, this.ao2, this.wet, ...this.few, ...this.chain]) t?.dispose(); this.sharp?.dispose(); this.sharp = null; const H = THREE.HalfFloatType;
     this.hdr = new THREE.WebGLRenderTarget(w, h, { type: H, samples: this.samples }); this.hdr.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
     const a = Math.ceil(w / this.aoScale), b = Math.ceil(h / this.aoScale); this.ao = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }); this.ao2 = this.ao.clone(); this.few = [0, 1].map(() => new THREE.WebGLRenderTarget(Math.ceil(w / 3), Math.ceil(h / 3), { depthBuffer: false })); this.wet = new THREE.WebGLRenderTarget(a, b, { type: H, depthBuffer: false }); this.chain = [];
     for (let i = 1; i <= 6; i++) this.chain.push(new THREE.WebGLRenderTarget(Math.max(2, w >> i), Math.max(2, h >> i), { type: H, depthBuffer: false }));
+    this.full.set(w, h); PART.value.set(1, 1); this.all = [this.hdr, this.ao, this.ao2, this.wet, ...this.few, ...this.chain].map(t => { this.r.initRenderTarget(t); return { t, w: t.width, h: t.height }; });
   }
   private mAt = mk('uniform sampler2D tD;uniform vec2 at;void main(){gl_FragColor=vec4(texture2D(tD,at).x);}', { tD: { value: null }, at: { value: new THREE.Vector2() } }); private one: THREE.WebGLRenderTarget | null = null;
   /** How far along a view ray the last picture shows something. u and v run from 0 to 1, from the bottom left. */
@@ -85,7 +95,7 @@ void main(){vec3 c=texture2D(tC,u).rgb;if(uWet>.01){vec4 w=vec4(0);for(int i=-4;
       const B = this.mBlur.uniforms; B.tD.value = this.hdr.depthTexture; B.nf.value.copy(A.nf.value); B.tA.value = one.texture; B.dir.value.set(1 / one.width, 0); this.pass(this.mBlur, two); B.tA.value = two.texture; B.dir.value.set(0, 1 / one.height); this.pass(this.mBlur, one);
     }
     if (U.uWet.value > .01) { const W = this.mWet.uniforms; W.tD.value = this.hdr.depthTexture; W.tC.value = this.hdr.texture; W.px.value.set(1 / this.wet.width, 1 / this.wet.height); W.iP.value.copy(cam.projectionMatrixInverse); W.nf.value.set(cam.near, cam.far); W.P.value.copy(cam.projectionMatrix); W.VI.value.copy(cam.matrixWorld); this.pass(this.mWet, this.wet); }
-    const L = this.lens && this.lens.open > .01 ? this.lens : null, seen = L ? this.blur(cam, L) : this.hdr.texture; if (!L && this.sharp) { this.sharp.dispose(); this.sharp = null; }
+    const L = this.lens && this.lens.open > .01 ? this.lens : null, seen = L ? this.blur(cam, L) : this.hdr.texture; if (!L && this.sharp) { const t = this.sharp; this.all = this.all.filter(q => q.t !== t); t.dispose(); this.sharp = null; }
     let src = seen, sw = w, sh = h; const D = this.mDown.uniforms;
     for (let i = 0; i < 6; i++) { const t = this.chain[i]; D.t.value = src; D.px.value.set(1 / sw, 1 / sh); D.first.value = i ? 0 : 1; this.pass(this.mDown, t); src = t.texture; sw = t.width; sh = t.height; }
     for (let i = 5; i > 0; i--) { const a = this.chain[i]; this.mUp.uniforms.t.value = a.texture; this.mUp.uniforms.px.value.set(1 / a.width, 1 / a.height); this.pass(this.mUp, this.chain[i - 1], true); }
