@@ -98,7 +98,7 @@ export class Clouds {
   /** Width of the finished picture, which goes all the way round. */
   resize(w: number) {
     if (w === this.size) return; this.size = w; for (const t of this.big) t.dispose(); const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping } as const; this.big = [0, 1].map(() => new THREE.WebGLRenderTarget(w, w / 4, o));
-    if (!this.noise) { const n = 96; this.noise = new THREE.WebGL3DRenderTarget(n, n, n, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }); const t = this.noise.texture as THREE.Data3DTexture; t.wrapR = THREE.RepeatWrapping; const m = mk(NOISE3, { z: { value: 0 } }); for (let k = 0; k < n; k++) { m.uniforms.z.value = (k + .5) / n; this.draw(m, this.noise, k); } m.dispose(); this.paint.uniforms.tN.value = t; this.quick = new THREE.WebGLRenderTarget(1280, 320, o); this.shade = [0, 1].map(() => new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })); }
+    if (!this.noise) { const n = 96; this.noise = new THREE.WebGL3DRenderTarget(n, n, n, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }); const t = this.noise.texture as THREE.Data3DTexture; t.wrapR = THREE.RepeatWrapping; const m = mk(NOISE3, { z: { value: 0 } }); for (let k = 0; k < n; k++) { m.uniforms.z.value = (k + .5) / n; this.draw(m, this.noise, k); } m.dispose(); this.paint.uniforms.tN.value = t; this.quick = new THREE.WebGLRenderTarget(768, 192, o); this.shade = [0, 1].map(() => new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })); }
     this.dirty = true;
   }
   /** The light has changed: sun, weather or season. dim: how much of the sun a closed layer still lets through to the clouds below it. */
@@ -111,7 +111,7 @@ export class Clouds {
     if (this.dirty) { this.dirty = false; this.set(this.off); this.next = 0; this.at = 0;
       /* The very first picture is painted whole, before the page has shown anything. */
       if (whole || !this.seen) { const t = this.big[0]; P.steps.value = whole ? 84 : 64; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, t); this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.at = 1; this.wait = whole ? 1e9 : 4; this.hurry = 1; this.seen = true; }
-      else { /* After a change of light: a soft draft at once, and the fine picture soon after. */ P.steps.value = 40; P.rough.value = 1; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); P.rough.value = 0; this.hurry = 1.6; this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
+      else { /* After a change of light: a soft draft at once, and the fine picture soon after. */ P.steps.value = 24; P.rough.value = 1; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); P.rough.value = 0; this.hurry = 2; this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
       this.ground(this.off); }
     else if (!whole) {
       // The next picture is painted for the moment when it will be halfway through its time on show.
