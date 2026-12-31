@@ -26,8 +26,12 @@ void main(){float a=(u.x-.5)*6.2831853,b=(u.y-.5)*3.14159265;vec3 d=vec3(cos(b)*
  c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.,1.,1.02),soft*(1.-night));
  gl_FragColor=vec4(c,1.);}`, depthTest: false, depthWrite: false,
 });
-const probeMat = new THREE.ShaderMaterial({ uniforms: bakeMat.uniforms, vertexShader: bakeMat.vertexShader,
-  fragmentShader: `varying vec2 u;uniform vec3 sun;uniform float mie;${ATM}void main(){vec3 s=normalize(vec3(sun.x,max(sun.y,-.02),sun.z));gl_FragColor=vec4(sunT(vec3(0,RE+60.,0),s,mie)*smoothstep(-.03,.02,sun.y),1.);}`, depthTest: false, depthWrite: false });
+/** The color of sunlight after its path through the air: the same sum as sunT above, for one ray from the ground. Reading it back from the graphics chip would hold up the page until every picture before it is done. */
+function sunlight(sun: THREE.Vector3, mie: number, out: THREE.Color) {
+  const RE = 6360e3, P = RE + 60, y = Math.max(sun.y, -.02), s = y / Math.hypot(sun.x, y, sun.z), k = THREE.MathUtils.smoothstep(sun.y, -.03, .02), b = P * s, c = P * P - RE * RE; if (!k || b < 0 && b * b - c > 0) return out.setRGB(0, 0, 0);
+  const L = (-b + Math.sqrt(b * b - P * P + 6420e3 ** 2)) / 8; let r = 0, m = 0, o = 0; for (let i = 0; i < 8; i++) { const d = L * (i + .5), h = Math.max(Math.sqrt(P * P + d * d + 2 * P * d * s) - RE, 0); r += Math.exp(-h / 8000) * L; m += Math.exp(-h / 1200) * L; o += Math.max(0, 1 - Math.abs(h - 25000) / 15000) * L; }
+  const T = (R: number, O: number) => k * Math.exp(-(R * r + mie * 1.1 * m + O * o)); return out.setRGB(T(5.8e-6, .65e-6), T(13.5e-6, 1.881e-6), T(33.1e-6, .085e-6));
+}
 
 export class Sky {
   readonly dome: THREE.Mesh; readonly env: { value: THREE.Texture | null } = { value: null };
@@ -62,9 +66,7 @@ void main(){vec3 v=normalize(d);vec3 c=skyAt(vec3(v.x,max(v.y,.002),v.z));float 
     const u = bakeMat.uniforms; u.sun.value.copy(sun); u.cloud.value = cloud; u.mie.value = THREE.MathUtils.lerp(3.2e-6, 16e-6, haze); u.ground.value.copy(ground);
     U.uSun.value.copy(sun); U.uNight.value = 1 - THREE.MathUtils.smoothstep(sun.y, -0.13, 0.035);
     const prev = this.r.getRenderTarget(); this.quad.material = bakeMat; this.r.setRenderTarget(this.rt); this.quad.render(this.r);
-    // Read back the colour of sunlight after its path through the air.
-    const p = new THREE.WebGLRenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false }); this.quad.material = probeMat; this.r.setRenderTarget(p); this.quad.render(this.r);
-    const a = new Float32Array(4); this.r.readRenderTargetPixels(p, 0, 0, 1, 1, a); p.dispose(); this.sunColor.setRGB(a[0], a[1], a[2]).multiplyScalar(1 - .985 * cloud);
+    sunlight(sun, u.mie.value, this.sunColor).multiplyScalar(1 - .985 * cloud);
     U.uSunCol.value.copy(this.sunColor).multiplyScalar(6.4); this.r.setRenderTarget(prev); this.clouds.mood = mood; this.clouds.light(sun, moon, 1);
     // The light that falls in the shade is the same sky with some of its blue taken out, as an eye or a camera set for daylight does.
     u.soft.value = .42; this.quad.material = bakeMat; this.r.setRenderTarget(this.shade); this.quad.render(this.r); u.soft.value = 0; this.r.setRenderTarget(prev);

@@ -7,17 +7,17 @@
  {
   "check": "Vehicles move without jumps",
   "ok": true,
-  "result": "2979 frames, 7094 m driven in all, largest step beyond 45 m a second: 0.00 m"
+  "result": "3002 frames, 7094 m driven in all, largest step beyond 45 m a second: 0.00 m"
  },
  {
   "check": "Vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.02 m in one frame"
+  "result": "largest 0.00 m in one frame"
  },
  {
   "check": "Vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 43.5 m, 655 samples"
+  "result": "median 19.5 m to the nearest report before or after that moment, 90% within 42.8 m, 665 samples"
  },
  {
   "check": "A vehicle card gives route, destination and next stop",
@@ -27,7 +27,7 @@
  {
   "check": "Following keeps the vehicle in view",
   "ok": true,
-  "result": "25 m away"
+  "result": "24 m away"
  },
  {
   "check": "Riding puts the visitor inside the vehicle",
@@ -87,17 +87,17 @@
  {
   "check": "Rush hour: vehicles move without jumps",
   "ok": true,
-  "result": "2976 frames, 18241 m driven in all, largest step beyond 45 m a second: 0.00 m (O-548D654B)"
+  "result": "3002 frames, 18259 m driven in all, largest step beyond 45 m a second: 0.07 m (O-548D654B)"
  },
  {
   "check": "Rush hour: vehicles do not roll backwards",
   "ok": true,
-  "result": "largest 0.15 m in one frame"
+  "result": "largest 0.01 m in one frame"
  },
  {
   "check": "Rush hour: vehicles are drawn where they were reported",
   "ok": true,
-  "result": "median 10.0 m to the nearest report before or after that moment, 90% within 40.1 m, 1988 samples"
+  "result": "median 10.3 m to the nearest report before or after that moment, 90% within 40.1 m, 2025 samples"
  },
  {
   "check": "Rush hour: a vehicle card gives route, destination and next stop",
@@ -137,7 +137,7 @@
  {
   "check": "Rush hour: never more than 20 questions a minute to the MBTA",
   "ok": true,
-  "result": "most in any minute: 13, also while opening 25 stops in 9 seconds"
+  "result": "most in any minute: 12, also while opening 25 stops in 9 seconds"
  },
  {
   "check": "Rush hour: vehicles are asked for in one call",
@@ -212,12 +212,12 @@
  {
   "check": "On a crowded wifi the vehicles keep coming, less often, and the page says why",
   "ok": true,
-  "result": "27 vehicles, shown 34 s behind. 29 on the map. Updated 6 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 25 seconds."
+  "result": "27 vehicles, shown 24 s behind. 29 on the map. Updated 6 seconds ago. / The MBTA answers each network 20 times a minute, and this one has used that up. Probably several people are looking at once. Until it is quieter, they are updated about every 15 seconds."
  },
  {
   "check": "It does not press on when refused",
   "ok": true,
-  "result": "2 refusals in 150 seconds, 12 questions in all, most in any minute 7"
+  "result": "1 refusals in 150 seconds, 13 questions in all, most in any minute 7"
  },
  {
   "check": "A stop card opened at a full moment says when arrivals will come",
@@ -232,7 +232,7 @@
  {
   "check": "When the others leave, it recovers by itself",
   "ok": true,
-  "result": "32 vehicles again after 8 s"
+  "result": "32 vehicles again after 9 s"
  },
  {
   "check": "No errors on a crowded wifi",

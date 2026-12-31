@@ -38,10 +38,13 @@ export class Stream {
     t.group.userData.finish = () => { this.H.add(t.key, o.patch); this.trees.add(t.key, o.trees, o.species, o.shrubs); };
   }
   /** Hand one buffer a frame to the graphics chip, then show the whole tile at once in place of its light version. */
+  /** While something hides the world: as many buffers as fit into so many milliseconds. */
+  rush(ms: number) { const t = performance.now(); while (performance.now() - t < ms && this.mount()); }
   private mount() {
     for (const t of this.tiles.values()) { if (t.state !== 'mounting') continue; const f = t.todo.shift();
-      if (f) { const l = f(); for (const m of l) { const g = (m as THREE.Mesh).geometry; m.userData.range = g.drawRange.count; m.userData.cull = m.frustumCulled; m.userData.casts = m.castShadow; m.castShadow = false; m.frustumCulled = false; g.setDrawRange(0, 0); m.matrixAutoUpdate = false; m.updateMatrix(); t.group.add(m); t.hidden.push(m); } if (!t.group.parent) this.group.add(t.group); return; }
-      for (const m of t.hidden) { (m as THREE.Mesh).geometry.setDrawRange(0, m.userData.range); m.frustumCulled = m.userData.cull; m.castShadow = m.userData.casts; } t.hidden = []; t.group.userData.finish(); t.state = 'ready'; this.far.setFull(t.i, t.j, true); this.version++; return; }
+      if (f) { const l = f(); for (const m of l) { const g = (m as THREE.Mesh).geometry; m.userData.range = g.drawRange.count; m.userData.cull = m.frustumCulled; m.userData.casts = m.castShadow; m.castShadow = false; m.frustumCulled = false; g.setDrawRange(0, 0); m.matrixAutoUpdate = false; m.updateMatrix(); t.group.add(m); t.hidden.push(m); } if (!t.group.parent) this.group.add(t.group); return true; }
+      for (const m of t.hidden) { (m as THREE.Mesh).geometry.setDrawRange(0, m.userData.range); m.frustumCulled = m.userData.cull; m.castShadow = m.userData.casts; } t.hidden = []; t.group.userData.finish(); t.state = 'ready'; this.far.setFull(t.i, t.j, true); this.version++; return true; }
+    return false;
   }
   private drop(t: Tile) {
     this.tiles.delete(t.key); if (t.state === 'ready') { this.far.setFull(t.i, t.j, false); this.H.remove(t.key); this.trees.remove(t.key); this.version++; } this.group.remove(t.group);

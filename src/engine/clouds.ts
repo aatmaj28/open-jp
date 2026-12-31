@@ -90,7 +90,7 @@ export class Clouds {
   private paint: THREE.ShaderMaterial; private under: THREE.ShaderMaterial; private at = 0; private next = 0; private off = new THREE.Vector2(); private from = [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()]; private show = [2, 2]; private blend = 1; private size = 0; private dirty = true; private wait = 0; private work = new THREE.Vector2(); private cur = 0;
   /** Strips to a picture. More strips cost less in each frame and take longer. */
   strips = 96; /** Above 1 where little sky can be seen: the next picture may take longer. */ calm = 1; private n = 96; private hurry = 1; private seen = false; private first = false;
-  /** Something hides the sky, so even its first picture is painted in strips, and the film in front of it is not held up. */ hid = false;
+  /** Something hides the sky, so its next picture is painted in strips from the start, and what moves in front of it is not held up. */ hid = false;
   constructor(private r: THREE.WebGLRenderer) {
     const s = { tN: { value: null as THREE.Texture | null }, uSky: U.uSky, sun: { value: new THREE.Vector3(0, 1, 0) }, mood: { value: new THREE.Vector4() }, off: { value: new THREE.Vector2() }, seed: { value: 0 }, night: U.uNight, moonK: { value: 0 } };
     this.paint = mk(PAINT, { ...s, part: { value: new THREE.Vector4(0, 0, 1, 1) }, dim: { value: 1 }, steps: { value: 60 }, rough: { value: 0 } }, FLATV); this.under = mk(SHADOW, { ...s, size: { value: SHADE_SIZE } });
@@ -117,7 +117,7 @@ export class Clouds {
     if (!this.size) return; this.off.x -= x; this.off.y -= y; const P = this.paint.uniforms;
     if (this.dirty) { this.dirty = false; this.set(this.off); this.next = 0; this.at = 0;
       /* The very first picture is painted whole, before the page has shown anything. */
-      if (this.hid && !whole && !this.seen) { this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.wait = 0; this.hurry = 1; this.seen = this.first = true; }
+      if (this.hid && !whole) { this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.wait = 0; this.hurry = 1; this.seen = this.first = true; }
       else if (whole || !this.seen) { this.first = false; const t = this.big[0]; P.steps.value = whole ? 84 : 64; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, t); this.from[0].copy(this.off); this.show = [0, 0]; this.blend = 1; this.at = 1; this.wait = whole ? 1e9 : 4; this.hurry = 1; this.seen = true; }
       else { this.first = false; /* After a change of light: a soft draft at once, and the fine picture soon after. */ P.steps.value = 24; P.rough.value = 1; P.part.value.set(0, 0, 1, 1); this.draw(this.paint, this.quick); P.rough.value = 0; this.hurry = 2; this.from[2].copy(this.off); this.show = [2, 2]; this.blend = 1; this.wait = 0; }
       this.ground(this.off); }

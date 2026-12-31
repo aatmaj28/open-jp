@@ -1334,3 +1334,38 @@ Colours of the locomotive and coaches
 
 - **A bicycle could start with its wheel against a parked car.** Someone who looks at a shop and then presses Bike faces the row of parked cars, and W did nothing. The bicycle still faces where the visitor looks, but with less than 6 m of room ahead it turns to the nearest direction with a clear way. Before, 11 of 84 test starts got nowhere. Now none do.
 - **An open card covered the first keys of the controls line.** The line now stands in the middle of the space beside the card.
+
+## Version 1.0.1
+
+### After dark the visit starts on Centre Street
+
+The first version set everybody down over Jamaica Pond, which at night is the darkest place on the map. About 25 minutes after sunset **Explore JP** now leads to Centre Street, between Costello's Tavern and Galway House.
+
+- **Why this block.** It is lively and it is Centre Street. Going by the recorded opening hours, no other block has more places open from Monday to Saturday until 11 PM: 8 within 60 m at 8:30 PM on a Wednesday, against 7 at Brigham Circle, the next best. Late on Sundays and every night after 11 PM Brigham Circle can have one or two more.
+- **Nothing was lit up for it.** The windows follow the opening hours, as before. At 12:30 AM the street is quiet and most shops are dark.
+- **On a tall screen** the camera stands a little further north and faces the row of shops. The first view would have shown an apartment house and little else.
+- With less motion asked for, the visit starts there without a glide. The guided flight and shared links are as before.
+
+### The pond at night
+
+- **It was drawn too dark.** Seen from above, water mirrors only a small part of the light, so the pond was black from sunset on, even under a bright evening sky. From dusk on it now mirrors more than it would by day. That is a choice made to be able to see it, not a measurement.
+- **Lamps on the shore draw long streaks** across the water, broken up by the ripples.
+- **Eyes get used to the dark.** Where few lamps stand near, and above open water, the picture is brightened, up to 2.5 times, and less over snow. A night with a moon stays brighter than one without. Lit streets look as they did.
+- It costs about 0.7 ms a picture over the pond at High, which then takes at most 13.0 ms, and 0.1 to 0.3 ms on Low.
+
+### The pause after Explore JP
+
+The picture stood still for about half a second at night and 0.4 seconds by day, in two parts. Four things caused it, found with the browser's own record of what reaches the screen:
+
+1. Opening the sound device took 107 ms. It is now opened silently while the film runs, and starts with the press.
+2. By night the sun is gone and every material needs another version of its shader, about 150 ms in all. These are now built behind the film, a few in each picture.
+3. The color of the sunlight was read back from the graphics chip twice, 74 and 115 ms. It is now worked out by the processor, with the same result to within 0.00001.
+4. The new sky was painted in one piece. It is now painted in 28 strips, out of sight.
+
+| Longest time one picture stayed on the screen after the press | Before | After |
+|---|---|---|
+| Laptop, 9 PM | 175 to 330 ms | 33 ms |
+| Phone size, 9 PM | 184 ms | 33 ms |
+| Laptop, noon | 227 to 261 ms | 32 ms |
+
+Someone who presses in the first second, before the world has loaded, still waits for it: about 4.5 seconds at night instead of 4.9, and 4.1 at noon instead of 4.8.
